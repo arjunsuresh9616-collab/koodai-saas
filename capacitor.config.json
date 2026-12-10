@@ -1,0 +1,7 @@
+{
+  "appId": "in.koodai.shop",
+  "appName": "Koodai",
+  "webDir": "web",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}

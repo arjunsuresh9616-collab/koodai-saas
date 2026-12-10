@@ -1,0 +1,64 @@
+# Builds the Koodai Android app (APK) in the cloud every time you push changes.
+# Download it from the repo's "Releases" (Koodai Android app) or from the run's Artifacts.
+name: Build Android app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install Capacitor
+        run: npm install
+      - name: Create Android project
+        run: npx cap add android
+      - name: Make app icons
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin
+          rsvg-convert -w 192 -h 192 web/icons/icon.svg -o web/icons/icon-192.png
+          rsvg-convert -w 512 -h 512 web/icons/icon.svg -o web/icons/icon-512.png
+      - name: Permissions and app icon
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />#' $M
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            dir=android/app/src/main/res/mipmap-${d%%:*}
+            mkdir -p $dir
+            for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              rsvg-convert -w ${d##*:} -h ${d##*:} web/icons/icon.svg -o $dir/$f.png
+            done
+          done
+      - name: Copy web app into Android
+        run: npx cap sync android
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Koodai.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Koodai-android
+          path: Koodai.apk
+      - name: Publish to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Koodai Android app (latest)
+          body: Install Koodai.apk on Android phones. Built from commit ${{ github.sha }}.
+          files: Koodai.apk
+          make_latest: true
