@@ -1,11 +1,8 @@
-// Service worker: lets the staff app be installed on phones and open quickly.
-// App files are served "network first" so every update reaches all shops immediately;
-// the saved copy is only used when the internet is down. Data calls are never cached.
-const CACHE = 'koodai-v1';
-const FILES = ['./', './index.html', './css/app.css', './config.js', './js/app.js', './js/common.js', './js/state.js', './js/scale.js',
-  './js/pages/pos.js', './js/pages/orders.js', './js/pages/campaigns.js', './js/pages/products.js', './js/pages/stock.js',
-  './js/pages/customers.js', './js/pages/reports.js', './js/pages/settings.js', './icons/icon-192.png', './manifest.webmanifest'];
-
+// Service worker: lets the shop app be installed on phones and open quickly.
+// Files are served "network first" so every update reaches all shops at once;
+// the saved copy is used only when the internet is down. Data calls are never cached.
+const CACHE = 'koodai-v3';
+const FILES = ['./', './index.html', './config.js', './saas.js', './geo.js', './upi.js', './icons/icon.svg', './manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {

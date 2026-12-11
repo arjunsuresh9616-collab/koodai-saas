@@ -1,16 +1,459 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1f8a4c">
-  <title>Order online</title>
-  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/app.css">
-  <link rel="stylesheet" href="css/store.css">
-</head>
-<body>
-  <div id="app"><div class="empty">Loading shop…</div></div>
-  <script type="module" src="js/store.js"></script>
-</body>
-</html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Koodai - Fresh fruits and vegetables</title>
+<style>
+:root{--g:#0c831f;--g2:#0a6e1a;--gl:#e8f6ea;--bg:#f4f6f4;--card:#fff;--tx:#1f2a22;--mu:#667269;--bd:#e3e9e4;--rd:#d33a2c;--am:#b7791f;--y:#f8cb46}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1712;--card:#16231b;--tx:#e8f2ea;--mu:#97ab9d;--bd:#28392d;--gl:#173a20}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 "Segoe UI",Roboto,system-ui,sans-serif;padding-bottom:84px}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--y);color:#1b1b1b;padding:10px 14px;box-shadow:0 1px 6px #0002}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:1200px;margin:auto}
+.logo{font-size:22px;font-weight:800;color:var(--g2)}
+.loc{border:0;background:transparent;text-align:left;color:#1b1b1b;padding:4px 8px;border-radius:10px}
+.loc small{display:block;font-size:12px;opacity:.75}.loc b{font-size:15px}
+.search{flex:1;min-width:180px}.search input{width:100%;padding:12px 14px;border-radius:12px;border:0;font:inherit;background:#fff;color:#14231a}
+.hb{border:0;border-radius:12px;padding:10px 14px;font-weight:700;background:#fff;color:#1b1b1b}.hb.g{background:var(--g);color:#fff}
+.layout{display:flex;gap:14px;max-width:1200px;margin:auto;padding:12px 14px;align-items:flex-start}
+.cats{width:180px;flex:none;position:sticky;top:76px;max-height:calc(100vh - 90px);overflow:auto}
+.cats button{display:block;width:100%;text-align:left;margin-bottom:6px;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.cats button.on{background:var(--gl);border-color:var(--g);color:var(--g2);font-weight:700}
+main{flex:1;min-width:0}h2{margin:6px 0 10px;font-size:20px}.mu{color:var(--mu);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.p{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}.p.out{opacity:.6}
+.img{aspect-ratio:1/1;border-radius:10px;background:var(--gl);display:flex;align-items:center;justify-content:center;font-size:56px;position:relative;overflow:hidden}
+.img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.t{font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.pr{font-weight:800}.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+.tag{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;width:fit-content;background:#f9d7d3;color:var(--rd)}
+.add{width:100%;border:1.5px solid var(--g);background:var(--gl);color:var(--g);font-weight:800;border-radius:10px;padding:9px 0;letter-spacing:.5px}
+.step{display:flex;align-items:center;justify-content:space-between;background:var(--g);color:#fff;border-radius:10px;overflow:hidden}
+.step button{border:0;background:transparent;color:#fff;font-size:20px;width:40px;height:38px;font-weight:700}.step b{font-size:14px}
+.cbar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.cbar button{display:flex;width:100%;max-width:560px;margin:auto;align-items:center;justify-content:space-between;background:var(--g);color:#fff;border:0;border-radius:14px;padding:14px 16px;font-weight:800}
+.page{max-width:620px;margin:auto;padding:0 12px}.ph{display:flex;align-items:center;gap:10px;padding:14px 4px;position:sticky;top:0;background:var(--bg);z-index:4}
+.ph button{border:0;background:var(--card);border-radius:50%;width:38px;height:38px;font-size:18px;color:var(--tx);box-shadow:0 1px 4px #0002}.ph b{font-size:20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+.ci{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}.ci:last-child{border:0}
+.ci .im{width:56px;height:56px;border-radius:10px;background:var(--gl);display:flex;align-items:center;justify-content:center;font-size:30px;position:relative;overflow:hidden;flex:none}
+.ci .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ci .step{width:104px;flex:none}
+.bill div{display:flex;justify-content:space-between;padding:4px 0}.bill .tot{border-top:1px dashed var(--bd);margin-top:6px;padding-top:8px;font-weight:800}
+input.f,textarea.f{width:100%;font:inherit;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);margin-top:8px}
+.err{color:var(--rd);font-weight:600;margin:8px 0}.ok{background:var(--gl);border-radius:12px;padding:14px;text-align:center;margin-bottom:12px}
+.st{display:inline-block;border-radius:6px;padding:2px 10px;font-size:12px;font-weight:700;background:#fdf0d5;color:var(--am)}.st.g{background:var(--gl);color:var(--g2)}.st.r{background:#f9d7d3;color:var(--rd)}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-weight:800;background:var(--gl);color:var(--g2)}.btn.p{background:var(--g);color:#fff}.btn:disabled{opacity:.5}
+.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+.modal .box{background:var(--card);border-radius:16px;padding:16px;max-width:380px;width:100%;max-height:80vh;overflow:auto}
+.modal .box button{display:block;width:100%;text-align:left;padding:14px;margin-top:8px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}.modal .box button.on{background:var(--gl);border-color:var(--g);font-weight:700}
+.pm{display:flex;align-items:center;gap:10px;border:1.5px solid var(--bd);border-radius:12px;padding:12px;margin-top:8px;cursor:pointer;background:var(--card)}
+.pm.on{border-color:var(--g);background:var(--gl)}.pm input{width:20px;height:20px;margin:0}.pm b{flex:1}
+.qr{display:flex;justify-content:center;padding:10px}
+.note{background:var(--gl);border-radius:12px;padding:12px;margin:10px 0;font-size:14px}.note.w{background:#fdf0d5}
+.tag.low{background:#fdf0d5;color:var(--am)}.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#222;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;z-index:20;max-width:90%}
+.big{font-size:44px;text-align:center}.zb{display:block;width:100%;text-align:left;padding:12px;margin-top:8px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+@media(max-width:700px){.layout{display:block;padding:10px}.cats{width:auto;position:static;max-height:none;display:flex;gap:8px;overflow-x:auto;margin-bottom:10px;padding-bottom:4px}.cats button{width:auto;white-space:nowrap;margin:0;padding:10px 14px;border-radius:20px}.grid{grid-template-columns:repeat(2,1fr)}}
+/* ===== UI polish (visual only: no markup or logic changed) ===== */
+:root{--sh:0 1px 2px rgba(16,40,24,.06),0 6px 16px rgba(16,40,24,.07);--sh2:0 10px 28px rgba(16,40,24,.16);--ease:cubic-bezier(.2,.8,.2,1)}
+@media (prefers-color-scheme:dark){:root{--sh:0 1px 2px rgba(0,0,0,.4),0 6px 16px rgba(0,0,0,.3);--sh2:0 10px 28px rgba(0,0,0,.5)}}
+html{-webkit-tap-highlight-color:transparent;scroll-behavior:smooth}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:.005em}
+h1,h2,h3{letter-spacing:-.01em}
+button,.btn,input,select,textarea{transition:transform .12s var(--ease),box-shadow .2s var(--ease),background-color .2s,border-color .2s,color .2s,filter .15s}
+button:active:not(:disabled),.btn:active:not(:disabled){transform:scale(.97)}
+:focus-visible{outline:3px solid #4aa86b;outline-offset:2px}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--g2,#1b7a43)!important;box-shadow:0 0 0 3px rgba(27,122,67,.22)}
+::selection{background:rgba(27,122,67,.25)}
+*{scrollbar-width:thin;scrollbar-color:#9db8a5 transparent}
+.card{box-shadow:var(--sh);border-color:transparent;border-radius:16px}
+.btn{border-radius:14px}.btn.p{box-shadow:0 6px 16px rgba(27,122,67,.28)}.btn:hover:not(:disabled){filter:brightness(.97)}.btn:disabled{filter:grayscale(.3)}
+.err{background:rgba(211,58,44,.08);border-radius:10px;padding:8px 12px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+header{border-radius:0 0 20px 20px;box-shadow:0 6px 20px rgba(0,0,0,.14);padding-bottom:12px}
+.logo{letter-spacing:-.02em}
+.loc{background:#ffffff59;border-radius:14px;padding:6px 12px}.loc:hover{background:#ffffff8c}
+.search input{box-shadow:0 2px 8px rgba(0,0,0,.08);border-radius:14px;padding:13px 16px}.search input:focus{box-shadow:0 0 0 3px rgba(12,131,31,.35)!important}
+.hb{border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.1)}.hb.g{box-shadow:0 4px 12px rgba(12,131,31,.35)}
+.cats button{border-radius:14px;border-color:transparent;box-shadow:var(--sh)}.cats button:hover{background:var(--gl)}.cats button.on{box-shadow:0 0 0 2px var(--g) inset}
+.p{border-radius:18px;border-color:transparent;box-shadow:var(--sh);padding:10px 10px 12px;transition:transform .22s var(--ease),box-shadow .22s var(--ease)}
+.p:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+.img{border-radius:14px}.img img{transition:transform .4s var(--ease)}.p:hover .img img{transform:scale(1.07)}
+.t{font-size:15px}.pr{font-size:16px;color:var(--g2)}
+.add{border-radius:12px;padding:10px 0;transition:background-color .15s,color .15s,transform .12s}.add:hover{background:var(--g);color:#fff}
+.step{border-radius:12px;box-shadow:0 4px 12px rgba(12,131,31,.3)}.step button:hover{background:#ffffff26}
+.tag{border-radius:999px;padding:3px 10px}
+.cbar{background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.cbar button{border-radius:18px;padding:15px 18px;font-size:16px;box-shadow:0 10px 26px rgba(12,131,31,.38)}.cbar button:disabled{box-shadow:none}
+.ph button{box-shadow:var(--sh);transition:transform .12s}.ph button:hover{transform:translateX(-2px)}
+.ci{padding:10px 0}.ci .im{border-radius:12px}
+.bill .tot{font-size:17px;color:var(--g2)}
+input.f,textarea.f{border-radius:12px;padding:14px;background:var(--card)}
+.st{border-radius:999px;padding:3px 12px}
+.ok{border-radius:16px;box-shadow:var(--sh)}.note{border-radius:14px}
+.toast{box-shadow:0 8px 24px rgba(0,0,0,.3);animation:pop .22s var(--ease)}@keyframes pop{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.modal .box{border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.zb,.modal .box button{border-radius:14px}.zb:hover,.modal .box button:hover{background:var(--gl)}
+.qr canvas,.qr img{border-radius:12px}
+</style></head><body>
+<div id="app"></div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeLoc()"><div class="box" role="dialog" aria-label="Choose location"><b>Choose your location</b><div id="locs"></div></div></div>
+<script src="config.js"></script>
+<script src="upi.js"></script>
+<script src="geo.js"></script>
+<script>
+/* config.js (same folder) must contain: window.FB={url:'https://xxxx.supabase.co', key:'sb_publishable_...'} */
+const SB_URL=(window.FB&&FB.url)||'', SB_KEY=(window.FB&&FB.key)||'';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const inr=n=>'\u20b9'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const fmt=d=>new Date(d).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c=='x'?r:r&3|8).toString(16)});
+const SLUG=(new URLSearchParams(location.search).get('s')||'').trim().toLowerCase();let SHOP={};
+const LS={get(k,d){try{const v=localStorage.getItem(SLUG+':'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(SLUG+':'+k,JSON.stringify(v))}catch(e){}}};
+const S={pay:{upi_id:null,merchant_name:'Koodai',delivery_fee:0,free_delivery_above:0},method:LS.get('fbmethod','gpay'),locs:[],cats:[],prods:[],loc:LS.get('fbloc',''),cat:'All',q:'',view:'shop',cart:LS.get('fbcart',{}),f:Object.assign({name:'',mobile:'',pin:'',address:'',note:''},LS.get('fbform',{})),key:null,busy:false,err:'',order:null,orders:null};
+S.geo=LS.get('fbgeo',null);S.zone=LS.get('fbzone',null);S.toast='';S.pm=LS.get('fbpm','upi');S.edit=false;S.app=LS.get('fbapp','gpay');S.begun={};S.chg=false;S.nz=null;S.zones=null;S.gpsBusy=false;
+if(S.geo&&S.geo.branch)S.loc=S.geo.branch;
+const QS=new URLSearchParams(location.search);
+
+async function rpc(fn,args,ka){
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json','x-shop':SLUG},body:JSON.stringify(args),keepalive:!!ka});
+  const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+  if(!r.ok)throw new Error((j&&j.message)||'Could not reach the server');
+  return j}
+
+async function loadShop(){
+  const r=await rpc('public_storefront',{p_location:S.loc||null});
+  S.locs=r.locations;S.loc=r.location_id;S.prods=r.products;S.cats=r.categories;S.err='';
+  if(!S.zone)S.zone={delivery_fee:r.delivery_fee,min_order:r.min_order};
+}
+async function load(){
+  if(!SB_KEY||SB_KEY.startsWith('PASTE')){$('app').innerHTML='<div class="page"><div class="card err">This page is not set up yet: config.js with the publishable key is missing.</div></div>';return}
+  const bad=m=>{$('app').innerHTML='<div class="page"><div class="card err">'+m+'</div></div>'};
+  if(!SLUG)return bad('This store link is not complete. Please ask the shop for its full store link.');
+  try{SHOP=await rpc('public_shop',{p_slug:SLUG})||{}}catch(e){return bad(esc(e.message))}
+  if(!SHOP.name)return bad('We could not find this shop. Please check the link.');
+  document.title=SHOP.name+' - Order online';S.pay.merchant_name=SHOP.name;
+  if(!SHOP.open)return bad(esc(SHOP.name)+' is not taking online orders right now.'+(SHOP.phone?' Call '+esc(SHOP.phone)+'.':''));
+  try{S.pay=Object.assign(S.pay,await rpc('public_payment_config',{}))}catch(e){}
+  if(!S.pay.merchant_name)S.pay.merchant_name=SHOP.name;
+  const dl=QS.get('o'),dt=QS.get('t');
+  if(dl&&dt){TK[dl]=dt;LS.set('fbtokens',TK);S.view='orders';draw();await refreshOrders(true);const m=(S.orders||[]).find(x=>x.order_no===dl);if(m){S.order=Object.assign({},m,{access_token:dt});S.view='pay'}else S.view='orders';history.replaceState(null,'',location.pathname+'?s='+encodeURIComponent(SLUG));draw()}
+  if(!S.geo){S.browse=true;try{await loadShop();S.prods.forEach(p=>{p.available=true;p.low=false;p.stock_kg=999});S.loc=''}catch(e){S.err=e.message}draw();return}
+  await refreshLocation(true);
+}
+/* find the branch for the saved location again (zones may have changed since the last visit) */
+async function refreshLocation(first){
+  const g=S.geo;let r;
+  try{r=g.lat!=null?await rpc('locate_branch',{p_lat:g.lat,p_lng:g.lng}):await rpc('locate_by_pincode',{p_pin:g.pin})}
+  catch(e){S.err=e.message;S.view='shop';return draw()}
+  if(!r.ok){S.nz=g;if(S.view==='shop'||S.view==='locate')S.view='nodeliver';return draw()}
+  await setBranch(r,g,first)}
+async function setBranch(r,g,quiet){S.browse=false;
+  const changed=S.loc&&S.loc!==r.branch_id;
+  S.geo=Object.assign({},g,{lat:g.lat!=null?g.lat:r.lat,lng:g.lng!=null?g.lng:r.lng,label:g.label||r.zone_name,zone:r.zone_name,branch:r.branch_id,branch_name:r.branch_name});
+  S.zone={delivery_fee:r.delivery_fee,min_order:r.min_order,name:r.zone_name,branch_name:r.branch_name};
+  LS.set('fbgeo',S.geo);LS.set('fbzone',S.zone);S.loc=r.branch_id;S.nz=null;
+  try{await loadShop()}catch(e){S.err=e.message}
+  const m=fixCart();if(changed&&m.length&&!quiet)toast(m.join(' '));
+  if(S.view==='locate'||S.view==='nodeliver')S.view='shop';
+  draw();if(S.pending){const id=S.pending;S.pending=null;if(prod(id)&&prod(id).available)chg(id,.5);else toast('That item is not available at your branch')}}
+/* make the cart match this branch's stock */
+function fixCart(){
+  const msgs=[];
+  Object.keys(S.cart).forEach(id=>{const p=prod(id),q=S.cart[id];
+    if(!p||!p.available){delete S.cart[id];msgs.push((p?p.name:'An item')+' is not available at this branch.')}
+    else{const mx=maxQty(p);if(q>mx){if(mx>0){S.cart[id]=mx;msgs.push('Only '+kgs(mx)+' of '+p.name+' available.')}else delete S.cart[id]}}});
+  LS.set('fbcart',S.cart);S.key=null;return msgs}
+const kgs=q=>(Math.round(q*100)/100)+' kg';
+const maxQty=p=>{const st=+p.stock_kg||0;return Math.min(50,st>=.5?Math.floor(st*2)/2:Math.round(st*100)/100)};
+let toastT=null;function toast(t){S.toast=t;draw();clearTimeout(toastT);toastT=setTimeout(()=>{S.toast='';draw()},3500)}
+
+/* ---- location screens ---- */
+function autoGPS(){if(navigator.geolocation)useGPS(true);else S.err='',draw()}
+function useGPS(auto){
+  if(!navigator.geolocation){S.gerr='Your browser cannot share location. Please choose your location on the map.';return draw()}
+  S.gpsBusy=true;S.gerr='';draw();
+  navigator.geolocation.getCurrentPosition(async p=>{
+    S.gpsBusy=false;const g={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),label:'Current location'};
+    try{const r=await rpc('locate_branch',{p_lat:g.lat,p_lng:g.lng});if(!r.ok){S.nz=g;S.view='nodeliver';return draw()}await setBranch(r,g,false)}catch(e){S.gerr=e.message;draw()}
+  },e=>{S.gpsBusy=false;S.gerr=e&&e.code===1?'Location permission was denied. No problem: choose your location on the map instead.':'We could not find your location. Please choose it on the map.';draw()},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+async function usePin(){
+  const v=(($('pin')||{}).value||'').trim();
+  if(!/^[0-9]{6}$/.test(v)){S.gerr='Enter a 6 digit pincode';return draw()}
+  S.gpsBusy=true;S.gerr='';draw();
+  try{const r=await rpc('locate_by_pincode',{p_pin:v});S.gpsBusy=false;const g={pin:v,label:'Pincode '+v};if(!r.ok){S.nz=g;S.view='nodeliver';return draw()}await setBranch(r,g,false)}
+  catch(e){S.gpsBusy=false;S.gerr=e.message;draw()}}
+async function mapLoc(){GEO.mapPick(S.geo&&S.geo.lat!=null?{lat:S.geo.lat,lng:S.geo.lng}:null,async p=>{
+  const lab=(p.address||'Pinned location').split(',').slice(0,2).join(',').trim(),g={lat:p.lat,lng:p.lng,label:lab};S.gpsBusy=true;S.gerr='';draw();
+  try{const r=await rpc('locate_branch',{p_lat:g.lat,p_lng:g.lng});S.gpsBusy=false;if(r.ok)await setBranch(r,g,false);else{S.nz=g;S.view='nodeliver';draw()}}
+  catch(e){S.gpsBusy=false;S.gerr=e.message;draw()}})}
+async function loadZones(){if(S.zones||S.zl)return;S.zl=1;try{S.zones=await rpc('public_zones',{})}catch(e){S.zones=[]}draw()}
+async function useArea(i){const z=S.zones[i];S.gpsBusy=true;draw();
+  try{const r=await rpc('locate_branch',{p_lat:z.lat,p_lng:z.lng});S.gpsBusy=false;if(r.ok)await setBranch(r,{lat:z.lat,lng:z.lng,label:z.name},false);else{S.nz={lat:z.lat,lng:z.lng,label:z.name};S.view='nodeliver';draw()}}
+  catch(e){S.gpsBusy=false;S.gerr=e.message;draw()}}
+function locate(){
+  return `<div class="page"><div class="ph"><button onclick="S.pending=null;go('shop')" aria-label="Back">&#8592;</button><b>Delivery location</b></div>
+  <div style="text-align:center;padding:18px 8px 6px"><div style="width:84px;height:84px;border-radius:50%;background:var(--gl);display:inline-flex;align-items:center;justify-content:center;font-size:40px">&#128205;</div>
+  <h2 style="margin:14px 0 4px">Where should we deliver?</h2><div class="mu">We show fresh stock from the branch nearest to you. You only do this once. We remember it next time.</div></div>
+  <div style="padding:14px 4px"><button class="btn p" style="padding:16px;font-size:16px" ${S.gpsBusy?'disabled':''} onclick="useGPS()">${S.gpsBusy?'Finding you\u2026':'&#128205; Use my current location'}</button>
+  <button class="btn" style="margin-top:10px;padding:16px;font-size:16px;background:var(--card);border:1.5px solid var(--bd);color:var(--tx)" ${S.gpsBusy?'disabled':''} onclick="mapLoc()">&#128506; Choose on the map</button>
+  ${S.gerr?'<div class="err" style="text-align:center">'+esc(S.gerr)+'</div>':''}</div></div>`}
+function nodeliver(){const g=S.nz||{};const lab=g.label||(g.pin?'Pincode '+g.pin:'');
+  return `<div class="page"><div class="ph"><button onclick="go('locate')" aria-label="Back">&#8592;</button><b>Not available yet</b></div>
+  <div class="card" style="text-align:center"><div class="big">&#128222;</div><b style="font-size:20px">We don't deliver here yet</b><div class="mu" style="margin-top:6px">Tell us where you are and we will let you know when Koodai reaches your area.</div></div>
+  <div class="card"><b>Notify me</b>
+   <input class="f" id="nn" placeholder="Your name" value="${esc(S.f.name)}"><input class="f" id="nm" inputmode="numeric" maxlength="10" placeholder="Mobile number (10 digits)" value="${esc(S.f.mobile)}">
+   <input class="f" id="nl" placeholder="Your location / area" value="${esc(lab)}">
+   ${S.err?'<div class="err">'+esc(S.err)+'</div>':''}${S.note?'<div class="ok" style="margin-top:10px">'+esc(S.note)+'</div>':''}
+   <button class="btn p" style="margin-top:10px" ${S.busy?'disabled':''} onclick="sendDemand()">Notify me</button></div>
+  <button class="btn" onclick="go('locate')">Try another location</button></div>`}
+async function sendDemand(){
+  const g=S.nz||{},n=$('nn').value.trim(),m=$('nm').value.trim(),l=$('nl').value.trim();S.err='';S.note='';
+  if(n.length<2)S.err='Enter your name';else if(!/^[0-9]{10}$/.test(m))S.err='Enter a valid 10 digit mobile number';else if(l.length<2)S.err='Enter your location or area';
+  if(S.err)return draw();
+  S.f.name=n;S.f.mobile=m;LS.set('fbform',{name:n,mobile:m,address:S.f.address,note:'',lat:S.f.lat,lng:S.f.lng});
+  S.busy=true;draw();
+  try{const r=await rpc('add_demand_request',{p_name:n,p_mobile:m,p_lat:g.lat!=null?g.lat:null,p_lng:g.lng!=null?g.lng:null,p_pincode:g.pin||null,p_area:l});if(r.error)S.err=r.error;else S.note='Thank you! We have noted your request and will tell you when we start delivering in your area.'}
+  catch(e){S.err='Network problem. Please try again.'}
+  S.busy=false;draw()}
+
+/* the cart is saved on the server a few seconds after it changes, so the store can follow up on unfinished carts */
+const CT=(()=>{let t=LS.get('fbcarttok',null);if(!t){t=uid();LS.set('fbcarttok',t)}return t})();
+let cartT=null,cartLast='';
+function saveCartSoon(){clearTimeout(cartT);cartT=setTimeout(()=>saveCartNow(false),3000)}
+async function saveCartNow(ka){
+  if(!S.loc||!SB_KEY||SB_KEY.startsWith('PASTE'))return;
+  const items=lines().map(x=>({product_id:x.p.id,qty:x.q})),f=S.f,mob=/^[0-9]{10}$/.test(f.mobile)?f.mobile:null;
+  if(!items.length&&cartLast==='')return;
+  const key=JSON.stringify([items,mob,f.name,f.address,S.loc]);if(key===cartLast)return;
+  try{await rpc('save_store_cart',{p_token:CT,p_location:S.loc,p_items:items,p_mobile:mob,p_name:f.name||null,p_address:f.address||null},ka);cartLast=items.length?key:''}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(cartT);saveCartNow(true)}});
+const prod=id=>S.prods.find(p=>p.id===id);
+const locName=()=>{const l=S.locs.find(x=>x.id===S.loc);return l?l.name:'Choose location'};
+const qty=id=>S.cart[id]||0;
+const lines=()=>Object.keys(S.cart).map(id=>({p:prod(id),q:S.cart[id]})).filter(x=>x.p&&x.q>0);
+const total=()=>lines().reduce((s,x)=>s+x.q*x.p.price,0);
+const count=()=>lines().length;
+const kg=q=>(q%1===0?q.toFixed(0):(Math.round(q*100)/100).toString())+' kg';
+const img=p=>`${esc(p.emoji||'\ud83e\udd66')}${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="this.remove()">`:''}`;
+
+function chg(id,d){const p=prod(id);if(!p)return;if(d>0&&!S.geo){S.pending=id;S.view='locate';S.gerr='';draw();window.scrollTo(0,0);useGPS();return}const mx=maxQty(p);let v=Math.max(0,Math.round((qty(id)+d)*2)/2);
+  if(d>0&&v>mx){v=mx;toast('Only '+kgs(mx)+' of '+p.name+' available')}
+  if(v>0)S.cart[id]=v;else delete S.cart[id];LS.set('fbcart',S.cart);S.key=null;draw();saveCartSoon()}
+function go(v){S.view=v;S.err='';S.gerr='';S.note='';if(v==='cart'||v==='checkout')S.key=S.key||uid();S.note='';window.scrollTo(0,0);if(v==='orders'){S.orders=null;draw();loadOrders();return}draw()}
+function openLoc(){go('locate')}
+function closeLoc(){}
+function setCat(c){S.cat=c;draw();window.scrollTo({top:0,behavior:'smooth'})}
+
+function stepper(p){const q=qty(p.id);return q>0?`<div class="step"><button aria-label="Remove ${esc(p.name)}" onclick="chg('${p.id}',-.5)">−</button><b>${kg(q)}</b><button aria-label="Add ${esc(p.name)}" onclick="chg('${p.id}',.5)">+</button></div>`:(p.available?`<button class="add" onclick="chg('${p.id}',.5)">ADD</button>`:'<span class="tag">Out of stock</span>')}
+
+function shop(){
+  const q=S.q.trim().toLowerCase(),list=S.prods.filter(p=>(S.cat==='All'||p.category===S.cat)&&(!q||p.name.toLowerCase().includes(q)));
+  const all=['All'].concat(S.cats);
+  return `<header><div class="top"><span class="logo">${(SHOP.logo_url?'<img src="'+esc(SHOP.logo_url)+'" alt="" style="height:26px;width:26px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:6px;background:#fff">':'&#129530; ')+esc(SHOP.name||'Koodai')}</span><button class="loc" onclick="go('locate')">${S.browse?`<small>Browsing the store</small><b>&#128205; Set delivery location &#9662;</b>`:`<small>Delivering to ${esc((S.geo&&S.geo.label)||'')} &middot; from ${esc(locName())}</small><b>&#128205; Change location &#9662;</b>`}</button>
+  <div class="search"><input id="q" type="search" placeholder="Search fruits, vegetables..." value="${esc(S.q)}" oninput="S.q=this.value;grid()" aria-label="Search products"></div>
+  <button class="hb" onclick="go('orders')">My orders</button><button class="hb g" onclick="go('cart')">&#128722; Cart${count()?' ('+count()+')':''}</button></div></header>
+  <div class="layout"><nav class="cats" aria-label="Categories">${all.map(c=>`<button class="${S.cat===c?'on':''}" data-c="${esc(c)}" onclick="setCat(this.dataset.c)">${esc(c)}</button>`).join('')}</nav>
+  <main><h2>${esc(S.cat==='All'?'All products':S.cat)} (${list.length})</h2><div class="grid" id="grid">${cards(list)}</div></main></div>
+  ${count()?`<div class="cbar"><button onclick="go('cart')"><span>${count()} item${count()>1?'s':''} &middot; ${inr(total())}</span><span>View cart &#8250;</span></button></div>`:''}`}
+function cards(list){return list.map(p=>`<article class="p ${p.available?'':'out'}"><div class="img">${img(p)}</div><div class="t">${esc(p.name)}</div><div class="mu">${esc(p.category||'')}</div><div class="pr">${inr(p.price)} <span class="mu">/ ${esc(p.unit)}</span></div>${p.available&&p.low?`<span class="tag low">Only ${esc(kgs(+p.stock_kg))} left</span>`:''}${stepper(p)}</article>`).join('')||'<div class="mu">No products found.</div>'}
+function grid(){const q=S.q.trim().toLowerCase(),g=$('grid');if(g)g.innerHTML=cards(S.prods.filter(p=>(S.cat==='All'||p.category===S.cat)&&(!q||p.name.toLowerCase().includes(q))))}
+
+const TK=LS.get('fbtokens',{});const tok=o=>o.access_token||TK[o.order_no];
+const OPEN_ST=['pending_payment','payment_initiated','failed','expired'];
+const PL={pending_payment:'Pending payment',payment_initiated:'Payment initiated',payment_reported:'Payment submitted, verifying',short_paid:'Short paid',expired:'Expired',pending_verification:'Payment submitted, verifying',paid:'Paid',failed:'Failed',cancelled:'Cancelled',refund_initiated:'Refund initiated',refunded:'Refunded'};
+const ML={gpay:'GPay',phonepe:'PhonePe',paytm:'Paytm',upi:'UPI app',qr:'UPI QR',cod:'Pay on delivery'};
+const payChip=s=>`<span class="st ${s==='paid'?'g':(s==='failed'||s==='cancelled'||s==='expired'||s==='short_paid')?'r':''}">${esc(PL[s]||s)}</span>`;
+const itemsTotal=()=>total();
+const delivery=()=>{const zf=S.zone&&S.zone.delivery_fee!=null?+S.zone.delivery_fee:(+S.pay.delivery_fee||0),fa=+S.pay.free_delivery_above||0;return fa>0&&itemsTotal()>=fa?0:zf};
+const minOrder=()=>+((S.zone&&S.zone.min_order)||0);
+const payable=()=>Math.max(0,itemsTotal()+delivery());
+const upiOk=()=>!!S.pay.upi_id;
+const SL={placed:'Order placed',confirmed:'Accepted by store',accepted_by_store:'Accepted by store',packed:'Packed',driver_assigned:'Driver assigned',picked_up:'On the way',delivered:'Delivered',cancelled:'Cancelled'};
+const readyPay=o=>!['cancelled','delivered'].includes(o.status);
+const otpBox=o=>o.delivery_otp?`<div class="ok" style="text-align:center;margin-top:10px"><div class="mu">Delivery OTP: tell this to the driver when your order arrives</div><div style="font-size:36px;font-weight:800;letter-spacing:8px">${esc(o.delivery_otp)}</div></div>`:'';
+const balNote=o=>{if(o.balance==null||Math.abs(+o.balance)<0.5)return '';const b=+o.balance;return b>0?`<div class="note w" style="margin-top:10px">The final weight came to ${inr(o.total)}. You paid ${inr(o.pay_amount)}. Please pay the extra <b>${inr(b)}</b> to the driver (cash or UPI).</div>`:`<div class="note" style="margin-top:10px">The final weight came to ${inr(o.total)}. You paid ${inr(o.pay_amount)}. The store will refund <b>${inr(-b)}</b> to you.</div>`};
+const cfg=()=>({pa:S.pay.upi_id,pn:S.pay.merchant_name||SHOP.name||'Koodai',am:S.order.total,tn:S.order.order_no,tr:S.order.order_no});
+const billRows=(sub,fee,disc,final)=>`<div><span>Subtotal</span><span>${inr(sub)}</span></div><div><span>Delivery charges</span><span style="${fee?'':'color:var(--g)'}">${fee?inr(fee):'FREE'}</span></div><div><span>Discounts and offers</span><span class="mu">${disc>0?'\u2212'+inr(disc):'No offers applied'}</span></div><div class="tot"><span>Final payable amount</span><span>${inr(final)}</span></div>`;
+
+function cart(){
+  const L=lines(),bad=L.filter(x=>!x.p.available),mo=minOrder();
+  return `<div class="page"><div class="ph"><button onclick="go('shop')" aria-label="Back">&#8592;</button><b>My Cart</b></div>
+  ${L.length?`<div class="card" style="display:flex;gap:10px;align-items:center;background:var(--gl);border-color:transparent"><span style="font-size:24px">&#9889;</span><span class="sp"><b>Fresh from ${esc(locName())}</b><div class="mu">Weighed and packed for you &middot; ${L.length} item${L.length>1?'s':''}</div></span></div>
+  ${(()=>{const fa=+S.pay.free_delivery_above||0,t=itemsTotal();return fa>0&&delivery()>0&&t<fa?`<div class="note w" style="margin-top:0">Add <b>${inr(fa-t)}</b> more for <b>free delivery</b></div>`:''})()}
+  <div class="card">${L.map(x=>`<div class="ci"><div class="im">${img(x.p)}</div><div class="sp"><b>${esc(x.p.name)}</b><div class="mu">${inr(x.p.price)} / kg${x.p.available?'':' &middot; <span style="color:var(--rd)">Out of stock</span>'}</div></div>${stepper(x.p)}<b style="min-width:64px;text-align:right">${inr(x.q*x.p.price)}</b></div>`).join('')}</div>
+  <div class="card bill"><b>Bill details</b>${billRows(itemsTotal(),delivery(),0,payable())}<div class="mu" style="margin-top:6px">Fruit and vegetables are weighed when packed. Your final bill can change slightly.</div></div>
+  ${bad.length?'<div class="err">Remove the out of stock items to continue.</div>':''}${S.err?'<div class="err">'+esc(S.err)+'</div>':''}${mo>0&&itemsTotal()<mo?'<div class="note w">Minimum order for your area is '+inr(mo)+'. Add '+inr(mo-itemsTotal())+' more.</div>':''}<div style="height:70px"></div></div>
+  <div class="cbar"><button ${bad.length||(mo>0&&itemsTotal()<mo)?'disabled':''} onclick="go('checkout')"><span>${inr(payable())}<div style="font-size:11px;font-weight:600;opacity:.85">TOTAL</div></span><span>Select address &amp; pay &#8250;</span></button></div>`
+  :`<div class="card" style="text-align:center;padding:30px"><div style="font-size:48px">&#128722;</div><b>Your cart is empty</b><div class="mu" style="margin:6px 0 14px">Add fresh fruits and vegetables to get started.</div><button class="btn p" onclick="go('shop')">Browse products</button></div>`}</div>`}
+
+function checkout(){
+  const L=lines();if(!L.length)return cart();
+  return `<div class="page"><div class="ph"><button onclick="go('cart')" aria-label="Back">&#8592;</button><b>Checkout</b></div>
+  ${known()&&!S.edit?`<div class="card" style="display:flex;gap:12px;align-items:flex-start"><div style="width:38px;height:38px;border-radius:12px;background:var(--gl);display:flex;align-items:center;justify-content:center;flex:none">&#127968;</div><div class="sp"><b>Deliver to ${esc(S.f.name)}</b><div class="mu">${esc(S.f.address)}</div><div class="mu">&#9742; ${esc(S.f.mobile)} &middot; from ${esc(locName())}</div></div><button type="button" style="border:0;background:none;color:var(--g2);font-weight:800" onclick="S.edit=true;draw()">Change</button></div>`
+  :`<div class="card"><b>&#128205; Delivering to</b>
+    <input class="f" placeholder="Your name" value="${esc(S.f.name)}" oninput="S.f.name=this.value;saveCartSoon()">
+    <input class="f" inputmode="numeric" maxlength="10" placeholder="Mobile number (10 digits)" value="${esc(S.f.mobile)}" oninput="S.f.mobile=this.value.trim();saveCartSoon()">
+    <textarea class="f" rows="3" placeholder="Full delivery address (house or flat number, landmark)" oninput="S.f.address=this.value;saveCartSoon()">${esc(S.f.address)}</textarea>
+    <button class="btn" style="margin-top:8px" onclick="pickPlace()">&#128205; ${S.f.lat?'Change the pin on the map':'Pin my address on the map (optional)'}</button>
+    ${S.f.lat?`<div class="mu" style="margin-top:6px">Address pinned. <a href="${GEO.link(S.f.lat,S.f.lng)}" target="_blank" rel="noopener">Open in Maps</a></div>`:''}
+    <div class="mu" style="margin-top:8px">Delivering from <b>${esc(locName())}</b>.</div>${known()?'<button class="btn p" style="margin-top:10px" onclick="S.edit=false;draw()">Save address</button>':''}</div>`}
+  <div class="mu" style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:4px 2px 8px">Pay with</div>
+  <div class="card" style="border:2px solid ${S.pm==='upi'?'var(--g)':'var(--bd)'}">
+    <label class="row" style="gap:10px;cursor:pointer"><input type="radio" name="pm" style="width:20px;height:20px" ${S.pm==='upi'?'checked':''} onchange="setPm('upi')"><span class="sp"><b>UPI app</b><div class="mu">Opens your app with the amount filled in</div></span><span class="st g">FREE</span></label>
+    ${S.pm==='upi'?`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px">${[['gpay','GPay','#1a73e8'],['phonepe','PhonePe','#5f259f'],['paytm','Paytm','#00b9f1'],['upi','Other','#667269']].map(a=>`<button type="button" class="btn" style="padding:10px 2px;font-size:12px;background:var(--card);border:2px solid ${S.app===a[0]?'var(--g)':'var(--bd)'};color:var(--tx)" onclick="S.app='${a[0]}';LS.set('fbapp','${a[0]}');draw()"><span style="display:block;width:26px;height:26px;border-radius:50%;background:${a[2]};color:#fff;line-height:26px;margin:0 auto 4px;font-size:13px">${a[1][0]}</span>${a[1]}</button>`).join('')}</div>`:''}</div>
+  <div class="card" style="border:2px solid ${S.pm==='qr'?'var(--g)':'var(--bd)'}"><label class="row" style="gap:10px;cursor:pointer"><input type="radio" name="pm" style="width:20px;height:20px" ${S.pm==='qr'?'checked':''} onchange="setPm('qr')"><span class="sp"><b>Scan QR code</b><div class="mu">Pay from another phone</div></span></label></div>
+  <div class="card" style="border:2px solid ${S.pm==='cod'?'var(--g)':'var(--bd)'}"><label class="row" style="gap:10px;cursor:pointer"><input type="radio" name="pm" style="width:20px;height:20px" ${S.pm==='cod'?'checked':''} onchange="setPm('cod')"><span class="sp"><b>Cash on delivery</b><div class="mu">Pay the driver at your door. You pay the final weighed amount.</div></span></label></div>
+  <div class="card"><b>Order summary</b>${L.map(x=>`<div class="row" style="padding:6px 0"><span class="sp">${esc(x.p.name)}<div class="mu">${kg(x.q)} × ${inr(x.p.price)}</div></span><b>${inr(x.q*x.p.price)}</b></div>`).join('')}</div>
+  <div class="card bill"><b>Estimated bill</b>${billRows(itemsTotal(),delivery(),0,payable())}<div class="mu" style="margin-top:6px">The store weighs your items. The final bill is based on the actual weight.</div></div>
+  ${S.note?'<div class="note w">'+esc(S.note)+'</div>':''}${S.err?'<div class="err">'+esc(S.err)+'</div>':''}<div style="height:70px"></div></div>
+  <div class="cbar"><button ${S.busy?'disabled':''} onclick="place()"><span>${S.busy?'Checking stock…':'Total '+inr(payable())}</span><span>${S.busy?'':(S.pm==='cod'?'Place order':'Pay '+inr(payable()))+' &#8250;'}</span></button></div>`}
+function setPm(k){S.pm=k;LS.set('fbpm',k);draw()}
+const known=()=>!!(S.f.name&&/^[0-9]{10}$/.test(S.f.mobile||'')&&S.f.address&&S.f.address.trim().length>=8);
+function pickPlace(){GEO.pick({center:S.f.lat!=null?{lat:S.f.lat,lng:S.f.lng}:(S.geo&&S.geo.lat!=null?{lat:S.geo.lat,lng:S.geo.lng}:null),onSelect:function(p){S.f.lat=p.lat;S.f.lng=p.lng;if(p.address)S.f.address=p.address;LS.set('fbform',{name:S.f.name,mobile:S.f.mobile,address:S.f.address,note:'',lat:S.f.lat,lng:S.f.lng});draw();saveCartSoon()}})}
+function setMethod(k){S.method=k;LS.set('fbmethod',k);draw()}
+
+function stockMsgs(issues){return (issues||[]).map(i=>+i.available>0?i.name+': only '+kgs(+i.available)+' left (you wanted '+kgs(+i.wanted)+').':i.name+' just ran out.')}
+async function shortage(issues){
+  const m=stockMsgs(issues);try{await loadShop()}catch(e){}
+  fixCart();S.note='';S.err='Some items changed before your order was placed: '+m.join(' ')+' We updated your cart. Please check it and place the order again.';
+  S.view=lines().length?'cart':'shop';S.busy=false;draw()}
+async function place(){
+  if(S.busy)return;const f=S.f;S.err='';S.note='';
+  if(f.name.trim().length<2)S.err='Enter your name';
+  else if(!/^[0-9]{10}$/.test(f.mobile))S.err='Enter your 10 digit mobile number';
+  else if(f.address.trim().length<5)S.err='Enter your full delivery address';
+  else if(!lines().length)S.err='Your cart is empty';
+  else if(minOrder()>0&&itemsTotal()<minOrder())S.err='Minimum order for your area is '+inr(minOrder());
+  if(S.err)return draw();
+  S.busy=true;draw();
+  const items=lines().map(x=>({product_id:x.p.id,qty:x.q}));
+  const lat=S.f.lat!=null?S.f.lat:(S.geo&&S.geo.lat!=null?S.geo.lat:null),lng=S.f.lat!=null?S.f.lng:(S.geo&&S.geo.lat!=null?S.geo.lng:null);
+  try{
+    /* 1. recheck stock BEFORE the order is placed */
+    const c=await rpc('check_cart',{p_location:S.loc,p_items:items});
+    if(!c.ok)return shortage(c.issues);
+    const r=await rpc('place_store_order',{p_location:S.loc,p_mobile:f.mobile,p_name:f.name,p_address:f.address,p_note:f.note,p_items:items,p_key:S.key,p_method:S.pm==='cod'?'cod':'upi',p_lat:lat,p_lng:lng});
+    if(r.branch_changed){ /* the address belongs to another branch: switch and recheck the cart */
+      S.loc=r.location_id;S.zone=null;S.geo=Object.assign({},S.geo||{},{branch:r.location_id,branch_name:r.location_name});LS.set('fbgeo',S.geo);
+      try{const z=lat!=null?await rpc('locate_branch',{p_lat:lat,p_lng:lng}):null;if(z&&z.ok){S.zone={delivery_fee:z.delivery_fee,min_order:z.min_order,name:z.zone_name,branch_name:z.branch_name};LS.set('fbzone',S.zone)}}catch(e){}
+      await loadShop();const m=fixCart();S.note=r.message+(m.length?' '+m.join(' '):' Everything in your cart is available there.')+' Please check and press Place order again.';S.busy=false;S.view=lines().length?'checkout':'shop';return draw()}
+    if(r.code==='out_of_stock')return shortage(r.issues);
+    if(r.error){S.err=r.error;if(r.code==='no_zone'){S.nz={lat:lat,lng:lng,label:f.address.slice(0,60)}}}
+    else{S.order=r.order;if(S.order.access_token){TK[S.order.order_no]=S.order.access_token;LS.set('fbtokens',TK)}clearTimeout(cartT);rpc('mark_store_cart_converted',{p_token:CT,p_order_no:S.order.order_no}).catch(()=>{});cartLast='';S.cart={};LS.set('fbcart',S.cart);S.key=null;LS.set('fbform',{name:f.name,mobile:f.mobile,address:f.address,note:'',lat:f.lat,lng:f.lng});window.scrollTo(0,0);S.view=S.order.payment_method==='cod'?'done':'pay';S.autoApp=S.order.payment_method!=='cod'&&S.pm==='upi'&&UPI.isMobile()&&upiOk();try{await loadShop()}catch(e){}}
+  }catch(e){S.err='Network problem. Press the button again. It will not create a second order.'}
+  S.busy=false;draw()}
+
+/* ---- Phase 2 payment screens. A UPI link only opens the customer's app: it cannot tell us money arrived.
+   "Paid" is set only when staff/admin verify the UTR against the bank. ---- */
+const utrOk=v=>/^[0-9]{12}$/.test(String(v||'').trim());
+const payOpen=o=>OPEN_ST.includes(o.payment_status)&&o.payment_method!=='cod'&&!['cancelled','delivered'].includes(o.status);
+const reported=o=>['payment_reported','pending_verification'].includes(o.payment_status);
+async function beginPay(force){
+  const o=S.order;if(!o||!payOpen(o))return;
+  if(!force&&S.begun[o.order_no])return;S.begun[o.order_no]=1;S.err='';
+  try{const r=await rpc('begin_store_payment',{p_order_no:o.order_no,p_token:tok(o)});if(r.error){S.err=r.message||r.error}else S.order=Object.assign({},r.order,{access_token:tok(o)})}
+  catch(e){S.begun[o.order_no]=0;S.err='Network problem. Try again.'}
+  draw();
+  if(S.autoApp){S.autoApp=false;if(S.order&&payOpen(S.order)&&!S.err)UPI.open(S.app,cfg())}}
+async function regenPay(){if(S.busy)return;S.busy=true;draw();await beginPay(true);S.busy=false;draw()}
+async function startPay(app){await beginPay(true);if(S.order&&payOpen(S.order)&&UPI.isMobile())UPI.open(app,cfg())}
+async function payWith(app){if(S.busy)return;S.app=app;LS.set('fbapp',app);S.busy=true;draw();await startPay(app);S.busy=false;draw()}
+async function sendRef(){
+  const ref=(($('ref')||{}).value||'').trim();S.err='';
+  if(!utrOk(ref)){S.err='Enter the 12-digit UPI reference (UTR) shown in your payment app';return draw()}
+  S.busy=true;draw();
+  try{const r=await rpc('submit_payment_reference',{p_order_no:S.order.order_no,p_token:tok(S.order),p_ref:ref});if(r.error)S.err=r.error;else S.order=Object.assign({},r.order,{access_token:tok(S.order)})}catch(e){S.err='Network problem. Try again.'}
+  S.busy=false;draw()}
+async function cancelPay(){
+  if(!confirm('Cancel this order?'))return;S.busy=true;draw();
+  try{const r=await rpc('cancel_store_order',{p_order_no:S.order.order_no,p_token:tok(S.order)});if(r.error)S.err=r.error;else S.order=r.order}catch(e){S.err='Network problem. Try again.'}
+  S.busy=false;draw()}
+async function toCod(){
+  if(!confirm('Pay cash on delivery instead?'))return;S.busy=true;draw();
+  try{const r=await rpc('change_store_payment_method',{p_order_no:S.order.order_no,p_token:tok(S.order),p_method:'cod'});if(r.error)S.err=r.error;else{S.order=Object.assign({},r.order,{access_token:tok(S.order)});S.chg=false;S.view='done'}}catch(e){S.err='Network problem. Try again.'}
+  S.busy=false;draw()}
+function copyLnk(){UPI.copy(cfg(),ok=>{S.err=ok?'':'Copying is not available in this browser. Open this page on your phone to pay.';S.note=ok?'Payment link copied. Paste it in a UPI-capable app or browser on your phone.':'';draw()})}
+/* 5-minute countdown. Only the clock text changes each second; the screen redraws once, when time runs out. */
+const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
+const msLeft=o=>o.payment_expires_at?new Date(o.payment_expires_at).getTime()-Date.now():0;
+setInterval(()=>{if(S.view!=='pay'||!S.order||S.order.payment_status!=='payment_initiated')return;const ms=msLeft(S.order),c=$('cd');
+  if(ms<=0&&S.order.payment_expires_at){S.order=Object.assign({},S.order,{payment_status:'expired'});draw()}else if(c)c.textContent=mmss(ms)},1000);
+const stepDot=(st,t)=>`<div style="display:flex;align-items:center;gap:10px;${st==='now'?'font-weight:700':st==='todo'?'color:var(--mu)':''}"><span style="width:20px;height:20px;border-radius:50%;box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:center;${st==='done'?'background:var(--g);color:#fff;font-size:12px':st==='now'?'border:2px solid var(--am)':'border:2px solid var(--bd)'}">${st==='done'?'&#10003;':''}</span>${t}</div>`;
+function receipt(){const o=S.order;const w=window.open('','_blank');if(!w){S.err='Allow pop-ups to open the receipt.';return draw()}
+  w.document.write(`<title>Receipt ${esc(o.order_no)}</title><body style="font-family:system-ui;max-width:420px;margin:20px auto;padding:0 12px"><h2>${esc(S.pay.merchant_name||SHOP.name||'Koodai')}</h2><p>Receipt for order <b>${esc(o.order_no)}</b><br>${fmt(o.paid_at||o.placed_at)}</p><table style="width:100%;border-collapse:collapse">${o.items.filter(i=>+i.qty>0).map(i=>`<tr><td>${esc(i.name)} ${kg(+i.qty)}</td><td style="text-align:right">${inr(i.amount)}</td></tr>`).join('')}${+o.delivery_fee?`<tr><td>Delivery</td><td style="text-align:right">${inr(o.delivery_fee)}</td></tr>`:''}<tr><td style="border-top:1px solid #000"><b>Total</b></td><td style="border-top:1px solid #000;text-align:right"><b>${inr(o.total)}</b></td></tr></table><p>Paid via ${o.payment_method==='cod'?'cash on delivery':'UPI'}${o.payment_reference?'<br>UPI ref (UTR): '+esc(o.payment_reference):''}</p><p style="color:#666;font-size:12px">${esc(o.store||'')}</p><script>setTimeout(function(){print()},300)<\/script>`);w.document.close()}
+
+function payScreen(){
+  const o=S.order,st=o.payment_status,open=payOpen(o),rep=reported(o),mob=UPI.isMobile(),qrMode=!mob||S.pm==='qr',
+    waitPack=false;
+  const amt=(+o.total).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const lock=`<div style="text-align:center;padding:4px 0 6px"><div class="mu">Amount to pay</div><div style="font-size:40px;font-weight:800;letter-spacing:-.02em">₹${amt}</div><div style="color:var(--g2);font-size:12px;font-weight:700">&#128274; Amount and order ID are locked</div></div>`;
+  const back=`<button class="btn" style="margin-top:8px" onclick="go('shop')">Return to shop</button>`;
+  /* PAID: Payment received */
+  if(st==='paid'){const k=['packed','driver_assigned'].includes(o.status)?1:o.status==='picked_up'?1:o.status==='delivered'?2:0,seg=i=>`<span style="flex:1;height:6px;border-radius:3px;background:${i<=k?'var(--g)':'var(--bd)'}"></span>`;
+    return `<div class="page"><div style="text-align:center;padding:30px 0 10px"><div style="width:88px;height:88px;border-radius:50%;background:var(--gl);display:inline-flex;align-items:center;justify-content:center"><div style="width:60px;height:60px;border-radius:50%;background:var(--g);color:#fff;font-size:32px;display:flex;align-items:center;justify-content:center">&#10003;</div></div><h1 style="margin:12px 0 4px">Payment received</h1><div class="mu">${inr(o.total)} paid by UPI. Your order is confirmed.</div></div>
+    <div class="card bill"><div><span class="mu">Order</span><b>${esc(o.order_no)}</b></div><div><span class="mu">Amount</span><b>₹${amt}</b></div><div><span class="mu">Paid via</span><b>${esc(ML[S.app]||'UPI')} · UPI</b></div><div><span class="mu">UPI ref (UTR)</span><b>${esc(o.payment_reference||'-')}</b></div><div><span class="mu">Time</span><b>${fmt(o.paid_at)}</b></div></div>
+    ${balNote(o)}${otpBox(o)}
+    <div class="card"><b>Delivery</b><div style="display:flex;gap:8px;margin:12px 0 8px">${seg(0)}${seg(1)}${seg(2)}</div><div style="display:flex;justify-content:space-between;font-size:12px" class="mu"><span style="${k===0?'color:var(--g2);font-weight:700':''}">Packing</span><span style="${k===1?'color:var(--g2);font-weight:700':''}">Out for delivery</span><span style="${k===2?'color:var(--g2);font-weight:700':''}">Delivered</span></div><div class="mu" style="margin-top:6px">Order status: ${esc(SL[o.status]||o.status)}</div></div>
+    <div style="display:flex;gap:10px"><button class="btn" onclick="receipt()">Get receipt</button><button class="btn p" style="flex:1.4" onclick="go('orders')">Track order</button></div>${S.err?'<div class="err">'+esc(S.err)+'</div>':''}</div>`}
+  /* UTR submitted: verifying */
+  if(rep)return `<div class="page"><div class="ph"><button onclick="go('shop')" aria-label="Back">&#8592;</button><b>Payment submitted</b><span class="st">${esc(o.order_no)}</span></div>${lock}
+    <div class="note w"><b>Payment submitted, verifying…</b><br>We have your UPI reference <b>${esc(o.payment_reference||'')}</b>. The store checks it against the bank. This page updates by itself when your payment is confirmed.</div>
+    <div class="card" style="display:flex;flex-direction:column;gap:10px">${stepDot('done','Payment request created')}${stepDot('done','Reference submitted')}${stepDot('now','Waiting for the store to confirm')}${stepDot('todo','Order confirmed')}</div>${balNote(o)}${otpBox(o)}${S.err?'<div class="err">'+esc(S.err)+'</div>':''}${back}<button class="btn" style="margin-top:8px" onclick="go('orders')">My orders</button></div>`;
+  /* closed / other states */
+  if(!open)return `<div class="page"><div class="ph"><button onclick="go('shop')" aria-label="Back">&#8592;</button><b>Payment</b><span class="st">${esc(o.order_no)}</span></div>${lock}<div class="card"><div class="row"><b class="sp">Order status: ${esc(SL[o.status]||o.status)}</b>${payChip(st)}</div>${balNote(o)}${otpBox(o)}</div>${S.err?'<div class="err">'+esc(S.err)+'</div>':''}${back}<button class="btn" style="margin-top:8px" onclick="go('orders')">My orders</button></div>`;
+  const expired=st==='expired',appName=ML[S.app]||'UPI app';
+  return `<div class="page"><div class="ph"><button onclick="go('checkout')" aria-label="Back">&#8592;</button><b>Pay by UPI</b><span class="st">${esc(o.order_no)}</span></div>${lock}
+  ${!o.weighed?'<div class="mu" style="text-align:center;margin-bottom:8px">This is the estimated bill. If the final weight differs, the difference is refunded or paid to the driver.</div>':''}
+  ${expired?`<div class="note w"><b>This payment request expired</b><br>No money is taken from you. If you already paid, enter your UTR below. Otherwise generate it again.</div><button class="btn p" ${S.busy?'disabled':''} onclick="regenPay()">Expired, generate again</button>`:`
+  ${qrMode&&upiOk()?`<div class="card" style="text-align:center"><div class="qr" id="qr"></div><b>${esc(S.pay.merchant_name||SHOP.name||'Koodai')}</b><div class="mu">${esc(S.pay.upi_id)}</div>${mob?'':'<div class="mu" style="margin-top:6px">Scan with any UPI app on your phone.</div>'}${mob?'':'<button class="btn" style="margin-top:8px" onclick="copyLnk()">Copy payment link</button>'}</div>`:''}
+  ${!upiOk()?'<div class="err">The store has not set a UPI ID yet. Please choose cash on delivery.</div>':''}
+  <div role="status" style="background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:12px;color:#7c2d12"><span style="width:10px;height:10px;border-radius:50%;background:#c2410c;flex:none"></span><span style="flex:1"><b>Waiting for your payment…</b><div style="font-size:12px">After paying, enter the UPI reference (UTR) below.</div></span><b id="cd" style="font-variant-numeric:tabular-nums">${mmss(msLeft(o))}</b></div>`}
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">${stepDot('done','Payment request created')}${stepDot('now','Waiting for confirmation')}${stepDot('todo','Order confirmed')}</div>
+  <div class="card"><b>Already paid? Enter UPI reference (UTR)</b><div class="mu">12 digits, shown in your payment app under transaction details.</div>
+    <input class="f" id="ref" inputmode="numeric" maxlength="12" placeholder="12-digit UTR" autocomplete="off" oninput="this.value=this.value.replace(/\\D/g,'')"><button class="btn p" style="margin-top:10px" ${S.busy?'disabled':''} onclick="sendRef()">Submit</button></div>
+  ${S.note?'<div class="note">'+esc(S.note)+'</div>':''}${S.err?'<div class="err">'+esc(S.err)+'</div>':''}
+  <div style="height:${mob&&!expired&&upiOk()&&!qrMode?80:8}px"></div>
+  ${S.chg?`<div class="card"><b>Change payment method</b>${['gpay','phonepe','paytm','upi'].map(k=>`<button class="btn ${S.app===k&&S.pm!=='qr'?'p':''}" style="margin-top:8px" onclick="S.pm='upi';S.app='${k}';LS.set('fbapp','${k}');S.chg=false;draw()">${ML[k]==='UPI app'?'Other UPI app':ML[k]}</button>`).join('')}<button class="btn ${S.pm==='qr'?'p':''}" style="margin-top:8px" onclick="S.pm='qr';S.chg=false;draw()">Scan QR code</button><button class="btn" style="margin-top:8px" ${S.busy?'disabled':''} onclick="toCod()">Cash on delivery</button></div>`:`<button class="btn" style="background:none" onclick="S.chg=true;draw()">Change payment method</button>`}
+  ${o.status==='placed'?`<button class="btn" style="margin-top:4px;color:var(--rd);background:none" ${S.busy?'disabled':''} onclick="cancelPay()">Cancel order</button>`:''}
+  ${back}<button class="btn" style="margin-top:8px" onclick="go('orders')">My orders</button></div>
+  ${mob&&!expired&&upiOk()&&!qrMode?`<div class="cbar"><button ${S.busy?'disabled':''} onclick="payWith(S.app)"><span>Open ${esc(appName)} to pay</span><span>${inr(o.total)} &#8250;</span></button></div>`:''}`}
+
+function done(){const o=S.order;return `<div class="page"><div class="ph"><button onclick="go('shop')" aria-label="Back">&#8592;</button><b>Order placed</b></div>
+  <div class="ok"><div style="font-size:40px">&#9989;</div><b>Your order is placed</b><div class="mu">Order ID: <b>${esc(o.order_no)}</b></div><div class="mu">Your items are reserved at ${esc(o.store)}. The store will weigh and pack them. This page updates by itself.</div></div>${orderCard(o,-1)}
+  ${o.payment_method!=='cod'&&readyPay(o)&&OPEN_ST.includes(o.payment_status)&&o.status!=='cancelled'?`<button class="btn p" style="margin-bottom:8px" onclick="S.view='pay';S.err='';draw()">Pay ${inr(o.total)} now</button>`:''}<button class="btn p" onclick="go('shop')">Continue shopping</button><button class="btn" style="margin-top:8px" onclick="go('orders')">My orders</button></div>`}
+const stc=s=>s==='delivered'?'g':s==='cancelled'?'r':'';
+const STEPS=['placed','accepted_by_store','packed','driver_assigned','picked_up','delivered'];
+function track(o){if(o.status==='cancelled')return '';const k=Math.max(0,STEPS.indexOf(o.status==='confirmed'?'accepted_by_store':o.status));return `<div class="mu" style="margin:6px 0">${STEPS.map((t,i)=>`<span style="${i<=k?'color:var(--g2);font-weight:700':''}">${i<=k?'●':'○'} ${esc(SL[t])}</span>`).join(' &rsaquo; ')}</div>`}
+function orderCard(o,i){const unpaid=o.payment_method!=='cod'&&OPEN_ST.includes(o.payment_status)&&o.status!=='cancelled';
+  const wt=it=>o.weighed&&Math.abs(+it.ordered_qty-+it.qty)>0.0001?`<span class="mu">${kg(+it.qty)} <s>${kg(+it.ordered_qty)}</s></span>`:`<span class="mu">${kg(+it.qty)}</span>`;
+  return `<div class="card"><div class="row"><b class="sp">${esc(o.order_no)}</b><span class="st ${stc(o.status)}">${esc(SL[o.status]||o.status)}</span></div><div class="mu">${fmt(o.placed_at)} &middot; ${esc(o.store)}${o.driver_name?' &middot; Driver: '+esc(o.driver_name):''}</div>${track(o)}
+  ${o.items.map(it=>`<div class="row" style="padding:4px 0"><span class="sp">${esc(it.name)} ${wt(it)}</span><span>${+it.qty>0?inr(it.amount):'<span class="mu">not available</span>'}</span></div>`).join('')}
+  ${+o.delivery_fee?`<div class="row" style="padding:4px 0"><span class="sp mu">Delivery charges</span><span>${inr(o.delivery_fee)}</span></div>`:''}
+  <div class="row" style="border-top:1px dashed var(--bd);margin-top:6px;padding-top:6px"><b class="sp">${o.weighed?'Final amount':'Estimated amount'}</b><b>${inr(o.total)}</b></div>
+  <div class="row" style="margin-top:6px"><span class="mu sp">${o.payment_reference?'Ref '+esc(o.payment_reference):''}</span>${payChip(o.payment_status)}</div>
+  <div class="mu" style="margin-top:6px">Deliver to: ${esc(o.address)}</div>${balNote(o)}${otpBox(o)}${unpaid&&i>=0?`<button class="btn p" style="margin-top:10px" onclick="resumePay(${i})">Pay ${inr(o.total)} now</button>`:''}</div>`}
+function resumePay(i){S.order=S.orders[i];S.err='';S.note='';S.view='pay';window.scrollTo(0,0);draw()}
+
+async function loadOrders(){S.err='';await refreshOrders(true)}
+async function refreshOrders(force){
+  const toks=Object.values(TK).slice(-20);
+  if(!toks.length){S.orders=[];if(force)draw();return}
+  let r;try{r=await rpc('my_store_orders_by_tokens',{p_tokens:toks})}catch(e){if(force){S.err=e.message;S.orders=S.orders||[];draw()}return}
+  const sig=x=>JSON.stringify((x||[]).map(o=>[o.order_no,o.status,o.payment_status,o.total,o.driver_name]));
+  const changed=sig(r.orders)!==sig(S.orders);S.orders=r.orders;
+  if(S.order){const m=r.orders.find(x=>x.order_no===S.order.order_no);if(m){const a=sig([S.order]),b=sig([m]);S.order=Object.assign({},m,{access_token:S.order.access_token||TK[m.order_no]});if(a!==b)changed||(force=true)}}
+  if(force||changed)draw()}
+setInterval(()=>{if(document.visibilityState==='visible'&&['orders','done','pay'].includes(S.view)&&!S.busy&&!(document.activeElement&&document.activeElement.id==='ref'))refreshOrders(false)},15000);
+function orders(){return `<div class="page"><div class="ph"><button onclick="go('shop')" aria-label="Back">&#8592;</button><b>My orders</b></div>
+  ${S.orders===null?'<div class="card mu">Loading\u2026</div>':(S.orders.length?S.orders.map((o,i)=>orderCard(o,i)).join(''):'<div class="card mu">No orders from this phone or browser yet.</div>')}
+  ${S.err?'<div class="err">'+esc(S.err)+'</div>':''}<div class="mu" style="margin:8px 4px">Orders placed on this phone or browser are shown here.</div></div>`}
+
+function draw(){
+  const a=$('app'),keep=document.activeElement&&document.activeElement.id==='q';
+  if(S.err&&S.view==='shop'&&!S.prods.length){a.innerHTML='<div class="page"><div class="card err">'+esc(S.err)+'</div></div>';return}
+  a.innerHTML=(S.view==='cart'?cart():S.view==='checkout'?checkout():S.view==='pay'?payScreen():S.view==='done'?done():S.view==='orders'?orders():S.view==='locate'?locate():S.view==='nodeliver'?nodeliver():shop())+(S.toast?'<div class="toast">'+esc(S.toast)+'</div>':'');
+  if(S.view==='pay'&&S.order&&payOpen(S.order)&&!S.begun[S.order.order_no]&&!S.busy)beginPay(false);
+  if(S.view==='pay'&&S.order&&upiOk()&&payOpen(S.order)&&S.order.payment_status!=='expired'){const q=$('qr');if(q&&!q.dataset.d){q.dataset.d=1;UPI.qr(q,cfg())}}
+  if(keep){const q=$('q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}
+load();
+</script></body></html>

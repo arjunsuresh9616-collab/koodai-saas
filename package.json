@@ -4,7 +4,7 @@
   "private": true,
   "description": "Koodai: billing, stock, online store and group orders for shops (multi-shop SaaS)",
   "scripts": {
-    "test": "node --test tests/scale.test.mjs",
+    "test": "node --test tests/pages.test.mjs",
     "serve": "npx --yes serve web -l 5173",
     "android:sync": "npx cap sync android"
   },
