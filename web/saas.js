@@ -161,6 +161,24 @@ function saasOnline() {
   return ['online', 'full'].includes(s.plan) && (s.status === 'active' || (s.status === 'trial' && new Date(s.trial_ends_at) > new Date()));
 }
 
+// Shown instead of an online screen when the shop's plan does not include it
+function saasUpgrade(v) {
+  const s = K.shop || {}, has = ['online', 'full'].includes(s.plan);
+  const name = (typeof LBL !== 'undefined' && LBL[v]) || v;
+  const msg = has ? 'Your plan is not active right now, so ' + esc(name) + ' is locked. Renew your Koodai plan to open it again.'
+    : esc(name) + ' is part of the <b>Billing + Online</b> plan. Upgrade your plan to open it.';
+  const sup = String((window.FB && FB.support) || '').replace(/\D/g, '').slice(-10);
+  const wa = 'https://wa.me/' + (sup ? '91' + sup : '') + '?text=' + encodeURIComponent('Hi Koodai, I want to ' + (has ? 'renew' : 'upgrade') + ' my plan to use ' + name + '. Shop: ' + (s.name || '') + ' (' + (s.slug || '') + ')');
+  return `<div class='card' style='max-width:460px;margin:30px auto;text-align:center;padding:26px 20px'>
+    <div style='font-size:46px'>🔒</div>
+    <h3 style='margin:8px 0'>${has ? 'Renew to unlock' : 'Upgrade to unlock'} ${esc(name)}</h3>
+    <p class='mu'>${msg}</p>
+    <div style='text-align:left;background:#e8f6ea;border-radius:10px;padding:12px 14px;margin:14px 0;font-size:14px'>
+      <b>Billing + Online plan gives you:</b><br>🛒 Your own online store link<br>👥 WhatsApp group orders (campaigns)<br>📦 Online orders, payments and reports</div>
+    ${sup ? `<a class='btn p' style='display:block;text-decoration:none' target='_blank' rel='noopener' href='${wa}'>💬 ${has ? 'Renew' : 'Upgrade'} on WhatsApp</a>` : `<p style='font-weight:600'>Please contact Koodai to ${has ? 'renew' : 'upgrade'}.</p>`}
+    <button class='btn' style='width:100%;margin-top:8px' onclick='go("Billing")'>Back to Billing</button></div>`;
+}
+
 // Refresh the shop details when the app opens and every minute,
 // so plan changes made by Koodai show without logging out.
 async function saasRefresh() {

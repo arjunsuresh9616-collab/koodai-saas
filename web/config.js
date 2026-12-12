@@ -4,5 +4,6 @@
 window.FB = {
   url: 'https://ffxbbwjgnoxanktxlgzf.supabase.co',
   key: 'sb_publishable_i15iz6jsG9QmTOoq-CTLKQ_-HG-eItF',
-  site: 'https://arjunsuresh9616-collab.github.io/koodai-saas/'
+  site: 'https://arjunsuresh9616-collab.github.io/koodai-saas/',
+  support: ''   // Koodai WhatsApp number for upgrade requests, e.g. '9876543210'
 };
