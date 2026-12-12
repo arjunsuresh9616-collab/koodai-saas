@@ -107,10 +107,11 @@ function saasShopCard() {
       <input id='spp' value='${q2(s.phone || '')}' placeholder='Shop phone' style='flex:1;min-width:120px'>
       <button class='btn p' onclick='shopProfileSave()'>Save</button>
     </div>
-    <p class='mu' style='margin-top:10px'>Your online store link:</p>
+    ${saasOnline() ? `<p class='mu' style='margin-top:10px'>Your online store link:</p>
     <div class='row' style='gap:8px'><input value='${q2(link)}' readonly style='flex:1;min-width:200px' onclick='this.select()'>
       <button class='btn' onclick='navigator.clipboard&&navigator.clipboard.writeText(${JSON.stringify(link)});toast("Link copied")'>Copy</button>
-      <a class='btn' target='_blank' href='https://wa.me/?text=${encodeURIComponent('Order fresh from ' + s.name + ' online: ' + link)}'>Share on WhatsApp</a></div>
+      <a class='btn' target='_blank' href='https://wa.me/?text=${encodeURIComponent('Order fresh from ' + s.name + ' online: ' + link)}'>Share on WhatsApp</a></div>`
+    : `<p style='margin-top:10px;background:#fff4dc;color:#8a5a00;padding:9px 12px;border-radius:9px'>${['online', 'full'].includes(s.plan) ? 'Your online store is off because your plan is not active.' : 'Online store and group orders are not in your plan.'} Contact Koodai to ${['online', 'full'].includes(s.plan) ? 'renew' : 'upgrade'}.</p>`}
     <p class='mu' style='margin-top:10px'>Plan: <b>${esc(plan)}</b> · ${esc(s.status)}${s.status === 'trial' ? ' until ' + new Date(s.trial_ends_at).toLocaleDateString('en-IN') : s.paid_until ? ' · paid until ' + new Date(s.paid_until).toLocaleDateString('en-IN') : ''}. Customers pay straight to your own UPI ID (set it in Online payment below).</p>
   </div>`;
 }
@@ -153,6 +154,23 @@ async function shopProfileSave() {
   }
 })();
 
-// Refresh the shop details when the app opens
+// Is the online store (and group orders) part of this shop's plan right now? Same rule as the database.
+function saasOnline() {
+  const s = K.shop;
+  if (!s) return true;
+  return ['online', 'full'].includes(s.plan) && (s.status === 'active' || (s.status === 'trial' && new Date(s.trial_ends_at) > new Date()));
+}
+
+// Refresh the shop details when the app opens and every minute,
+// so plan changes made by Koodai show without logging out.
+async function saasRefresh() {
+  if (!K.tok) return;
+  const before = JSON.stringify(K.shop && [K.shop.plan, K.shop.status, K.shop.trial_ends_at, K.shop.paid_until, K.shop.name, K.shop.logo_url]);
+  await saasShop();
+  const after = JSON.stringify(K.shop && [K.shop.plan, K.shop.status, K.shop.trial_ends_at, K.shop.paid_until, K.shop.name, K.shop.logo_url]);
+  if (before !== after && K.role && !document.querySelector('#app input:focus')) render();
+}
 saasBrand();
-if (K.tok) saasShop();
+if (K.tok) saasRefresh();
+setInterval(saasRefresh, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) saasRefresh(); });
