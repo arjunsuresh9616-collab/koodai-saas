@@ -110,7 +110,7 @@ const daysTo=d=>d?Math.ceil((new Date(d)-Date.now())/DAY):null;
 const ago=d=>{if(!d)return null;const n=Math.floor((Date.now()-new Date(d))/DAY);return n<=0?'today':n==1?'yesterday':n+' days ago'};
 const A=(()=>{try{return JSON.parse(localStorage.getItem('koodai_owner')||'{}')}catch(e){return {}}})();
 const saveA=()=>{try{localStorage.setItem('koodai_owner',JSON.stringify(A))}catch(e){}};
-let shops=[],loginMsg='',okMsg='',q='',filt='all',sort='new',loadedAt=null,ed=null;
+let U=null,shops=[],loginMsg='',okMsg='',q='',filt='all',sort='new',loadedAt=null,ed=null;
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2600)}
 
 const PLANS={billing:['Billing','Counter billing'],online:['Billing + Online','Adds online store'],full:['Full','Adds delivery']};
@@ -158,7 +158,7 @@ function logout(){delete A.tok;delete A.ref;saveA();loginMsg='';okMsg='You have 
 async function load(first){
   if(first||!shops.length){bar();$('app').innerHTML=`<div class="wrap"><div class="grid">${'<div class="sk"></div>'.repeat(3)}</div></div>`}
   const rb=$('rb');if(rb){rb.disabled=true;rb.innerHTML='<span class="spin"></span>'}
-  try{shops=await rpc('admin_list_businesses')||[];loadedAt=new Date()}
+  try{const r=await Promise.all([rpc('admin_list_businesses'),rpc('admin_usage').catch(()=>null)]);shops=r[0]||[];U=r[1];loadedAt=new Date()}
   catch(x){
     if(/not allowed/i.test(x.message)){loginMsg='This email is not a Koodai owner account.';delete A.tok;saveA();return loginView()}
     if(!shops.length){loginMsg=nice(x.message);delete A.tok;saveA();return loginView()}
@@ -187,6 +187,54 @@ const isQuiet=s=>(s.status==='active'||s.status==='trial')&&(!s.last_bill||daysT
 const FILTERS={all:['All shops',()=>true],active:['Paying',s=>s.status==='active'],trial:['Free trial',s=>s.status==='trial'],
   soon:['Trial ending ≤ 5 days',isTrialSoon],due:['Payment due ≤ 7 days',isDue],quiet:['No bills in 7 days',isQuiet],off:['Paused / cancelled',s=>s.status==='paused'||s.status==='cancelled']};
 
+/* ---------- Storage & limits ---------- */
+const MB=1048576;
+const fmt=b=>b==null?'–':b<MB?Math.max(1,Math.round(b/1024))+' KB':b<1024*MB?(b/MB).toFixed(b<10*MB?1:0)+' MB':(b/1024/MB).toFixed(1)+' GB';
+const LIM={free:['Free',500,1024],pro:['Pro',8192,102400]};
+function usage(){
+  if(!U||!U.limits)return null;
+  const dbL=U.limits.db_mb*MB,stL=U.limits.storage_mb*MB,dbP=U.db_bytes/dbL*100,stP=U.storage_bytes/stL*100;
+  let months=null;if(U.bills_30d>=50&&U.growth_30d_bytes>0)months=(dbL-U.db_bytes)/U.growth_30d_bytes;
+  return {dbL,stL,dbP,stP,months,worst:Math.max(dbP,stP)};
+}
+const lvl=p=>p>=90?'rd':p>=70?'am':'ok';
+function meter(label,used,limit,p){const c={ok:'var(--g)',am:'var(--am)',rd:'var(--rd)'}[lvl(p)];
+  return `<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:14px"><b>${label}</b><span><b style="color:${c}">${fmt(used)}</b> <span class="mu">of ${fmt(limit)} · ${p<1?'<1':Math.round(p)}%</span></span></div>
+  <div style="height:10px;border-radius:8px;background:var(--gyl);overflow:hidden;margin-top:6px"><i style="display:block;height:100%;width:${Math.min(100,Math.max(1.5,p))}%;background:${c};border-radius:8px"></i></div></div>`}
+function usageCard(){
+  const u=usage();
+  if(!u)return `<div class="card" style="margin-bottom:14px"><b>💾 Storage & limits</b><div class="mu" style="font-size:14px;margin-top:4px">Could not load storage details. Tap Refresh to try again.</div></div>`;
+  const plan=U.limits.plan,pn=(LIM[plan]||['Custom'])[0];
+  const est=u.months==null?`Not enough bills yet to estimate when it fills up (${U.bills_30d} bill${U.bills_30d==1?'':'s'} in the last 30 days; needs 50+).`
+    :u.months>=36?'At the current speed, the database will last <b>3+ years</b>.':u.months<1?'<b style="color:var(--rd)">At the current speed, the database fills up within a month!</b>'
+    :`At the current speed, the database is full in about <b>${Math.round(u.months)} month${Math.round(u.months)==1?'':'s'}</b>.`;
+  const top=shops.map(s=>({n:s.name,b:(U.shops_db&&U.shops_db[s.id]||0)+(U.shops_storage&&U.shops_storage[s.id]||0)})).sort((a,b)=>b.b-a.b).slice(0,3).filter(x=>x.b>0);
+  return `<div class="card" style="margin-bottom:14px">
+   <div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px">💾 Storage & limits</b><span class="plan">Supabase ${esc(pn)} plan</span><button class="btn sm" onclick="limitsSheet()">Change</button></div>
+   ${meter('Database (bills, products, stock…)',U.db_bytes,u.dbL,u.dbP)}
+   ${meter('Photos & logos',U.storage_bytes,u.stL,u.stP)}
+   <div class="due d-${u.months!=null&&u.months<3?'am':'gy'}" style="margin-top:12px">📈 <span>${est}</span></div>
+   ${u.worst>=70?`<div class="due d-${lvl(u.worst)}" style="margin-top:8px">⚠️ <span>${u.worst>=90?'Almost full. Upgrade your Supabase plan now, or shops may stop saving bills.':'Over 70% used. Plan your Supabase upgrade soon.'}</span></div>`:''}
+   ${top.length?`<div class="mu" style="font-size:13px;margin-top:10px">Biggest shops: ${top.map(x=>esc(x.n)+' '+fmt(x.b)).join(' · ')}</div>`:''}
+  </div>`;
+}
+function limitsSheet(){
+  const l=U&&U.limits||{plan:'free',db_mb:500,storage_mb:1024};ed=null;
+  const draw=(pl,db,st)=>{$('sheet').innerHTML=`<div class="ov" onclick="if(event.target===this)$('sheet').innerHTML=''"><div class="sheet">
+   <div style="display:flex;gap:10px"><h3 style="flex:1">Your Supabase plan</h3><button class="btn sm" onclick="$('sheet').innerHTML=''">✕</button></div>
+   <div class="hint" style="margin-top:4px">Pick the plan your Koodai SaaS Supabase project is on. The storage bars use these limits.</div>
+   <div class="sec"><div class="seg c3">${[['free','Free','500 MB · 1 GB photos'],['pro','Pro','8 GB · 100 GB photos'],['custom','Custom','Type your limits']].map(o=>`<button class="opt ${pl==o[0]?'on':''}" data-p="${o[0]}">${o[1]}<small>${o[2]}</small></button>`).join('')}</div></div>
+   <div class="sec"><b>Database limit (MB)</b><input id="ldb" type="number" min="100" value="${db}" ${pl=='custom'?'':'disabled'}></div>
+   <div class="sec"><b>Photo storage limit (MB)</b><input id="lst" type="number" min="100" value="${st}" ${pl=='custom'?'':'disabled'}><div class="hint">Pro includes 8 GB database. If you buy extra disk in Supabase, choose Custom and type the new size (1 GB = 1024 MB).</div></div>
+   <div class="sbar"><button class="btn" onclick="$('sheet').innerHTML=''">Cancel</button><button class="btn p" id="lsv">Save</button></div></div></div>`;
+   document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p,v=LIM[p];draw(p,v?v[1]:$('ldb').value,v?v[2]:$('lst').value)});
+   $('lsv').onclick=async()=>{const b=$('lsv');b.disabled=true;b.innerHTML='<span class="spin"></span> Saving…';
+     try{await rpc('admin_set_limits',{p_plan:pl,p_db_mb:+$('ldb').value,p_storage_mb:+$('lst').value});$('sheet').innerHTML='';toast('✅ Limits saved');await load()}
+     catch(x){b.disabled=false;b.textContent='Save';toast('Could not save: '+nice(x.message))}};
+  };
+  draw(l.plan||'custom',l.db_mb,l.storage_mb);
+}
+
 /* ---------- Dashboard ---------- */
 function bar(){
   $('top').innerHTML=`<header><div class="t">🧺 Koodai Owner</div><span class="chip-w" title="${esc(A.email||'')}">${esc(A.email||'')}</span><button class="ib" onclick="logout()">Log out</button></header>`;
@@ -199,6 +247,8 @@ function view(){
   if(cnt('soon'))need.push(['am','soon',`${cnt('soon')} free trial${cnt('soon')>1?'s end':' ends'} within 5 days`,'Call them to convert']);
   if(cnt('due'))need.push(['rd','due',`${cnt('due')} payment${cnt('due')>1?'s':''} due or overdue`,'Collect payment']);
   if(cnt('quiet'))need.push(['gy','quiet',`${cnt('quiet')} shop${cnt('quiet')>1?'s have':' has'} not billed in 7 days`,'Check if they need help']);
+  const u=usage();if(u&&u.worst>=70)need.unshift([u.worst>=90?'rd':'am','__storage',`Storage ${Math.round(u.worst)}% full`,'See storage']);
+  if(u&&u.months!=null&&u.months<3&&u.worst<70)need.unshift(['am','__storage',`Database may fill up in about ${Math.max(1,Math.round(u.months))} month${Math.round(u.months)>1?'s':''}`,'See storage']);
   let list=shops.filter(FILTERS[filt][1]).filter(s=>!q||(s.name+' '+s.slug+' '+(s.owner_email||'')+' '+(s.phone||'')).toLowerCase().includes(q.toLowerCase()));
   const by={new:(a,b)=>new Date(b.created_at)-new Date(a.created_at),name:(a,b)=>a.name.localeCompare(b.name),bills:(a,b)=>b.bills_7d-a.bills_7d,
     ending:(a,b)=>(new Date(a.status==='trial'?a.trial_ends_at:a.paid_until||8e15))-(new Date(b.status==='trial'?b.trial_ends_at:b.paid_until||8e15))};
@@ -206,7 +256,8 @@ function view(){
   const tb=shops.reduce((t,s)=>t+(+s.bills_7d||0),0),to=shops.reduce((t,s)=>t+(+s.orders_7d||0),0);
   $('app').innerHTML=`<div class="wrap">
   <div class="hello"><h2>${hello()} 👋</h2><div class="mu">${shops.length} shop${shops.length==1?'':'s'} on Koodai · ${tb} bills and ${to} online orders in the last 7 days</div></div>
-  ${need.length?`<div class="need">${need.map(n=>`<button class="nd ${n[0]}" onclick="setF('${n[1]}')"><span>${n[2]}</span><i>${n[3]} ›</i></button>`).join('')}</div>`:shops.length?`<div class="need"><div class="nd" style="background:var(--gl);color:var(--g2)">🎉 <span>All good – nothing needs your attention right now.</span></div></div>`:''}
+  ${need.length?`<div class="need">${need.map(n=>`<button class="nd ${n[0]}" onclick="${n[1]=='__storage'?"document.getElementById('usage').scrollIntoView({behavior:'smooth'})":`setF('${n[1]}')`}"><span>${n[2]}</span><i>${n[3]} ›</i></button>`).join('')}</div>`:shops.length?`<div class="need"><div class="nd" style="background:var(--gl);color:var(--g2)">🎉 <span>All good – nothing needs your attention right now.</span></div></div>`:''}
+  <div id="usage">${usageCard()}</div>
   <div class="tiles">${['all','active','trial','soon','due','off'].map(k=>`<button class="tile ${filt==k?'on':''}" onclick="setF('${k}')"><small>${FILTERS[k][0]}</small><b>${cnt(k)}</b></button>`).join('')}</div>
   <div class="tools"><div class="s"><input id="q" type="search" placeholder="Search shop name, link, email or phone" value="${esc(q)}" oninput="q=this.value;view();const e=$('q');e.focus();e.setSelectionRange(e.value.length,e.value.length)"></div>
     <select aria-label="Sort" onchange="sort=this.value;view()">${[['new','Newest first'],['name','Name A–Z'],['bills','Most bills'],['ending','Trial / payment ending first']].map(o=>`<option value="${o[0]}" ${sort==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
@@ -227,7 +278,7 @@ function card(s){
      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><span class="tag t-${esc(s.status)}">${esc(STAT[s.status]||s.status)}</span><span class="plan">${esc((PLANS[s.plan]||[s.plan])[0])}</span></div></div>
    <div class="due d-${m.c}"><div style="flex:1">${m.t}${m.bar!=null?`<div class="bar"><i style="width:${m.bar}%"></i></div>`:''}</div></div>
    <div class="nums"><div><b>${s.bills_7d}</b><small>Bills 7d</small></div><div><b>${s.orders_7d}</b><small>Online 7d</small></div><div><b>${s.branches}</b><small>Branches</small></div><div><b>${s.staff}</b><small>Staff</small></div><div><b>${s.products}</b><small>Products</small></div></div>
-   <div class="last ${isQuiet(s)?'warn':''}">${lb?'🧾 Last bill '+lb:'🧾 No bills yet'}${isQuiet(s)?' – may need help getting started':''}</div>
+   <div class="last ${isQuiet(s)?'warn':''}">${lb?'🧾 Last bill '+lb:'🧾 No bills yet'}${isQuiet(s)?' – may need help getting started':''}${U?` · 💾 ${fmt((U.shops_db&&U.shops_db[s.id]||0)+(U.shops_storage&&U.shops_storage[s.id]||0))}`:''}</div>
    <div class="acts"><button class="btn p sm" onclick="manage(${i})">⚙️ Manage plan</button>
      ${ph?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/91${ph}">💬 WhatsApp</a><a class="btn sm" href="tel:+91${ph}">📞 Call</a>`:''}
      <a class="btn sm" target="_blank" rel="noopener" href="${esc(store)}">🛒 Store</a></div>
