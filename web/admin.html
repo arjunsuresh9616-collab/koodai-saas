@@ -2,38 +2,124 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Koodai – All shops (owner)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c831f">
+<title>Koodai – Owner dashboard</title>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <style>
-:root{--g:#0c831f;--bg:#f4f6f4;--card:#fff;--tx:#1f2a22;--mu:#667269;--bd:#e3e9e4;--rd:#d33a2c;--am:#b7791f}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 "Segoe UI",Roboto,system-ui,sans-serif}
-header{background:var(--g);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}header b{font-size:19px;flex:1}
-.wrap{max-width:1100px;margin:auto;padding:14px}.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
-input,select{font:inherit;padding:8px 10px;border:1px solid var(--bd);border-radius:9px;background:#fff;color:inherit}
-.btn{font:inherit;border:1px solid var(--bd);background:#fff;border-radius:9px;padding:8px 14px;cursor:pointer}.btn.p{background:var(--g);color:#fff;border-color:var(--g)}
-.mu{color:var(--mu)}.err{color:var(--rd)}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{flex:1;min-width:130px}.stat b{font-size:24px;display:block}
-.shop{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr auto;gap:10px;align-items:center}
-.tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:13px;background:#e8f6ea;color:var(--g)}.tag.trial{background:#fff4dc;color:var(--am)}.tag.paused,.tag.cancelled{background:#fde8e6;color:var(--rd)}
-@media(max-width:760px){.shop{grid-template-columns:1fr 1fr}}
+:root{--g:#0c831f;--g2:#0a6b19;--gl:#e8f6ea;--bg:#f3f6f3;--card:#fff;--tx:#1b261e;--mu:#66726a;--bd:#e2e8e3;--rd:#d33a2c;--rdl:#fdecea;--am:#b26a00;--aml:#fff3dc;--bl:#1d63c9;--bll:#e7f0fd;--gy:#6b7280;--gyl:#eef0f2;--sh:0 1px 2px rgba(16,40,20,.06),0 4px 14px rgba(16,40,20,.06)}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:15px/1.45 "Segoe UI",Roboto,system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}a{color:var(--g)}
+input,select{font:inherit;padding:11px 12px;border:1.5px solid var(--bd);border-radius:11px;background:#fff;color:inherit;width:100%;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(12,131,31,.15)}
+.btn{border:1.5px solid var(--bd);background:#fff;border-radius:11px;padding:10px 16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--tx);transition:transform .08s,background .15s}
+.btn:active{transform:scale(.97)}.btn.p{background:var(--g);border-color:var(--g);color:#fff}.btn.p:hover{background:var(--g2)}
+.btn.sm{padding:7px 11px;font-size:13.5px;border-radius:9px}.btn:disabled{opacity:.6;cursor:wait}
+.spin{width:16px;height:16px;border:2.5px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}.btn:not(.p) .spin{border-color:#cfd8d1;border-top-color:var(--g)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.mu{color:var(--mu)}.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;box-shadow:var(--sh)}
+
+/* login */
+.login{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;background:radial-gradient(1200px 500px at 50% -10%,#bfe8c6 0,transparent 60%),var(--bg)}
+.brand{display:flex;flex-direction:column;align-items:center;margin-bottom:18px;text-align:center}
+.logo{width:64px;height:64px;border-radius:18px;background:var(--g);display:grid;place-items:center;font-size:34px;box-shadow:0 8px 20px rgba(12,131,31,.3)}
+.brand h1{margin:12px 0 2px;font-size:24px}.login .card{width:100%;max-width:400px;padding:22px}
+.lbl{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+.alert{border-radius:11px;padding:10px 12px;font-size:14px;margin-top:12px;display:flex;gap:8px;align-items:flex-start}
+.alert.e{background:var(--rdl);color:#9b2419}.alert.ok{background:var(--gl);color:var(--g2)}
+.foot{margin-top:16px;font-size:13px;text-align:center}
+
+/* top bar */
+header{position:sticky;top:0;z-index:20;background:var(--g);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+header .t{flex:1;font-weight:700;font-size:17px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.chip-w{font-size:13px;background:rgba(255,255,255,.16);padding:5px 10px;border-radius:20px;max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;padding:7px 10px;font-weight:600;font-size:13.5px}
+.wrap{max-width:1150px;margin:auto;padding:16px 14px 60px}
+.hello{margin:4px 0 14px}.hello h2{margin:0;font-size:21px}
+
+/* attention */
+.need{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.nd{display:flex;align-items:center;gap:10px;border-radius:12px;padding:11px 13px;border:0;text-align:left;width:100%;font-weight:600}
+.nd.am{background:var(--aml);color:var(--am)}.nd.rd{background:var(--rdl);color:#9b2419}.nd.gy{background:var(--gyl);color:#374151}
+.nd span{flex:1}.nd i{font-style:normal;opacity:.7}
+
+/* filter tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:#fff;border:1.5px solid var(--bd);border-radius:14px;padding:12px 14px;text-align:left;box-shadow:var(--sh);transition:border-color .15s,background .15s}
+.tile b{display:block;font-size:26px;line-height:1.1;margin-top:2px}.tile small{color:var(--mu);font-weight:600;font-size:12.5px}
+.tile.on{border-color:var(--g);background:var(--gl)}.tile.on small{color:var(--g2)}
+
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}.tools .s{flex:1;min-width:200px;position:relative}
+.tools .s input{padding-left:38px}.tools .s:before{content:"🔍";position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.6}
+.tools select{width:auto}.meta{font-size:13px;margin:6px 2px 12px}
+
+/* shop cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.shop{display:flex;flex-direction:column;gap:12px;transition:transform .12s,box-shadow .12s}.shop:hover{box-shadow:0 6px 22px rgba(16,40,20,.12)}
+.sh{display:flex;gap:12px;align-items:flex-start}
+.av{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:19px;color:#fff;flex:none}
+.sh .n{flex:1;min-width:0}.sh .n b{font-size:16.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh .n div{font-size:13px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.tag:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.t-active{background:var(--gl);color:var(--g2)}.t-trial{background:var(--aml);color:var(--am)}.t-paused{background:var(--gyl);color:#4b5563}.t-cancelled{background:var(--rdl);color:var(--rd)}
+.plan{font-size:12px;font-weight:700;color:var(--bl);background:var(--bll);padding:3px 9px;border-radius:20px}
+.due{border-radius:11px;padding:9px 12px;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+.d-ok{background:var(--gl);color:var(--g2)}.d-am{background:var(--aml);color:var(--am)}.d-rd{background:var(--rdl);color:#9b2419}.d-gy{background:var(--gyl);color:#4b5563}
+.bar{height:6px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:currentColor;border-radius:6px}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}
+.nums div{background:var(--bg);border-radius:10px;padding:7px 2px}.nums b{display:block;font-size:17px}.nums small{font-size:11px;color:var(--mu);font-weight:600}
+.last{font-size:13px;color:var(--mu)}.last.warn{color:var(--am);font-weight:600}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.acts .p{flex:1}
+.empty{text-align:center;padding:40px 16px}.empty .e{font-size:46px}
+
+/* manage sheet */
+.ov{position:fixed;inset:0;background:rgba(15,25,18,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fd .15s}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:20px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fd{from{opacity:0}}
+.sheet h3{margin:0;font-size:19px}.sec{margin-top:18px}.sec>b{display:block;font-size:13.5px;margin-bottom:8px}
+.seg{display:grid;gap:8px}.seg.c3{grid-template-columns:repeat(3,1fr)}.seg.c4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:420px){.seg.c4{grid-template-columns:repeat(2,1fr)}}
+.opt{border:1.5px solid var(--bd);background:#fff;border-radius:12px;padding:10px 8px;text-align:center;font-weight:700;font-size:13.5px}
+.opt small{display:block;font-weight:500;color:var(--mu);font-size:11.5px;margin-top:2px}
+.opt.on{border-color:var(--g);background:var(--gl);color:var(--g2)}
+.opt.on.x-trial{border-color:var(--am);background:var(--aml);color:var(--am)}.opt.on.x-paused{border-color:#9ca3af;background:var(--gyl);color:#374151}.opt.on.x-cancelled{border-color:var(--rd);background:var(--rdl);color:var(--rd)}
+.dt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dt input{flex:1;min-width:150px}
+.hint{font-size:12.5px;color:var(--mu);margin-top:6px}
+.sbar{position:sticky;bottom:-18px;background:#fff;margin:18px -18px -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);display:flex;gap:8px}
+.sbar .p{flex:1}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b261e;color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;font-size:14px;z-index:99;display:none;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.sk{height:190px;border-radius:16px;background:linear-gradient(90deg,#eef2ef 25%,#f7f9f7 50%,#eef2ef 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
 </style>
 </head>
 <body>
-<header><b>🧺 Koodai – All shops</b><span id="who" class="mu" style="color:#e8f6ea"></span></header>
-<div class="wrap" id="app"></div>
+<div id="top"></div>
+<div id="app"></div>
+<div id="sheet"></div>
+<div id="toast"></div>
 <script src="config.js"></script><script src="pw.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const DAY=864e5;
 const day=d=>d?new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'–';
-const iso=d=>d?new Date(d).toISOString().slice(0,10):'';
+const iso=d=>{if(!d)return '';const x=new Date(new Date(d).getTime()+5.5*36e5);return x.toISOString().slice(0,10)};
+const daysTo=d=>d?Math.ceil((new Date(d)-Date.now())/DAY):null;
+const ago=d=>{if(!d)return null;const n=Math.floor((Date.now()-new Date(d))/DAY);return n<=0?'today':n==1?'yesterday':n+' days ago'};
 const A=(()=>{try{return JSON.parse(localStorage.getItem('koodai_owner')||'{}')}catch(e){return {}}})();
 const saveA=()=>{try{localStorage.setItem('koodai_owner',JSON.stringify(A))}catch(e){}};
-let shops=[],msg='',q='';
+let shops=[],loginMsg='',okMsg='',q='',filt='all',sort='new',loadedAt=null,ed=null;
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2600)}
+
+const PLANS={billing:['Billing','Counter billing'],online:['Billing + Online','Adds online store'],full:['Full','Adds delivery']};
+const STAT={trial:'Free trial',active:'Paying',paused:'Paused',cancelled:'Cancelled'};
+const COLORS=['#0c831f','#1d63c9','#b26a00','#7c3aed','#0e7490','#be185d','#4d7c0f','#c2410c'];
 
 async function auth(body,grant){
   const r=await fetch(FB.url+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:FB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||'Login failed');
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||'Login failed');
   A.tok=j.access_token;A.ref=j.refresh_token;A.email=j.user&&j.user.email;saveA();
 }
 async function rpc(fn,args,again){
@@ -42,61 +128,143 @@ async function rpc(fn,args,again){
   const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
   if(!r.ok)throw new Error((j&&j.message)||t.slice(0,150));return j;
 }
+const nice=m=>/invalid login|invalid_grant|credentials/i.test(m)?'Wrong email or password. Please try again.':/not confirmed/i.test(m)?'This email is not confirmed yet. Open the confirmation email first.':/failed to fetch|network/i.test(m)?'No internet connection. Check your network and try again.':m;
 
+/* ---------- Login ---------- */
 function loginView(){
-  $('who').textContent='';
-  $('app').innerHTML=`<div class="card" style="max-width:380px;margin:30px auto"><h3 style="margin-top:0">Owner login</h3>
-  <p class="mu">Only for the Koodai owner. Shops use the shop app.</p>
-  <input id="em" type="email" placeholder="Email" style="width:100%;margin-bottom:8px" value="${esc(A.email||'')}">
-  <input id="pw" type="password" placeholder="Password" style="width:100%;margin-bottom:8px" onkeydown="if(event.key==='Enter')login()">
-  <button class="btn p" style="width:100%" onclick="login()">Log in</button><div style="text-align:right;margin-top:8px"><a href="#" style="color:#1b7a43;font-weight:600" onclick="forgotPw('em');return false">Forgot password?</a></div><p class="err">${esc(msg)}</p></div>`;
+  $('top').innerHTML='';$('sheet').innerHTML='';
+  $('app').innerHTML=`<div class="login"><div class="brand"><div class="logo">🧺</div><h1>Koodai Owner</h1><div class="mu">Manage every shop on Koodai in one place</div></div>
+  <form class="card" onsubmit="login(event)" novalidate>
+    <h3 style="margin:0 0 4px">Welcome back</h3><div class="mu" style="font-size:14px">Log in with your owner email.</div>
+    <label class="lbl" for="em">Email</label><input id="em" type="email" autocomplete="username" placeholder="you@example.com" value="${esc(A.email||'')}">
+    <label class="lbl" for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="Your password">
+    <div style="text-align:right;margin-top:8px"><a href="#" style="font-weight:600;font-size:14px" onclick="forgotPw('em');return false">Forgot password?</a></div>
+    <button class="btn p" id="lb" type="submit" style="width:100%;margin-top:14px;padding:13px">Log in</button>
+    ${loginMsg?`<div class="alert e">⚠️ <span>${esc(loginMsg)}</span></div>`:''}${okMsg?`<div class="alert ok">✅ <span>${esc(okMsg)}</span></div>`:''}
+  </form>
+  <div class="foot mu">Shop owners and staff log in at the <a href="./">shop app</a>.</div></div>`;
+  setTimeout(()=>{const e=$(A.email?'pw':'em');e&&e.focus()},50);
 }
-async function login(){
-  msg='';try{await auth({email:$('em').value.trim(),password:$('pw').value},'password');await load()}catch(e){msg=e.message;loginView()}
+async function login(ev){
+  ev&&ev.preventDefault();
+  const e=$('em').value.trim().toLowerCase(),p=$('pw').value;loginMsg='';okMsg='';
+  if(!e||!p){loginMsg=!e?'Please enter your email.':'Please enter your password.';return loginView()}
+  const b=$('lb');b.disabled=true;b.innerHTML='<span class="spin"></span> Logging in…';
+  try{await auth({email:e,password:p},'password');await load(true)}catch(x){loginMsg=nice(x.message);loginView()}
 }
-function logout(){delete A.tok;delete A.ref;saveA();msg='';loginView()}
+function logout(){delete A.tok;delete A.ref;saveA();loginMsg='';okMsg='You have logged out.';shops=[];loginView()}
 
-async function load(){
-  try{shops=await rpc('admin_list_businesses')||[]}
-  catch(e){msg=/not allowed/i.test(e.message)?'This email is not a Koodai owner account.':e.message;delete A.tok;saveA();return loginView()}
+/* ---------- Data ---------- */
+async function load(first){
+  if(first||!shops.length){bar();$('app').innerHTML=`<div class="wrap"><div class="grid">${'<div class="sk"></div>'.repeat(3)}</div></div>`}
+  const rb=$('rb');if(rb){rb.disabled=true;rb.innerHTML='<span class="spin"></span>'}
+  try{shops=await rpc('admin_list_businesses')||[];loadedAt=new Date()}
+  catch(x){
+    if(/not allowed/i.test(x.message)){loginMsg='This email is not a Koodai owner account.';delete A.tok;saveA();return loginView()}
+    if(!shops.length){loginMsg=nice(x.message);delete A.tok;saveA();return loginView()}
+    toast('Could not refresh: '+nice(x.message));
+  }
   view();
 }
+
+/* ---------- Helpers per shop ---------- */
+function money(s){ // the shop's subscription situation
+  const now=Date.now();
+  if(s.status==='trial'){const d=daysTo(s.trial_ends_at),pct=Math.max(0,Math.min(100,(d||0)/30*100));
+    if(d==null)return {c:'am',t:'⏳ Free trial'};
+    if(d<0)return {c:'rd',t:`⛔ Trial ended ${-d} day${d==-1?'':'s'} ago`,bar:0};
+    return {c:d<=5?'am':'ok',t:`⏳ Trial: ${d} day${d==1?'':'s'} left (ends ${day(s.trial_ends_at)})`,bar:pct}}
+  if(s.status==='active'){const d=daysTo(s.paid_until);
+    if(d==null)return {c:'ok',t:'✅ Paying'};
+    if(d<0)return {c:'rd',t:`⚠️ Payment overdue by ${-d} day${d==-1?'':'s'}`};
+    return {c:d<=7?'am':'ok',t:d<=7?`💰 Payment due in ${d} day${d==1?'':'s'} (${day(s.paid_until)})`:`✅ Paid till ${day(s.paid_until)}`}}
+  if(s.status==='paused')return {c:'gy',t:'⏸️ Paused – shop cannot use Koodai'};
+  return {c:'rd',t:'✖️ Cancelled'};
+}
+const isTrialSoon=s=>s.status==='trial'&&daysTo(s.trial_ends_at)!=null&&daysTo(s.trial_ends_at)<=5;
+const isDue=s=>s.status==='active'&&s.paid_until&&daysTo(s.paid_until)<=7;
+const isQuiet=s=>(s.status==='active'||s.status==='trial')&&(!s.last_bill||daysTo(s.last_bill)<-7);
+const FILTERS={all:['All shops',()=>true],active:['Paying',s=>s.status==='active'],trial:['Free trial',s=>s.status==='trial'],
+  soon:['Trial ending ≤ 5 days',isTrialSoon],due:['Payment due ≤ 7 days',isDue],quiet:['No bills in 7 days',isQuiet],off:['Paused / cancelled',s=>s.status==='paused'||s.status==='cancelled']};
+
+/* ---------- Dashboard ---------- */
+function bar(){
+  $('top').innerHTML=`<header><div class="t">🧺 Koodai Owner</div><span class="chip-w" title="${esc(A.email||'')}">${esc(A.email||'')}</span><button class="ib" onclick="logout()">Log out</button></header>`;
+}
+function hello(){const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
 function view(){
-  $('who').innerHTML=esc(A.email||'')+' · <a href="#" style="color:#fff" onclick="logout();return false">Log out</a>';
-  const now=Date.now(),cnt=s=>shops.filter(x=>x.status===s).length;
-  const dueSoon=shops.filter(x=>x.status==='active'&&x.paid_until&&new Date(x.paid_until)-now<7*864e5).length;
-  const trialEnd=shops.filter(x=>x.status==='trial'&&new Date(x.trial_ends_at)-now<5*864e5).length;
-  const list=shops.filter(x=>!q||(x.name+' '+x.slug+' '+(x.owner_email||'')+' '+(x.phone||'')).toLowerCase().includes(q.toLowerCase()));
-  $('app').innerHTML=`<div class="stats">
-    <div class="card stat"><span class="mu">All shops</span><b>${shops.length}</b></div>
-    <div class="card stat"><span class="mu">Paying</span><b>${cnt('active')}</b></div>
-    <div class="card stat"><span class="mu">On free trial</span><b>${cnt('trial')}</b></div>
-    <div class="card stat"><span class="mu">Trial ends ≤ 5 days</span><b>${trialEnd}</b></div>
-    <div class="card stat"><span class="mu">Payment due ≤ 7 days</span><b>${dueSoon}</b></div></div>
-  <div class="card" style="display:flex;gap:8px;flex-wrap:wrap"><input id="q" placeholder="Search shop, link, email, phone" value="${esc(q)}" oninput="q=this.value;view();const e=$('q');e.focus();e.setSelectionRange(e.value.length,e.value.length)" style="flex:1;min-width:200px"><button class="btn" onclick="load()">Refresh</button></div>
-  ${list.length?'':'<div class="card mu">No shops yet. When a shop owner signs up in the shop app and creates a shop, it appears here.</div>'}
-  ${list.map(s=>{const i=shops.indexOf(s);return `<div class="card shop">
-    <div><b>${esc(s.name)}</b> <span class="tag ${esc(s.status)}">${esc(s.status)}</span><div class="mu" style="font-size:13px">${esc(s.owner_email||'')} · ${esc(s.phone||'no phone')}<br>Link: <a href="${esc((FB.site||'')+'store.html?s='+s.slug)}" target="_blank">${esc(s.slug)}</a> · joined ${day(s.created_at)}</div></div>
-    <div class="mu" style="font-size:13px">${s.branches} branch · ${s.staff} staff<br>${s.products} products</div>
-    <div class="mu" style="font-size:13px">Bills (7 days): <b>${s.bills_7d}</b><br>Online orders: <b>${s.orders_7d}</b><br>Last bill: ${day(s.last_bill)}</div>
-    <div style="font-size:13px">
-      <select id="pl${i}"><option value="billing">Billing</option><option value="online">Billing + Online</option><option value="full">Full (delivery)</option></select>
-      <select id="st${i}" style="margin-top:4px"><option>trial</option><option>active</option><option>paused</option><option>cancelled</option></select>
-      <div class="mu" style="margin-top:4px">Trial ends <input type="date" id="tr${i}" value="${iso(s.trial_ends_at)}"></div>
-      <div class="mu" style="margin-top:4px">Paid until <input type="date" id="pu${i}" value="${iso(s.paid_until)}"></div></div>
-    <div><button class="btn p" onclick="save(${i})">Save</button>${s.phone?`<br><a class="btn" style="display:inline-block;margin-top:6px;text-decoration:none;color:inherit" target="_blank" href="https://wa.me/91${esc(String(s.phone).replace(/\D/g,'').slice(-10))}">WhatsApp</a>`:''}</div>
-  </div>`}).join('')}<p class="err">${esc(msg)}</p>`;
-  list.forEach(s=>{const i=shops.indexOf(s);$('pl'+i).value=s.plan;$('st'+i).value=s.status});
+  bar();
+  const cnt=k=>shops.filter(FILTERS[k][1]).length;
+  const need=[];
+  if(cnt('soon'))need.push(['am','soon',`${cnt('soon')} free trial${cnt('soon')>1?'s end':' ends'} within 5 days`,'Call them to convert']);
+  if(cnt('due'))need.push(['rd','due',`${cnt('due')} payment${cnt('due')>1?'s':''} due or overdue`,'Collect payment']);
+  if(cnt('quiet'))need.push(['gy','quiet',`${cnt('quiet')} shop${cnt('quiet')>1?'s have':' has'} not billed in 7 days`,'Check if they need help']);
+  let list=shops.filter(FILTERS[filt][1]).filter(s=>!q||(s.name+' '+s.slug+' '+(s.owner_email||'')+' '+(s.phone||'')).toLowerCase().includes(q.toLowerCase()));
+  const by={new:(a,b)=>new Date(b.created_at)-new Date(a.created_at),name:(a,b)=>a.name.localeCompare(b.name),bills:(a,b)=>b.bills_7d-a.bills_7d,
+    ending:(a,b)=>(new Date(a.status==='trial'?a.trial_ends_at:a.paid_until||8e15))-(new Date(b.status==='trial'?b.trial_ends_at:b.paid_until||8e15))};
+  list=list.slice().sort(by[sort]);
+  const tb=shops.reduce((t,s)=>t+(+s.bills_7d||0),0),to=shops.reduce((t,s)=>t+(+s.orders_7d||0),0);
+  $('app').innerHTML=`<div class="wrap">
+  <div class="hello"><h2>${hello()} 👋</h2><div class="mu">${shops.length} shop${shops.length==1?'':'s'} on Koodai · ${tb} bills and ${to} online orders in the last 7 days</div></div>
+  ${need.length?`<div class="need">${need.map(n=>`<button class="nd ${n[0]}" onclick="setF('${n[1]}')"><span>${n[2]}</span><i>${n[3]} ›</i></button>`).join('')}</div>`:shops.length?`<div class="need"><div class="nd" style="background:var(--gl);color:var(--g2)">🎉 <span>All good – nothing needs your attention right now.</span></div></div>`:''}
+  <div class="tiles">${['all','active','trial','soon','due','off'].map(k=>`<button class="tile ${filt==k?'on':''}" onclick="setF('${k}')"><small>${FILTERS[k][0]}</small><b>${cnt(k)}</b></button>`).join('')}</div>
+  <div class="tools"><div class="s"><input id="q" type="search" placeholder="Search shop name, link, email or phone" value="${esc(q)}" oninput="q=this.value;view();const e=$('q');e.focus();e.setSelectionRange(e.value.length,e.value.length)"></div>
+    <select aria-label="Sort" onchange="sort=this.value;view()">${[['new','Newest first'],['name','Name A–Z'],['bills','Most bills'],['ending','Trial / payment ending first']].map(o=>`<option value="${o[0]}" ${sort==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+    <button class="btn" id="rb" onclick="load()" title="Refresh">↻ Refresh</button></div>
+  <div class="meta mu">Showing ${list.length} of ${shops.length}${filt!='all'?` · <a href="#" onclick="setF('all');return false">show all</a>`:''}${loadedAt?' · updated '+loadedAt.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):''}</div>
+  ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:emptyView()}</div>`;
 }
-async function save(i){
-  const s=shops[i],d=id=>{const v=$(id+i).value;return v?new Date(v+'T23:59:59+05:30').toISOString():null};
-  msg='';
-  try{await rpc('admin_update_business',{p_id:s.id,p_plan:$('pl'+i).value,p_status:$('st'+i).value,p_trial_ends:d('tr'),p_paid_until:d('pu')});await load();msg='Saved '+s.name}
-  catch(e){msg=e.message}
-  view();
+function emptyView(){
+  if(!shops.length)return `<div class="card empty"><div class="e">🏪</div><h3>No shops yet</h3><p class="mu">When a shop owner signs up in the <a href="./" target="_blank">shop app</a> and creates a shop, it appears here with a 30-day free trial.</p></div>`;
+  return `<div class="card empty"><div class="e">🔍</div><h3>No shops match</h3><p class="mu">Try another search or filter.</p><button class="btn" onclick="q='';setF('all')">Show all shops</button></div>`;
 }
-if(!window.FB||!FB.url){$('app').innerHTML='<div class="card err">config.js is missing.</div>'}
-else if(A.tok)load();else loginView();
+function card(s){
+  const i=shops.indexOf(s),m=money(s),c=COLORS[(s.name||'?').charCodeAt(0)%COLORS.length],lb=ago(s.last_bill);
+  const ph=String(s.phone||'').replace(/\D/g,'').slice(-10),store=(FB.site||'./')+'store.html?s='+encodeURIComponent(s.slug);
+  return `<div class="card shop">
+   <div class="sh"><div class="av" style="background:${c}">${esc((s.name||'?').trim().charAt(0).toUpperCase())}</div>
+     <div class="n"><b>${esc(s.name)}</b><div>${esc(s.owner_email||'')}${ph?' · '+esc(ph):''}</div><div>Joined ${day(s.created_at)}</div></div>
+     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><span class="tag t-${esc(s.status)}">${esc(STAT[s.status]||s.status)}</span><span class="plan">${esc((PLANS[s.plan]||[s.plan])[0])}</span></div></div>
+   <div class="due d-${m.c}"><div style="flex:1">${m.t}${m.bar!=null?`<div class="bar"><i style="width:${m.bar}%"></i></div>`:''}</div></div>
+   <div class="nums"><div><b>${s.bills_7d}</b><small>Bills 7d</small></div><div><b>${s.orders_7d}</b><small>Online 7d</small></div><div><b>${s.branches}</b><small>Branches</small></div><div><b>${s.staff}</b><small>Staff</small></div><div><b>${s.products}</b><small>Products</small></div></div>
+   <div class="last ${isQuiet(s)?'warn':''}">${lb?'🧾 Last bill '+lb:'🧾 No bills yet'}${isQuiet(s)?' – may need help getting started':''}</div>
+   <div class="acts"><button class="btn p sm" onclick="manage(${i})">⚙️ Manage plan</button>
+     ${ph?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/91${ph}">💬 WhatsApp</a><a class="btn sm" href="tel:+91${ph}">📞 Call</a>`:''}
+     <a class="btn sm" target="_blank" rel="noopener" href="${esc(store)}">🛒 Store</a></div>
+  </div>`;
+}
+function setF(k){filt=k;view();window.scrollTo({top:0,behavior:'smooth'})}
+
+/* ---------- Manage sheet ---------- */
+function manage(i){const s=shops[i];ed={i,plan:s.plan,status:s.status,tr:iso(s.trial_ends_at),pu:iso(s.paid_until)};sheet()}
+function close_(){ed=null;$('sheet').innerHTML=''}
+function addDays(v,n){const base=v&&new Date(v)>new Date()?new Date(v):new Date();base.setDate(base.getDate()+n);return base.toISOString().slice(0,10)}
+function addMonths(v,n){const base=v&&new Date(v)>new Date()?new Date(v):new Date();base.setMonth(base.getMonth()+n);return base.toISOString().slice(0,10)}
+function sheet(){
+  const s=shops[ed.i],o=shops[ed.i];
+  const changed=ed.plan!==o.plan||ed.status!==o.status||ed.tr!==iso(o.trial_ends_at)||ed.pu!==iso(o.paid_until);
+  const stHelp={trial:'Shop can use Koodai free until the trial end date.',active:'Shop has paid. They can use Koodai until the "paid till" date.',paused:'Shop is blocked for now (for example, payment pending). You can switch them back any time.',cancelled:'Shop has left Koodai. Their data is kept.'};
+  $('sheet').innerHTML=`<div class="ov" onclick="if(event.target===this)close_()"><div class="sheet" role="dialog" aria-label="Manage ${esc(s.name)}">
+   <div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1"><h3>${esc(s.name)}</h3><div class="mu" style="font-size:13.5px">${esc(s.owner_email||'')}</div></div><button class="btn sm" onclick="close_()" aria-label="Close">✕</button></div>
+   <div class="sec"><b>Plan</b><div class="seg c3">${Object.keys(PLANS).map(k=>`<button class="opt ${ed.plan==k?'on':''}" onclick="ed.plan='${k}';sheet()">${PLANS[k][0]}<small>${PLANS[k][1]}</small></button>`).join('')}</div></div>
+   <div class="sec"><b>Status</b><div class="seg c4">${Object.keys(STAT).map(k=>`<button class="opt x-${k} ${ed.status==k?'on':''}" onclick="ed.status='${k}';sheet()">${STAT[k]}</button>`).join('')}</div><div class="hint">${stHelp[ed.status]}</div></div>
+   <div class="sec"><b>Free trial ends on</b><div class="dt"><input type="date" value="${ed.tr}" onchange="ed.tr=this.value;sheet()"><button class="btn sm" onclick="ed.tr=addDays(ed.tr,7);ed.status=ed.status==='active'?'active':'trial';sheet()">+7 days</button><button class="btn sm" onclick="ed.tr=addDays(ed.tr,30);ed.status=ed.status==='active'?'active':'trial';sheet()">+30 days</button></div></div>
+   <div class="sec"><b>Paid till</b><div class="dt"><input type="date" value="${ed.pu}" onchange="ed.pu=this.value;sheet()"><button class="btn sm" onclick="ed.pu=addMonths(ed.pu,1);ed.status='active';sheet()">Got 1 month</button><button class="btn sm" onclick="ed.pu=addMonths(ed.pu,12);ed.status='active';sheet()">Got 1 year</button></div>
+     <div class="hint">Got a payment? Tap "Got 1 month" or "Got 1 year". The date moves forward and the shop becomes Paying.</div></div>
+   <div class="sbar"><button class="btn" onclick="close_()">Cancel</button><button class="btn p" id="sv" ${changed?'':'disabled style="opacity:.5;cursor:default"'} onclick="save()">${changed?'Save changes':'No changes'}</button></div>
+  </div></div>`;
+}
+async function save(){
+  const s=shops[ed.i];
+  if(ed.status==='cancelled'&&s.status!=='cancelled'&&!confirm('Cancel '+s.name+'? They will no longer be able to use Koodai.'))return;
+  const d=v=>v?new Date(v+'T23:59:59+05:30').toISOString():null,b=$('sv');b.disabled=true;b.innerHTML='<span class="spin"></span> Saving…';
+  try{await rpc('admin_update_business',{p_id:s.id,p_plan:ed.plan,p_status:ed.status,p_trial_ends:d(ed.tr),p_paid_until:d(ed.pu)});close_();toast('✅ Saved '+s.name);await load()}
+  catch(x){b.disabled=false;b.textContent='Save changes';toast('Could not save: '+nice(x.message))}
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ed)close_()});
+
+if(!window.FB||!FB.url){$('app').innerHTML='<div class="wrap"><div class="card" style="color:var(--rd)">config.js is missing.</div></div>'}
+else if(A.tok)load(true);else loginView();
 </script>
 </body>
 </html>
