@@ -110,7 +110,7 @@ const daysTo=d=>d?Math.ceil((new Date(d)-Date.now())/DAY):null;
 const ago=d=>{if(!d)return null;const n=Math.floor((Date.now()-new Date(d))/DAY);return n<=0?'today':n==1?'yesterday':n+' days ago'};
 const A=(()=>{try{return JSON.parse(localStorage.getItem('koodai_owner')||'{}')}catch(e){return {}}})();
 const saveA=()=>{try{localStorage.setItem('koodai_owner',JSON.stringify(A))}catch(e){}};
-let U=null,shops=[],loginMsg='',okMsg='',q='',filt='all',sort='new',loadedAt=null,ed=null;
+let U=null,PR=null,shops=[],loginMsg='',okMsg='',q='',filt='all',sort='new',loadedAt=null,ed=null;
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2600)}
 
 const PLANS={billing:['Billing','Counter billing'],online:['Billing + Online','Adds online store'],full:['Full','Adds delivery']};
@@ -158,7 +158,7 @@ function logout(){delete A.tok;delete A.ref;saveA();loginMsg='';okMsg='You have 
 async function load(first){
   if(first||!shops.length){bar();$('app').innerHTML=`<div class="wrap"><div class="grid">${'<div class="sk"></div>'.repeat(3)}</div></div>`}
   const rb=$('rb');if(rb){rb.disabled=true;rb.innerHTML='<span class="spin"></span>'}
-  try{const r=await Promise.all([rpc('admin_list_businesses'),rpc('admin_usage').catch(()=>null)]);shops=r[0]||[];U=r[1];loadedAt=new Date()}
+  try{const r=await Promise.all([rpc('admin_list_businesses'),rpc('admin_usage').catch(()=>null),rpc('admin_problems').catch(()=>null)]);shops=r[0]||[];U=r[1];PR=r[2];loadedAt=new Date();alertNew()}
   catch(x){
     if(/not allowed/i.test(x.message)){loginMsg='This email is not a Koodai owner account.';delete A.tok;saveA();return loginView()}
     if(!shops.length){loginMsg=nice(x.message);delete A.tok;saveA();return loginView()}
@@ -186,6 +186,55 @@ const isDue=s=>s.status==='active'&&s.paid_until&&daysTo(s.paid_until)<=7;
 const isQuiet=s=>(s.status==='active'||s.status==='trial')&&(!s.last_bill||daysTo(s.last_bill)<-7);
 const FILTERS={all:['All shops',()=>true],active:['Paying',s=>s.status==='active'],trial:['Free trial',s=>s.status==='trial'],
   soon:['Trial ending ≤ 5 days',isTrialSoon],due:['Payment due ≤ 7 days',isDue],quiet:['No bills in 7 days',isQuiet],off:['Paused / cancelled',s=>s.status==='paused'||s.status==='cancelled']};
+
+/* ---------- Problems reported by shops ---------- */
+const KIND={crash:['💥','App error'],server:['🛑','Server error'],network:['📡','Cannot reach server'],sync:['⏳','Bills not syncing'],rejected:['⛔','Save rejected']};
+const since=d=>{const m=Math.round((Date.now()-new Date(d))/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+const canNotify=()=>'Notification' in window;
+function problemsCard(){
+  if(!PR)return '';
+  const n=PR.reduce((t,g)=>t+(+g.n||0),0),shopsHit=new Set(PR.map(g=>g.shop_id||'-')).size;
+  const bell=canNotify()&&Notification.permission!=='granted'?`<button class="btn sm" onclick="askAlerts()">🔔 Turn on alerts</button>`:canNotify()?'<span class="mu" style="font-size:12.5px">🔔 Alerts on</span>':'';
+  if(!PR.length)return `<div class="card" style="margin-bottom:14px;display:flex;align-items:center;gap:8px"><span style="flex:1"><b>✅ No problems reported</b><div class="mu" style="font-size:13px">Shops' apps report errors here automatically.</div></span>${bell}</div>`;
+  return `<div class="card" style="margin-bottom:14px;border-color:#f3c1bb">
+   <div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px">🚨 Problems (${PR.length})</b>${bell}</div>
+   <div class="mu" style="font-size:13px;margin:2px 0 10px">${n} report${n==1?'':'s'} from ${shopsHit} shop${shopsHit==1?'':'s'}. Same problem from the same shop is grouped.</div>
+   ${PR.map(g=>{const k=KIND[g.kind]||['⚠️',g.kind],ph=String(g.phone||'').replace(/\D/g,'').slice(-10);
+     return `<div style="border:1px solid var(--bd);border-radius:12px;padding:11px 12px;margin-top:8px">
+      <div style="display:flex;gap:8px;align-items:flex-start"><span style="font-size:20px">${k[0]}</span><div style="flex:1;min-width:0">
+        <div style="font-weight:700">${esc(g.shop||'Unknown shop')} <span class="tag ${g.kind=='crash'||g.kind=='rejected'?'t-cancelled':g.kind=='sync'?'t-trial':'t-paused'}" style="margin-left:4px">${esc(k[1])}</span></div>
+        <div style="font-size:14px;margin-top:3px;word-break:break-word">${esc(g.message)}</div>
+        <div class="mu" style="font-size:12.5px;margin-top:3px">${g.n>1?`<b>× ${g.n}</b> · `:''}last ${since(g.last)}${g.n>1?' · first '+since(g.first):''} · ${esc(g.page||'')}</div>
+        <details style="margin-top:6px"><summary class="mu" style="font-size:13px;cursor:pointer">Details</summary>
+          <pre style="white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--bg);padding:8px;border-radius:8px;margin:6px 0 0">${esc((g.detail||'(no details)')+'\n\nDevice: '+(g.ua||'?')+(g.emails&&g.emails.length?'\nStaff: '+g.emails.join(', '):''))}</pre></details>
+      </div></div>
+      <div class="acts" style="margin-top:8px"><button class="btn p sm" onclick="fixP('${esc(g.fp)}',this)">✓ Mark fixed</button>${ph?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/91${ph}?text=${encodeURIComponent('Hi, this is Koodai support. We noticed a problem in your Koodai app ('+k[1]+'). We are checking it.')}">💬 WhatsApp shop</a>`:''}</div>
+     </div>`}).join('')}
+  </div>`;
+}
+async function fixP(fp,b){b.disabled=true;b.innerHTML='<span class="spin"></span>';
+  try{await rpc('admin_resolve_problem',{p_fp:fp});PR=PR.filter(g=>g.fp!==fp);view();toast('✅ Marked fixed')}catch(x){b.disabled=false;b.textContent='✓ Mark fixed';toast('Could not save: '+nice(x.message))}}
+function askAlerts(){if(!canNotify())return toast('This browser cannot show alerts');Notification.requestPermission().then(p=>{toast(p==='granted'?'🔔 Alerts are on':'Alerts are blocked. Allow notifications in your browser settings.');view()})}
+function alertNew(){
+  if(!PR)return;
+  const top=PR.reduce((m,g)=>Math.max(m,+g.last_id||0),0),seen=+(localStorage.getItem('koodai_seen_problem')||0);
+  document.title=(PR.length?'('+PR.length+') ':'')+'Koodai – Owner dashboard';
+  if(top>seen){
+    const fresh=PR.filter(g=>+g.last_id>seen);
+    if(seen&&fresh.length&&canNotify()&&Notification.permission==='granted'){
+      const g=fresh[0],k=KIND[g.kind]||['⚠️',g.kind],title='Koodai: '+(g.shop||'A shop')+' has a problem',opt={body:k[1]+': '+g.message+(fresh.length>1?' (+'+(fresh.length-1)+' more)':''),tag:'koodai-problem',icon:'icons/icon.svg',renotify:true};
+      const plain=()=>{try{new Notification(title,opt)}catch(e){}};
+      if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(title,opt):plain()).catch(plain);else plain();
+    }
+    localStorage.setItem('koodai_seen_problem',String(top));
+  }
+}
+async function pollProblems(){
+  if(!A.tok||!shops)return;
+  try{const r=await rpc('admin_problems');const before=JSON.stringify((PR||[]).map(g=>[g.fp,g.n]));PR=r||[];alertNew();
+    if(JSON.stringify(PR.map(g=>[g.fp,g.n]))!==before){const el=$('problems');if(el)el.innerHTML=problemsCard()}}catch(e){}
+}
+setInterval(pollProblems,60000);
 
 /* ---------- Storage & limits ---------- */
 const MB=1048576;
@@ -247,8 +296,9 @@ function view(){
   if(cnt('soon'))need.push(['am','soon',`${cnt('soon')} free trial${cnt('soon')>1?'s end':' ends'} within 5 days`,'Call them to convert']);
   if(cnt('due'))need.push(['rd','due',`${cnt('due')} payment${cnt('due')>1?'s':''} due or overdue`,'Collect payment']);
   if(cnt('quiet'))need.push(['gy','quiet',`${cnt('quiet')} shop${cnt('quiet')>1?'s have':' has'} not billed in 7 days`,'Check if they need help']);
-  const u=usage();if(u&&u.worst>=70)need.unshift([u.worst>=90?'rd':'am','__storage',`Storage ${Math.round(u.worst)}% full`,'See storage']);
-  if(u&&u.months!=null&&u.months<3&&u.worst<70)need.unshift(['am','__storage',`Database may fill up in about ${Math.max(1,Math.round(u.months))} month${Math.round(u.months)>1?'s':''}`,'See storage']);
+  const u=usage();if(u&&u.worst>=70)need.unshift([u.worst>=90?'rd':'am','__usage',`Storage ${Math.round(u.worst)}% full`,'See storage']);
+  if(u&&u.months!=null&&u.months<3&&u.worst<70)need.unshift(['am','__usage',`Database may fill up in about ${Math.max(1,Math.round(u.months))} month${Math.round(u.months)>1?'s':''}`,'See storage']);
+  if(PR&&PR.length){const sh=new Set(PR.map(g=>g.shop_id||'-')).size;need.unshift(['rd','__problems',`${PR.length} problem${PR.length>1?'s':''} reported from ${sh} shop${sh>1?'s':''}`,'See problems'])}
   let list=shops.filter(FILTERS[filt][1]).filter(s=>!q||(s.name+' '+s.slug+' '+(s.owner_email||'')+' '+(s.phone||'')).toLowerCase().includes(q.toLowerCase()));
   const by={new:(a,b)=>new Date(b.created_at)-new Date(a.created_at),name:(a,b)=>a.name.localeCompare(b.name),bills:(a,b)=>b.bills_7d-a.bills_7d,
     ending:(a,b)=>(new Date(a.status==='trial'?a.trial_ends_at:a.paid_until||8e15))-(new Date(b.status==='trial'?b.trial_ends_at:b.paid_until||8e15))};
@@ -256,7 +306,8 @@ function view(){
   const tb=shops.reduce((t,s)=>t+(+s.bills_7d||0),0),to=shops.reduce((t,s)=>t+(+s.orders_7d||0),0);
   $('app').innerHTML=`<div class="wrap">
   <div class="hello"><h2>${hello()} 👋</h2><div class="mu">${shops.length} shop${shops.length==1?'':'s'} on Koodai · ${tb} bills and ${to} online orders in the last 7 days</div></div>
-  ${need.length?`<div class="need">${need.map(n=>`<button class="nd ${n[0]}" onclick="${n[1]=='__storage'?"document.getElementById('usage').scrollIntoView({behavior:'smooth'})":`setF('${n[1]}')`}"><span>${n[2]}</span><i>${n[3]} ›</i></button>`).join('')}</div>`:shops.length?`<div class="need"><div class="nd" style="background:var(--gl);color:var(--g2)">🎉 <span>All good – nothing needs your attention right now.</span></div></div>`:''}
+  ${need.length?`<div class="need">${need.map(n=>`<button class="nd ${n[0]}" onclick="${n[1].startsWith('__')?`document.getElementById('${n[1].slice(2)}').scrollIntoView({behavior:'smooth'})`:`setF('${n[1]}')`}"><span>${n[2]}</span><i>${n[3]} ›</i></button>`).join('')}</div>`:shops.length?`<div class="need"><div class="nd" style="background:var(--gl);color:var(--g2)">🎉 <span>All good – nothing needs your attention right now.</span></div></div>`:''}
+  <div id="problems">${problemsCard()}</div>
   <div id="usage">${usageCard()}</div>
   <div class="tiles">${['all','active','trial','soon','due','off'].map(k=>`<button class="tile ${filt==k?'on':''}" onclick="setF('${k}')"><small>${FILTERS[k][0]}</small><b>${cnt(k)}</b></button>`).join('')}</div>
   <div class="tools"><div class="s"><input id="q" type="search" placeholder="Search shop name, link, email or phone" value="${esc(q)}" oninput="q=this.value;view();const e=$('q');e.focus();e.setSelectionRange(e.value.length,e.value.length)"></div>
@@ -314,6 +365,7 @@ async function save(){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ed)close_()});
 
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(!window.FB||!FB.url){$('app').innerHTML='<div class="wrap"><div class="card" style="color:var(--rd)">config.js is missing.</div></div>'}
 else if(A.tok)load(true);else loginView();
 </script>
