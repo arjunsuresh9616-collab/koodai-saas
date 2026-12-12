@@ -192,3 +192,45 @@ saasBrand();
 if (K.tok) saasRefresh();
 setInterval(saasRefresh, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) saasRefresh(); });
+
+// ---------- Offline safety: sync badge, instant sync when internet returns, logout warning ----------
+(function () {
+  if (typeof cstat !== 'function' || typeof out !== 'function') return;
+  const fails = () => { try { return JSON.parse(localStorage.getItem('fbfail') || '[]').length; } catch (e) { return 0; } };
+
+  // 1. Clear badge: offline / bills waiting / failed
+  const baseStat = cstat;
+  cstat = function () {
+    baseStat.apply(this, arguments);
+    const h = document.getElementById('hy');
+    if (!h || !K.tok) { if (h) h.style.cssText = ''; return; }
+    const n = out().length, f = fails(), off = !navigator.onLine || K.ok === false;
+    let t = '', bg = '', fg = '';
+    if (off) { t = '📴 Offline' + (n ? ' · ' + n + ' waiting' : ' · billing still works'); bg = '#fff4dc'; fg = '#8a5a00'; }
+    else if (n) { t = '⏳ ' + n + ' waiting to sync'; bg = '#fff4dc'; fg = '#8a5a00'; }
+    else { t = '☁ Synced'; }
+    if (f) { t += ' · ⚠ ' + f + ' failed'; bg = '#fdecea'; fg = '#9b2419'; }
+    h.textContent = t;
+    h.title = off ? 'No internet. Bills are saved on this phone and will sync automatically.' : n ? 'Sending bills to the server…' : 'All bills are saved on the server.';
+    h.style.cssText = bg ? 'background:' + bg + ';color:' + fg + ';font-weight:700' : '';
+  };
+
+  // 2. Sync immediately when the internet comes back
+  addEventListener('online', () => { K.ok = null; cstat(); if (typeof flush === 'function') flush(); });
+  addEventListener('offline', () => cstat());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && navigator.onLine && out().length && typeof flush === 'function') flush(); });
+
+  // 3. Warn before logging out with bills not yet on the server
+  if (typeof signOut === 'function') {
+    const baseOut = signOut;
+    signOut = async function () {
+      if (out().length && navigator.onLine && typeof flush === 'function') { try { await flush(); } catch (e) {} }
+      const n = out().length;
+      if (n && !confirm('⚠️ ' + n + ' bill' + (n > 1 ? 's are' : ' is') + ' not synced to the server yet.\n\n'
+        + 'They are only on this phone. If you log out and this phone\'s data is cleared, they will be lost.\n\n'
+        + 'Connect to the internet and wait for "☁ Synced" first.\n\nLog out anyway?')) return;
+      return baseOut.apply(this, arguments);
+    };
+  }
+  cstat();
+})();
