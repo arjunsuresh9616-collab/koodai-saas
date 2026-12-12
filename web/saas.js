@@ -50,6 +50,13 @@ function saasBanner() {
     h && h.parentNode.insertBefore(bar, h.nextSibling);
   }
   bar.textContent = msg;
+  if (K.role === 'admin') {
+    const b = document.createElement('button');
+    b.textContent = '💳 Pay now';
+    b.style.cssText = 'margin-left:8px;border:0;background:#8a5a00;color:#fff;border-radius:7px;padding:3px 10px;font-weight:700;cursor:pointer;min-height:0';
+    b.onclick = () => koodaiPay();
+    bar.appendChild(b);
+  }
 }
 
 function saasSlug(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40); }
@@ -113,6 +120,7 @@ function saasShopCard() {
       <a class='btn' target='_blank' href='https://wa.me/?text=${encodeURIComponent('Order fresh from ' + s.name + ' online: ' + link)}'>Share on WhatsApp</a></div>`
     : `<p style='margin-top:10px;background:#fff4dc;color:#8a5a00;padding:9px 12px;border-radius:9px'>${['online', 'full'].includes(s.plan) ? 'Your online store is off because your plan is not active.' : 'Online store and group orders are not in your plan.'} Contact Koodai to ${['online', 'full'].includes(s.plan) ? 'renew' : 'upgrade'}.</p>`}
     <p class='mu' style='margin-top:10px'>Plan: <b>${esc(plan)}</b> · ${esc(s.status)}${s.status === 'trial' ? ' until ' + new Date(s.trial_ends_at).toLocaleDateString('en-IN') : s.paid_until ? ' · paid until ' + new Date(s.paid_until).toLocaleDateString('en-IN') : ''}. Customers pay straight to your own UPI ID (set it in Online payment below).</p>
+    <button class='btn p' style='margin-top:4px' onclick='koodaiPay()'>💳 Pay / Renew Koodai plan</button>
   </div>`;
 }
 
@@ -175,7 +183,8 @@ function saasUpgrade(v) {
     <p class='mu'>${msg}</p>
     <div style='text-align:left;background:#e8f6ea;border-radius:10px;padding:12px 14px;margin:14px 0;font-size:14px'>
       <b>Billing + Online plan gives you:</b><br>🛒 Your own online store link<br>👥 WhatsApp group orders (campaigns)<br>📦 Online orders, payments and reports</div>
-    ${sup ? `<a class='btn p' style='display:block;text-decoration:none' target='_blank' rel='noopener' href='${wa}'>💬 ${has ? 'Renew' : 'Upgrade'} on WhatsApp</a>` : `<p style='font-weight:600'>Please contact Koodai to ${has ? 'renew' : 'upgrade'}.</p>`}
+    ${K.role === 'admin' ? `<button class='btn p' style='width:100%' onclick='koodaiPay("${has ? s.plan : 'online'}")'>💳 ${has ? 'Renew' : 'Upgrade'} now</button>` : `<p style='font-weight:600'>Ask your shop admin to ${has ? 'renew' : 'upgrade'} the Koodai plan.</p>`}
+    ${sup ? `<a class='btn' style='display:block;text-decoration:none;margin-top:8px' target='_blank' rel='noopener' href='${wa}'>💬 Ask Koodai on WhatsApp</a>` : ''}
     <button class='btn' style='width:100%;margin-top:8px' onclick='go("Billing")'>Back to Billing</button></div>`;
 }
 
@@ -234,3 +243,74 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) saas
   }
   cstat();
 })();
+
+
+// ---------- Pay Koodai: the shop admin pays the Koodai subscription by UPI ----------
+const KP = { plan: null, period: 'month', info: null };
+const KP_PLANS = { billing: ['Billing', 'Counter billing'], online: ['Billing + Online', 'Online store & group orders'], full: ['Full', 'With delivery'] };
+async function koodaiPay(plan) {
+  if (K.role !== 'admin') return toast('Only the shop admin can pay for Koodai');
+  KP.plan = plan || (K.shop && K.shop.plan) || 'billing';
+  kpShow('<div style="text-align:center;padding:30px" class="mu">Loading…</div>');
+  try { KP.info = await api('rpc/koodai_billing_info', { method: 'POST', body: '{}' }); kpDraw(); }
+  catch (e) { kpShow(`<p style='color:#c0392b'>Could not load: ${esc(e.message)}</p><button class='btn' onclick='kpClose()'>Close</button>`); }
+}
+function kpShow(html) {
+  let d = document.getElementById('kpay');
+  if (!d) {
+    d = document.createElement('div'); d.id = 'kpay';
+    d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9998;display:flex;align-items:flex-end;justify-content:center';
+    d.onclick = e => { if (e.target === d) kpClose(); };
+    document.body.appendChild(d);
+  }
+  d.innerHTML = `<div class='card' style='width:100%;max-width:520px;max-height:92vh;overflow:auto;margin:0;border-radius:18px 18px 0 0;padding:18px'>${html}</div>`;
+}
+function kpClose() { const d = document.getElementById('kpay'); if (d) d.remove(); }
+const kpRs = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+function kpDraw() {
+  const I = KP.info || {}, pr = I.prices || {}, s = K.shop || {};
+  const amt = pr[KP.plan] && pr[KP.plan][KP.period];
+  const pend = (I.payments || []).find(p => p.status === 'pending');
+  const seg = (on, html, click) => `<button class='btn${on ? ' p' : ''}' style='flex:1;min-width:0;${on ? '' : 'background:#fff;border:1.5px solid #dfe6e0;box-shadow:none'}' aria-pressed='${on}' onclick='${click}'>${on ? '✓ ' : ''}${html}</button>`;
+  const hist = (I.payments || []).slice(0, 5).map(p => `<div style='display:flex;gap:8px;font-size:13px;padding:6px 0;border-top:1px solid #eee'><span style='flex:1'>${esc((KP_PLANS[p.plan] || [p.plan])[0])} · ${p.period === 'year' ? 'Yearly' : 'Monthly'} · ${kpRs(p.amount)}<br><span class='mu'>UTR ${esc(p.utr)} · ${new Date(p.created_at).toLocaleDateString('en-IN')}${p.note ? ' · ' + esc(p.note) : ''}</span></span><b style='color:${p.status === 'approved' ? '#1b7a43' : p.status === 'rejected' ? '#c0392b' : '#8a5a00'}'>${p.status === 'approved' ? '✓ Approved' : p.status === 'rejected' ? '✗ Rejected' : '⏳ Waiting'}</b></div>`).join('');
+  let body;
+  if (pend) {
+    body = `<div style='background:#fff4dc;color:#8a5a00;border-radius:10px;padding:14px;margin-top:12px'><b>⏳ Waiting for Koodai to verify</b><br>${esc((KP_PLANS[pend.plan] || [pend.plan])[0])} · ${pend.period === 'year' ? 'Yearly' : 'Monthly'} · <b>${kpRs(pend.amount)}</b><br>UTR ${esc(pend.utr)}<br><span style='font-size:13px'>Your plan updates automatically once Koodai confirms the money arrived.</span></div>`;
+  } else if (!I.upi_id) {
+    body = `<p style='background:#fff4dc;color:#8a5a00;border-radius:10px;padding:12px;margin-top:12px'>Koodai has not set up online payment yet. Please contact Koodai to pay.</p>`;
+  } else {
+    const c = { pa: I.upi_id, pn: I.payee || 'Koodai', am: amt || 0, tn: 'Koodai ' + (s.slug || '') + ' ' + KP.plan + ' ' + KP.period, tr: 'KD' + Date.now().toString(36).toUpperCase() };
+    const mob = window.UPI && UPI.isMobile();
+    const yr = pr[KP.plan] && pr[KP.plan].month && pr[KP.plan].year && pr[KP.plan].year < pr[KP.plan].month * 12 ? ` (save ${kpRs(pr[KP.plan].month * 12 - pr[KP.plan].year)})` : '';
+    body = `<div style='text-align:center;margin:14px 0 6px'><div class='mu' style='font-size:13px'>Amount to pay</div><div style='font-size:34px;font-weight:800'>${amt ? kpRs(amt) : '–'}</div><div class='mu' style='font-size:13px'>${KP.period === 'year' ? 'for 1 year' + yr : 'for 1 month'}</div></div>
+      <div style='font-weight:700;margin-top:10px'>Step 1 · Pay ${esc(I.payee || 'Koodai')}</div>
+      ${mob && window.UPI ? `<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'>${[['gpay', 'GPay'], ['phonepe', 'PhonePe'], ['paytm', 'Paytm'], ['upi', 'Other UPI app']].map(a => `<a class='btn' style='flex:1;min-width:120px;text-decoration:none;text-align:center' href='${UPI.appLink(a[0], c)}'>${a[1]}</a>`).join('')}</div>`
+        : `<div id='kpqr' style='display:flex;justify-content:center;margin-top:8px'></div>`}
+      <div class='mu' style='font-size:13px;margin-top:8px'>Or pay manually to UPI ID <b>${esc(I.upi_id)}</b> <button class='btn' style='min-height:0;padding:3px 8px;font-size:12px' onclick='navigator.clipboard&&navigator.clipboard.writeText(${JSON.stringify(I.upi_id)});toast("UPI ID copied")'>Copy</button></div>
+      <div style='font-weight:700;margin-top:14px'>Step 2 · Enter the UTR after paying</div>
+      <div class='mu' style='font-size:13px'>The 12-digit UPI reference number, shown in your UPI app after payment.</div>
+      <input id='kputr' inputmode='numeric' maxlength='12' placeholder='12-digit UTR' style='width:100%;margin-top:6px' oninput="this.value=this.value.replace(/\\D/g,'').slice(0,12)">
+      <button class='btn p' id='kpgo' style='width:100%;margin-top:10px' onclick='kpSubmit()'>Submit payment for verification</button>`;
+    setTimeout(() => { const q = document.getElementById('kpqr'); if (q && window.UPI && amt) UPI.qr(q, c); }, 30);
+  }
+  kpShow(`<div style='display:flex;align-items:flex-start;gap:10px'><div style='flex:1'><h3 style='margin:0'>💳 Pay Koodai</h3><div class='mu' style='font-size:13px'>${esc(s.name || '')} · now: ${esc((KP_PLANS[s.plan] || [s.plan || ''])[0])}, ${esc(s.status || '')}${s.paid_until ? ' till ' + new Date(s.paid_until).toLocaleDateString('en-IN') : ''}</div></div><button class='btn' style='min-height:0;padding:6px 10px' onclick='kpClose()'>✕</button></div>
+    ${pend ? '' : `<div style='font-weight:700;margin-top:14px'>Plan</div>
+    <div style='display:flex;gap:6px;margin-top:6px'>${Object.keys(KP_PLANS).map(k => seg(KP.plan === k, `${KP_PLANS[k][0]}<br><small style='opacity:.8'>${pr[k] ? kpRs(pr[k].month) + '/mo' : ''}</small>`, `KP.plan="${k}";kpDraw()`)).join('')}</div>
+    <div style='display:flex;gap:6px;margin-top:8px'>${seg(KP.period === 'month', 'Monthly', `KP.period="month";kpDraw()`)}${seg(KP.period === 'year', 'Yearly', `KP.period="year";kpDraw()`)}</div>`}
+    ${body}
+    ${hist ? `<div style='margin-top:16px'><b style='font-size:14px'>Recent payments</b>${hist}</div>` : ''}`);
+}
+async function kpSubmit() {
+  const u = (document.getElementById('kputr').value || '').trim();
+  if (!/^[0-9]{12}$/.test(u)) return toast('Enter the 12-digit UTR');
+  const b = document.getElementById('kpgo'); b.disabled = true; b.textContent = 'Submitting…';
+  try {
+    await api('rpc/koodai_submit_payment', { method: 'POST', body: JSON.stringify({ p_plan: KP.plan, p_period: KP.period, p_utr: u }) });
+    toast('Payment submitted. Koodai will verify it soon.');
+    KP.info = await api('rpc/koodai_billing_info', { method: 'POST', body: '{}' }); kpDraw();
+  } catch (e) {
+    b.disabled = false; b.textContent = 'Submit payment for verification';
+    let m = e.message; try { m = JSON.parse(m).message || m; } catch (x) {}
+    toast(m);
+  }
+}
