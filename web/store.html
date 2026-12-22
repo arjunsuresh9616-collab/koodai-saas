@@ -93,8 +93,12 @@ input.f,textarea.f{border-radius:12px;padding:14px;background:var(--card)}
 .modal .box{border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
 .zb,.modal .box button{border-radius:14px}.zb:hover,.modal .box button:hover{background:var(--gl)}
 .qr canvas,.qr img{border-radius:12px}
+.step b{white-space:nowrap}.ci .step{width:114px}.ci .step button{width:30px;padding:0}
+@media(max-width:700px){.top{gap:8px}.top::before{content:"";order:1;flex-basis:100%;margin-top:-8px}.search,.hb{order:2}.search{flex:1 1 0;min-width:0}.search input{padding:12px}.hb{padding:11px 10px;font-size:14px;white-space:nowrap}
+.ci{gap:8px}.ci .im{width:44px;height:44px;font-size:24px}.ci .sp{min-width:0;overflow-wrap:anywhere;font-size:14px}
+.loc{flex:1 1 0;min-width:150px}.loc small,.loc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.loc b{display:block}}
 </style></head><body>
-<div id="app"></div>
+<div id="app"><div class="page" role="status" style="text-align:center;padding-top:30vh"><div style="font-size:44px">&#129530;</div><b>Loading&hellip;</b></div></div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeLoc()"><div class="box" role="dialog" aria-label="Choose location"><b>Choose your location</b><div id="locs"></div></div></div>
 <script src="config.js"></script><script src="watch.js"></script>
 <script src="upi.js"></script>
@@ -137,9 +141,14 @@ async function load(){
   if(!S.pay.merchant_name)S.pay.merchant_name=SHOP.name;
   const dl=QS.get('o'),dt=QS.get('t');
   if(dl&&dt){TK[dl]=dt;LS.set('fbtokens',TK);S.view='orders';draw();await refreshOrders(true);const m=(S.orders||[]).find(x=>x.order_no===dl);if(m){S.order=Object.assign({},m,{access_token:dt});S.view='pay'}else S.view='orders';history.replaceState(null,'',location.pathname+'?s='+encodeURIComponent(SLUG));draw()}
-  if(!S.geo){S.browse=true;try{await loadShop();S.prods.forEach(p=>{p.available=true;p.low=false;p.stock_kg=999});S.loc=''}catch(e){S.err=e.message}draw();return}
+  if(!S.geo){S.browse=true;try{await loadShop();await browseStock();S.loc=''}catch(e){S.err=e.message}draw();return}
   await refreshLocation(true);
 }
+/* no location yet: show an item as in stock when at least one branch has it */
+async function browseStock(){
+  const all=await Promise.all(S.locs.filter(l=>l.id!==S.loc).map(l=>rpc('public_storefront',{p_location:l.id}).catch(()=>null)));
+  const has=new Set();all.forEach(r=>r&&r.products.forEach(p=>{if(p.available)has.add(p.id)}));
+  S.prods.forEach(p=>{p.available=p.available||has.has(p.id);p.low=false;p.stock_kg=p.available?999:0})}
 /* find the branch for the saved location again (zones may have changed since the last visit) */
 async function refreshLocation(first){
   const g=S.geo;let r;
@@ -278,17 +287,19 @@ const billRows=(sub,fee,disc,final)=>`<div><span>Subtotal</span><span>${inr(sub)
 function cart(){
   const L=lines(),bad=L.filter(x=>!x.p.available),mo=minOrder();
   return `<div class="page"><div class="ph"><button onclick="go('shop')" aria-label="Back">&#8592;</button><b>My Cart</b></div>
+  ${S.err?'<div class="err" role="alert">'+esc(S.err)+'</div>':''}
   ${L.length?`<div class="card" style="display:flex;gap:10px;align-items:center;background:var(--gl);border-color:transparent"><span style="font-size:24px">&#9889;</span><span class="sp"><b>Fresh from ${esc(locName())}</b><div class="mu">Weighed and packed for you &middot; ${L.length} item${L.length>1?'s':''}</div></span></div>
   ${(()=>{const fa=+S.pay.free_delivery_above||0,t=itemsTotal();return fa>0&&delivery()>0&&t<fa?`<div class="note w" style="margin-top:0">Add <b>${inr(fa-t)}</b> more for <b>free delivery</b></div>`:''})()}
   <div class="card">${L.map(x=>`<div class="ci"><div class="im">${img(x.p)}</div><div class="sp"><b>${esc(x.p.name)}</b><div class="mu">${inr(x.p.price)} / kg${x.p.available?'':' &middot; <span style="color:var(--rd)">Out of stock</span>'}</div></div>${stepper(x.p)}<b style="min-width:64px;text-align:right">${inr(x.q*x.p.price)}</b></div>`).join('')}</div>
   <div class="card bill"><b>Bill details</b>${billRows(itemsTotal(),delivery(),0,payable())}<div class="mu" style="margin-top:6px">Fruit and vegetables are weighed when packed. Your final bill can change slightly.</div></div>
-  ${bad.length?'<div class="err">Remove the out of stock items to continue.</div>':''}${S.err?'<div class="err">'+esc(S.err)+'</div>':''}${mo>0&&itemsTotal()<mo?'<div class="note w">Minimum order for your area is '+inr(mo)+'. Add '+inr(mo-itemsTotal())+' more.</div>':''}<div style="height:70px"></div></div>
+  ${bad.length?'<div class="err">Remove the out of stock items to continue.</div>':''}${mo>0&&itemsTotal()<mo?'<div class="note w">Minimum order for your area is '+inr(mo)+'. Add '+inr(mo-itemsTotal())+' more.</div>':''}<div style="height:70px"></div></div>
   <div class="cbar"><button ${bad.length||(mo>0&&itemsTotal()<mo)?'disabled':''} onclick="go('checkout')"><span>${inr(payable())}<div style="font-size:11px;font-weight:600;opacity:.85">TOTAL</div></span><span>Select address &amp; pay &#8250;</span></button></div>`
   :`<div class="card" style="text-align:center;padding:30px"><div style="font-size:48px">&#128722;</div><b>Your cart is empty</b><div class="mu" style="margin:6px 0 14px">Add fresh fruits and vegetables to get started.</div><button class="btn p" onclick="go('shop')">Browse products</button></div>`}</div>`}
 
 function checkout(){
   const L=lines();if(!L.length)return cart();
   return `<div class="page"><div class="ph"><button onclick="go('cart')" aria-label="Back">&#8592;</button><b>Checkout</b></div>
+  ${S.note?'<div class="note w">'+esc(S.note)+'</div>':''}${S.err?'<div class="err" role="alert">'+esc(S.err)+'</div>':''}
   ${known()&&!S.edit?`<div class="card" style="display:flex;gap:12px;align-items:flex-start"><div style="width:38px;height:38px;border-radius:12px;background:var(--gl);display:flex;align-items:center;justify-content:center;flex:none">&#127968;</div><div class="sp"><b>Deliver to ${esc(S.f.name)}</b><div class="mu">${esc(S.f.address)}</div><div class="mu">&#9742; ${esc(S.f.mobile)} &middot; from ${esc(locName())}</div></div><button type="button" style="border:0;background:none;color:var(--g2);font-weight:800" onclick="S.edit=true;draw()">Change</button></div>`
   :`<div class="card"><b>&#128205; Delivering to</b>
     <input class="f" placeholder="Your name" value="${esc(S.f.name)}" oninput="S.f.name=this.value;saveCartSoon()">
@@ -298,15 +309,17 @@ function checkout(){
     ${S.f.lat?`<div class="mu" style="margin-top:6px">Address pinned. <a href="${GEO.link(S.f.lat,S.f.lng)}" target="_blank" rel="noopener">Open in Maps</a></div>`:''}
     <div class="mu" style="margin-top:8px">Delivering from <b>${esc(locName())}</b>.</div>${known()?'<button class="btn p" style="margin-top:10px" onclick="S.edit=false;draw()">Save address</button>':''}</div>`}
   <div class="mu" style="font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:4px 2px 8px">Pay with</div>
-  <div class="card" style="border:2px solid ${S.pm==='upi'?'var(--g)':'var(--bd)'}">
-    <label class="row" style="gap:10px;cursor:pointer"><input type="radio" name="pm" style="width:20px;height:20px" ${S.pm==='upi'?'checked':''} onchange="setPm('upi')"><span class="sp"><b>UPI app</b><div class="mu">Opens your app with the amount filled in</div></span><span class="st g">FREE</span></label>
-    ${S.pm==='upi'?`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px">${[['gpay','GPay','#1a73e8'],['phonepe','PhonePe','#5f259f'],['paytm','Paytm','#00b9f1'],['upi','Other','#667269']].map(a=>`<button type="button" class="btn" style="padding:10px 2px;font-size:12px;background:var(--card);border:2px solid ${S.app===a[0]?'var(--g)':'var(--bd)'};color:var(--tx)" onclick="S.app='${a[0]}';LS.set('fbapp','${a[0]}');draw()"><span style="display:block;width:26px;height:26px;border-radius:50%;background:${a[2]};color:#fff;line-height:26px;margin:0 auto 4px;font-size:13px">${a[1][0]}</span>${a[1]}</button>`).join('')}</div>`:''}</div>
-  <div class="card" style="border:2px solid ${S.pm==='qr'?'var(--g)':'var(--bd)'}"><label class="row" style="gap:10px;cursor:pointer"><input type="radio" name="pm" style="width:20px;height:20px" ${S.pm==='qr'?'checked':''} onchange="setPm('qr')"><span class="sp"><b>Scan QR code</b><div class="mu">Pay from another phone</div></span></label></div>
-  <div class="card" style="border:2px solid ${S.pm==='cod'?'var(--g)':'var(--bd)'}"><label class="row" style="gap:10px;cursor:pointer"><input type="radio" name="pm" style="width:20px;height:20px" ${S.pm==='cod'?'checked':''} onchange="setPm('cod')"><span class="sp"><b>Cash on delivery</b><div class="mu">Pay the driver at your door. You pay the final weighed amount.</div></span></label></div>
+  ${upiOk()?`<div class="card" style="border:2px solid ${payBy()==='upi'?'var(--g)':'var(--bd)'}">
+    <label class="row" style="gap:10px;cursor:pointer"><input type="radio" name="pm" style="width:20px;height:20px" ${payBy()==='upi'?'checked':''} onchange="setPm('upi')"><span class="sp"><b>UPI app</b><div class="mu">Opens your app with the amount filled in</div></span><span class="st g">FREE</span></label>
+    ${payBy()==='upi'?`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px">${[['gpay','GPay','#1a73e8'],['phonepe','PhonePe','#5f259f'],['paytm','Paytm','#00b9f1'],['upi','Other','#667269']].map(a=>`<button type="button" class="btn" style="padding:10px 2px;font-size:12px;background:var(--card);border:2px solid ${S.app===a[0]?'var(--g)':'var(--bd)'};color:var(--tx)" onclick="S.app='${a[0]}';LS.set('fbapp','${a[0]}');draw()"><span style="display:block;width:26px;height:26px;border-radius:50%;background:${a[2]};color:#fff;line-height:26px;margin:0 auto 4px;font-size:13px">${a[1][0]}</span>${a[1]}</button>`).join('')}</div>`:''}</div>
+  <div class="card" style="border:2px solid ${payBy()==='qr'?'var(--g)':'var(--bd)'}"><label class="row" style="gap:10px;cursor:pointer"><input type="radio" name="pm" style="width:20px;height:20px" ${payBy()==='qr'?'checked':''} onchange="setPm('qr')"><span class="sp"><b>Scan QR code</b><div class="mu">Pay from another phone</div></span></label></div>`:''}
+  <div class="card" style="border:2px solid ${payBy()==='cod'?'var(--g)':'var(--bd)'}"><label class="row" style="gap:10px;cursor:pointer"><input type="radio" name="pm" style="width:20px;height:20px" ${payBy()==='cod'?'checked':''} onchange="setPm('cod')"><span class="sp"><b>Cash on delivery</b><div class="mu">Pay the driver at your door. You pay the final weighed amount.</div></span></label></div>
   <div class="card"><b>Order summary</b>${L.map(x=>`<div class="row" style="padding:6px 0"><span class="sp">${esc(x.p.name)}<div class="mu">${kg(x.q)} × ${inr(x.p.price)}</div></span><b>${inr(x.q*x.p.price)}</b></div>`).join('')}</div>
   <div class="card bill"><b>Estimated bill</b>${billRows(itemsTotal(),delivery(),0,payable())}<div class="mu" style="margin-top:6px">The store weighs your items. The final bill is based on the actual weight.</div></div>
-  ${S.note?'<div class="note w">'+esc(S.note)+'</div>':''}${S.err?'<div class="err">'+esc(S.err)+'</div>':''}<div style="height:70px"></div></div>
-  <div class="cbar"><button ${S.busy?'disabled':''} onclick="place()"><span>${S.busy?'Checking stock…':'Total '+inr(payable())}</span><span>${S.busy?'':(S.pm==='cod'?'Place order':'Pay '+inr(payable()))+' &#8250;'}</span></button></div>`}
+  <div style="height:70px"></div></div>
+  <div class="cbar"><button ${S.busy?'disabled':''} onclick="place()"><span>${S.busy?'Checking stock…':'Total '+inr(payable())}</span><span>${S.busy?'':(payBy()==='cod'?'Place order':'Pay '+inr(payable()))+' &#8250;'}</span></button></div>`}
+/* the shop has no UPI ID yet: only cash on delivery can be used */
+const payBy=()=>upiOk()?S.pm:'cod';
 function setPm(k){S.pm=k;LS.set('fbpm',k);draw()}
 const known=()=>!!(S.f.name&&/^[0-9]{10}$/.test(S.f.mobile||'')&&S.f.address&&S.f.address.trim().length>=8);
 function pickPlace(){GEO.pick({center:S.f.lat!=null?{lat:S.f.lat,lng:S.f.lng}:(S.geo&&S.geo.lat!=null?{lat:S.geo.lat,lng:S.geo.lng}:null),onSelect:function(p){S.f.lat=p.lat;S.f.lng=p.lng;if(p.address)S.f.address=p.address;LS.set('fbform',{name:S.f.name,mobile:S.f.mobile,address:S.f.address,note:'',lat:S.f.lat,lng:S.f.lng});draw();saveCartSoon()}})}
@@ -316,7 +329,7 @@ function stockMsgs(issues){return (issues||[]).map(i=>+i.available>0?i.name+': o
 async function shortage(issues){
   const m=stockMsgs(issues);try{await loadShop()}catch(e){}
   fixCart();S.note='';S.err='Some items changed before your order was placed: '+m.join(' ')+' We updated your cart. Please check it and place the order again.';
-  S.view=lines().length?'cart':'shop';S.busy=false;draw()}
+  S.view=lines().length?'cart':'shop';S.busy=false;draw();window.scrollTo(0,0);if(S.view==='shop'){const t=S.err;S.err='';toast(t)}}
 async function place(){
   if(S.busy)return;const f=S.f;S.err='';S.note='';
   if(f.name.trim().length<2)S.err='Enter your name';
@@ -324,7 +337,7 @@ async function place(){
   else if(f.address.trim().length<5)S.err='Enter your full delivery address';
   else if(!lines().length)S.err='Your cart is empty';
   else if(minOrder()>0&&itemsTotal()<minOrder())S.err='Minimum order for your area is '+inr(minOrder());
-  if(S.err)return draw();
+  if(S.err){draw();window.scrollTo(0,0);return}
   S.busy=true;draw();
   const items=lines().map(x=>({product_id:x.p.id,qty:x.q}));
   const lat=S.f.lat!=null?S.f.lat:(S.geo&&S.geo.lat!=null?S.geo.lat:null),lng=S.f.lat!=null?S.f.lng:(S.geo&&S.geo.lat!=null?S.geo.lng:null);
@@ -332,16 +345,16 @@ async function place(){
     /* 1. recheck stock BEFORE the order is placed */
     const c=await rpc('check_cart',{p_location:S.loc,p_items:items});
     if(!c.ok)return shortage(c.issues);
-    const r=await rpc('place_store_order',{p_location:S.loc,p_mobile:f.mobile,p_name:f.name,p_address:f.address,p_note:f.note,p_items:items,p_key:S.key,p_method:S.pm==='cod'?'cod':'upi',p_lat:lat,p_lng:lng});
+    const r=await rpc('place_store_order',{p_location:S.loc,p_mobile:f.mobile,p_name:f.name,p_address:f.address,p_note:f.note,p_items:items,p_key:S.key,p_method:payBy()==='cod'?'cod':'upi',p_lat:lat,p_lng:lng});
     if(r.branch_changed){ /* the address belongs to another branch: switch and recheck the cart */
       S.loc=r.location_id;S.zone=null;S.geo=Object.assign({},S.geo||{},{branch:r.location_id,branch_name:r.location_name});LS.set('fbgeo',S.geo);
       try{const z=lat!=null?await rpc('locate_branch',{p_lat:lat,p_lng:lng}):null;if(z&&z.ok){S.zone={delivery_fee:z.delivery_fee,min_order:z.min_order,name:z.zone_name,branch_name:z.branch_name};LS.set('fbzone',S.zone)}}catch(e){}
-      await loadShop();const m=fixCart();S.note=r.message+(m.length?' '+m.join(' '):' Everything in your cart is available there.')+' Please check and press Place order again.';S.busy=false;S.view=lines().length?'checkout':'shop';return draw()}
+      await loadShop();const m=fixCart();S.note=r.message+(m.length?' '+m.join(' '):' Everything in your cart is available there.')+' Please check and press Place order again.';S.busy=false;S.view=lines().length?'checkout':'shop';draw();window.scrollTo(0,0);return}
     if(r.code==='out_of_stock')return shortage(r.issues);
     if(r.error){S.err=r.error;if(r.code==='no_zone'){S.nz={lat:lat,lng:lng,label:f.address.slice(0,60)}}}
     else{S.order=r.order;if(S.order.access_token){TK[S.order.order_no]=S.order.access_token;LS.set('fbtokens',TK)}clearTimeout(cartT);rpc('mark_store_cart_converted',{p_token:CT,p_order_no:S.order.order_no}).catch(()=>{});cartLast='';S.cart={};LS.set('fbcart',S.cart);S.key=null;LS.set('fbform',{name:f.name,mobile:f.mobile,address:f.address,note:'',lat:f.lat,lng:f.lng});window.scrollTo(0,0);S.view=S.order.payment_method==='cod'?'done':'pay';S.autoApp=S.order.payment_method!=='cod'&&S.pm==='upi'&&UPI.isMobile()&&upiOk();try{await loadShop()}catch(e){}}
   }catch(e){S.err='Network problem. Press the button again. It will not create a second order.'}
-  S.busy=false;draw()}
+  S.busy=false;draw();if(S.err)window.scrollTo(0,0)}
 
 /* ---- Phase 2 payment screens. A UPI link only opens the customer's app: it cannot tell us money arrived.
    "Paid" is set only when staff/admin verify the UTR against the bank. ---- */
@@ -402,7 +415,7 @@ function payScreen(){
   /* closed / other states */
   if(!open)return `<div class="page"><div class="ph"><button onclick="go('shop')" aria-label="Back">&#8592;</button><b>Payment</b><span class="st">${esc(o.order_no)}</span></div>${lock}<div class="card"><div class="row"><b class="sp">Order status: ${esc(SL[o.status]||o.status)}</b>${payChip(st)}</div>${balNote(o)}${otpBox(o)}</div>${S.err?'<div class="err">'+esc(S.err)+'</div>':''}${back}<button class="btn" style="margin-top:8px" onclick="go('orders')">My orders</button></div>`;
   const expired=st==='expired',appName=ML[S.app]||'UPI app';
-  return `<div class="page"><div class="ph"><button onclick="go('checkout')" aria-label="Back">&#8592;</button><b>Pay by UPI</b><span class="st">${esc(o.order_no)}</span></div>${lock}
+  return `<div class="page"><div class="ph"><button onclick="go('orders')" aria-label="Back">&#8592;</button><b>Pay by UPI</b><span class="st">${esc(o.order_no)}</span></div>${lock}
   ${!o.weighed?'<div class="mu" style="text-align:center;margin-bottom:8px">This is the estimated bill. If the final weight differs, the difference is refunded or paid to the driver.</div>':''}
   ${expired?`<div class="note w"><b>This payment request expired</b><br>No money is taken from you. If you already paid, enter your UTR below. Otherwise generate it again.</div><button class="btn p" ${S.busy?'disabled':''} onclick="regenPay()">Expired, generate again</button>`:`
   ${qrMode&&upiOk()?`<div class="card" style="text-align:center"><div class="qr" id="qr"></div><b>${esc(S.pay.merchant_name||SHOP.name||'Koodai')}</b><div class="mu">${esc(S.pay.upi_id)}</div>${mob?'':'<div class="mu" style="margin-top:6px">Scan with any UPI app on your phone.</div>'}${mob?'':'<button class="btn" style="margin-top:8px" onclick="copyLnk()">Copy payment link</button>'}</div>`:''}
