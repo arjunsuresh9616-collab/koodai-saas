@@ -118,10 +118,19 @@ S.geo=LS.get('fbgeo',null);S.zone=LS.get('fbzone',null);S.toast='';S.pm=LS.get('
 if(S.geo&&S.geo.branch)S.loc=S.geo.branch;
 const QS=new URLSearchParams(location.search);
 
+/* page-loading calls only read data, so a stuck connection is dropped and tried again (never for orders or payments) */
+const READS=['public_shop','public_payment_config','public_storefront','locate_branch'];
 async function rpc(fn,args,ka){
-  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json','x-shop':SLUG},body:JSON.stringify(args),keepalive:!!ka});
+  if(!READS.includes(fn))return rpc1(fn,args,ka);
+  for(let i=0;;i++){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),i?10000:6000);
+    try{return await rpc1(fn,args,ka,c.signal)}
+    catch(e){if(e.server)throw e;if(i>=2)throw new Error('The internet connection is slow. Please try again.')}
+    finally{clearTimeout(t)}}}
+async function rpc1(fn,args,ka,signal){
+  const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json','x-shop':SLUG},body:JSON.stringify(args),keepalive:!!ka,signal});
   const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
-  if(!r.ok)throw new Error((j&&j.message)||'Could not reach the server');
+  if(!r.ok)throw Object.assign(new Error((j&&j.message)||'Could not reach the server'),{server:true});
   return j}
 
 async function loadShop(){
@@ -133,7 +142,7 @@ async function load(){
   if(!SB_KEY||SB_KEY.startsWith('PASTE')){$('app').innerHTML='<div class="page"><div class="card err">This page is not set up yet: config.js with the publishable key is missing.</div></div>';return}
   const bad=m=>{$('app').innerHTML='<div class="page"><div class="card err">'+m+'</div></div>'};
   if(!SLUG)return bad('This store link is not complete. Please ask the shop for its full store link.');
-  try{SHOP=await rpc('public_shop',{p_slug:SLUG})||{}}catch(e){return bad(esc(e.message))}
+  try{SHOP=await rpc('public_shop',{p_slug:SLUG})||{}}catch(e){return bad(esc(e.message)+'<button class="btn p" style="margin-top:12px" onclick="location.reload()">Try again</button>')}
   if(!SHOP.name)return bad('We could not find this shop. Please check the link.');
   document.title=SHOP.name+' - Order online';S.pay.merchant_name=SHOP.name;
   if(!SHOP.open)return bad(esc(SHOP.name)+' is not taking online orders right now.'+(SHOP.phone?' Call '+esc(SHOP.phone)+'.':''));
