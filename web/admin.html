@@ -426,7 +426,7 @@ function needList(){
   return need;
 }
 function needGo(k){if(['pays','problems','settings'].includes(k))go(k);else{filt=k;go('shops')}}
-function mrr(){const P=(BS&&BS.prices)||{};return shops.filter(s=>s.status==='active'&&!(s.paid_until&&daysTo(s.paid_until)<0)).reduce((t,s)=>t+(+(P[s.plan]||{}).month||0),0)}
+function mrr(){return shops.filter(s=>s.status==='active'&&!(s.paid_until&&daysTo(s.paid_until)<0)).reduce((t,s)=>t+(priceOf(s)||0),0)}
 function view(){
   readHash();bar();
   let body='';
@@ -489,7 +489,7 @@ function homeView(){
 }
 function rowShop(s){const m=money(s),c=COLORS[(s.name||'?').charCodeAt(0)%COLORS.length];
   return `<button class="row-l" onclick="go('shop','${esc(s.id)}')"><div class="av" style="background:${c};width:40px;height:40px;font-size:17px">${esc((s.name||'?').trim().charAt(0).toUpperCase())}</div>
-   <div class="n"><b>${esc(s.name)}</b><div>${esc((PLANS[s.plan]||[s.plan])[0])} · ${m.t.replace(/^\S+\s/,'')}</div></div><span class="tag t-${esc(s.status)}">${esc(STAT[s.status]||s.status)}</span></button>`}
+   <div class="n"><b>${esc(s.name)}</b><div>${esc((PLANS[s.plan]||[s.plan])[0])}${priceOf(s)!=null?' · '+esc(priceTxt(s)):''} · ${m.t.replace(/^\S+\s/,'')}</div></div><span class="tag t-${esc(s.status)}">${esc(STAT[s.status]||s.status)}</span></button>`}
 function shopsView(){
   const cnt=k=>shops.filter(FILTERS[k][1]).length;
   let list=shops.filter(FILTERS[filt][1]).filter(s=>!q||(s.name+' '+s.slug+' '+(s.owner_email||'')+' '+(s.phone||'')).toLowerCase().includes(q.toLowerCase()));
@@ -511,7 +511,7 @@ function shopView(){
   return `<button class="back" onclick="history.length>1?history.back():go('shops')">‹ Back</button>
   <div class="card" style="margin-top:12px"><div class="sh"><div class="av" style="background:${c};width:54px;height:54px;font-size:23px">${esc((s.name||'?').trim().charAt(0).toUpperCase())}</div>
     <div class="n"><b style="font-size:19px">${esc(s.name)}</b><div>${esc(s.owner_email||'')}</div><div>${esc(s.slug)}</div></div>
-    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><span class="tag t-${esc(s.status)}">${esc(STAT[s.status]||s.status)}</span><span class="plan">${esc((PLANS[s.plan]||[s.plan])[0])}</span></div></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><span class="tag t-${esc(s.status)}">${esc(STAT[s.status]||s.status)}</span><span class="plan">${esc((PLANS[s.plan]||[s.plan])[0])}</span><span class="mu" style="font-size:12px;font-weight:700">${esc(priceTxt(s))}</span></div></div>
    <div class="due d-${m.c}" style="margin-top:12px"><div style="flex:1">${m.t}${m.bar!=null?`<div class="bar"><i style="width:${m.bar}%"></i></div>`:''}</div></div>
    <div class="acts" style="margin-top:12px"><button class="btn p sm" onclick="manage(${i})">${I('edit',16)} Manage plan</button>${ph?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/91${ph}">${I('chat',16)} WhatsApp</a><a class="btn sm" href="tel:+91${ph}">${I('phone',16)} Call</a>`:''}<a class="btn sm" target="_blank" rel="noopener" href="${esc(store)}">${I('cart',16)} Store</a></div></div>
   <div class="sec-t">Activity</div>
@@ -566,7 +566,7 @@ function card(s){
   return `<div class="card shop" onclick="if(!event.target.closest('a,button'))go('shop','${esc(s.id)}')">
    <div class="sh"><div class="av" style="background:${c}">${esc((s.name||'?').trim().charAt(0).toUpperCase())}</div>
      <div class="n"><b>${esc(s.name)}</b><div>${esc(s.owner_email||'')}${ph?' · '+esc(ph):''}</div><div>Joined ${day(s.created_at)}</div></div>
-     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><span class="tag t-${esc(s.status)}">${esc(STAT[s.status]||s.status)}</span><span class="plan">${esc((PLANS[s.plan]||[s.plan])[0])}</span></div></div>
+     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><span class="tag t-${esc(s.status)}">${esc(STAT[s.status]||s.status)}</span><span class="plan">${esc((PLANS[s.plan]||[s.plan])[0])}</span><span class="mu" style="font-size:12px;font-weight:700">${esc(priceTxt(s))}</span></div></div>
    <div class="due d-${m.c}"><div style="flex:1">${m.t}${m.bar!=null?`<div class="bar"><i style="width:${m.bar}%"></i></div>`:''}</div></div>
    <div class="nums"><div><b>${s.bills_7d}</b><small>Bills 7d</small></div><div><b>${s.orders_7d}</b><small>Online 7d</small></div><div><b>${s.branches}</b><small>Branches</small></div><div><b>${s.staff}</b><small>Staff</small></div><div><b>${s.products}</b><small>Products</small></div></div>
    <div class="last ${isQuiet(s)?'warn':''}">${lb?'🧾 Last bill '+lb:'🧾 No bills yet'}${isQuiet(s)?' – may need help getting started':''}${U?` · 💾 ${fmt((U.shops_db&&U.shops_db[s.id]||0)+(U.shops_storage&&U.shops_storage[s.id]||0))}`:''}</div>
@@ -578,17 +578,21 @@ function card(s){
 function setF(k){filt=k;if(TAB!=='shops')go('shops');else{view();window.scrollTo({top:0,behavior:'smooth'})}}
 
 /* ---------- Manage sheet ---------- */
-function manage(i){const s=shops[i];ed={i,plan:s.plan,status:s.status,tr:iso(s.trial_ends_at),pu:iso(s.paid_until)};sheet()}
+function manage(i){const s=shops[i];ed={i,plan:s.plan,status:s.status,tr:iso(s.trial_ends_at),pu:iso(s.paid_until),ca:s.custom_amount==null?'':String(+s.custom_amount)};sheet()}
+/* what a shop pays per month: its plan price, or its custom amount for Multi-branch */
+function priceOf(s){if(s.plan==='enterprise')return s.custom_amount==null?null:+s.custom_amount;const P=(BS&&BS.prices)||{};return (P[s.plan]||{}).month!=null?+P[s.plan].month:null}
+function priceTxt(s){const v=priceOf(s);return v==null?(s.plan==='enterprise'?'Custom amount not set':''):rs(v)+'/month'}
 function close_(){ed=null;$('sheet').innerHTML=''}
 function addDays(v,n){const base=v&&new Date(v)>new Date()?new Date(v):new Date();base.setDate(base.getDate()+n);return base.toISOString().slice(0,10)}
 function addMonths(v,n){const base=v&&new Date(v)>new Date()?new Date(v):new Date();base.setMonth(base.getMonth()+n);return base.toISOString().slice(0,10)}
 function sheet(){
   const s=shops[ed.i],o=shops[ed.i];
-  const changed=ed.plan!==o.plan||ed.status!==o.status||ed.tr!==iso(o.trial_ends_at)||ed.pu!==iso(o.paid_until);
+  const changed=ed.plan!==o.plan||ed.status!==o.status||ed.tr!==iso(o.trial_ends_at)||ed.pu!==iso(o.paid_until)||String(ed.ca)!==(o.custom_amount==null?'':String(+o.custom_amount));
   const stHelp={trial:'Shop can use Koodai free until the trial end date.',active:'Shop has paid. They can use Koodai until the "paid till" date.',paused:'Shop is blocked for now (for example, payment pending). You can switch them back any time.',cancelled:'Shop has left Koodai. Their data is kept.'};
   $('sheet').innerHTML=`<div class="ov" onclick="if(event.target===this)close_()"><div class="sheet" role="dialog" aria-label="Manage ${esc(s.name)}">
    <div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1"><h3>${esc(s.name)}</h3><div class="mu" style="font-size:13.5px">${esc(s.owner_email||'')}</div></div><button class="btn sm" onclick="close_()" aria-label="Close">✕</button></div>
    <div class="sec"><b>Plan</b><div class="seg c4">${Object.keys(PLANS).map(k=>`<button class="opt ${ed.plan==k?'on':''}" onclick="ed.plan='${k}';sheet()">${PLANS[k][0]}<small>${PLANS[k][1]}</small></button>`).join('')}</div></div>
+   ${ed.plan==='enterprise'?`<div class="sec"><b>Custom amount (₹ per month)</b><input type="number" min="1" inputmode="numeric" placeholder="For example 2500" value="${esc(ed.ca)}" oninput="ed.ca=this.value.trim();const b=$('sv');if(b){b.disabled=false;b.style.opacity=1;b.style.cursor='';b.textContent='Save changes'}"><div class="hint">The price you agreed with this shop. The shop sees it in its plan page and can pay it by UPI (yearly = 10 months).</div></div>`:''}
    <div class="sec"><b>Status</b><div class="seg c4">${Object.keys(STAT).map(k=>`<button class="opt x-${k} ${ed.status==k?'on':''}" onclick="ed.status='${k}';sheet()">${STAT[k]}</button>`).join('')}</div><div class="hint">${stHelp[ed.status]}</div></div>
    <div class="sec"><b>Free trial ends on</b><div class="dt"><input type="date" value="${ed.tr}" onchange="ed.tr=this.value;sheet()"><button class="btn sm" onclick="ed.tr=addDays(ed.tr,7);ed.status=ed.status==='active'?'active':'trial';sheet()">+7 days</button><button class="btn sm" onclick="ed.tr=addDays(ed.tr,30);ed.status=ed.status==='active'?'active':'trial';sheet()">+30 days</button></div></div>
    <div class="sec"><b>Paid till</b><div class="dt"><input type="date" value="${ed.pu}" onchange="ed.pu=this.value;sheet()"><button class="btn sm" onclick="ed.pu=addMonths(ed.pu,1);ed.status='active';sheet()">Got 1 month</button><button class="btn sm" onclick="ed.pu=addMonths(ed.pu,12);ed.status='active';sheet()">Got 1 year</button></div>
@@ -600,7 +604,7 @@ async function save(){
   const s=shops[ed.i];
   if(ed.status==='cancelled'&&s.status!=='cancelled'&&!confirm('Cancel '+s.name+'? They will no longer be able to use Koodai.'))return;
   const d=v=>v?new Date(v+'T23:59:59+05:30').toISOString():null,b=$('sv');b.disabled=true;b.innerHTML='<span class="spin"></span> Saving…';
-  try{await rpc('admin_update_business',{p_id:s.id,p_plan:ed.plan,p_status:ed.status,p_trial_ends:d(ed.tr),p_paid_until:d(ed.pu)});close_();toast('✅ Saved '+s.name);await load()}
+  try{await rpc('admin_update_business',{p_id:s.id,p_plan:ed.plan,p_status:ed.status,p_trial_ends:d(ed.tr),p_paid_until:d(ed.pu)});if(String(ed.ca)!==(s.custom_amount==null?'':String(+s.custom_amount)))await rpc('admin_set_custom_amount',{p_id:s.id,p_amount:ed.ca===''?null:+ed.ca});close_();toast('✅ Saved '+s.name);await load()}
   catch(x){b.disabled=false;b.textContent='Save changes';toast('Could not save: '+nice(x.message))}
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ed)close_()});
