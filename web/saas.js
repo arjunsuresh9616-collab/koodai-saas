@@ -19,13 +19,14 @@ async function saasShop() {
   return K.shop;
 }
 
+const KOODAI_BRAND = (document.getElementById('brand') || {}).innerHTML || 'Koodai';
 function saasBrand() {
   const b = document.getElementById('brand');
-  const s = K.shop;
+  const s = K.shop && K.tok ? K.shop : null;
   if (b) {
     b.innerHTML = s
-      ? (s.logo_url ? `<img src="${q2(s.logo_url)}" alt="" style="height:26px;width:26px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:6px;background:#fff">` : '🧺 ') + esc(s.name)
-      : '🧺 Koodai';
+      ? (s.logo_url ? `<img class="logo" src="${q2(s.logo_url)}" alt="">` : KOODAI_BRAND.slice(0, KOODAI_BRAND.indexOf('</svg>') + 6)) + `<span class="shopn">${esc(s.name)}</span>`
+      : KOODAI_BRAND;
   }
   document.title = (s ? s.name + ' – ' : '') + 'Koodai';
   saasBanner();
@@ -63,6 +64,7 @@ function saasSlug(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9]+/
 
 // Shown after the first login of a new shop owner
 function shopSetup() {
+  document.body.classList.remove('out');
   document.getElementById('nav').innerHTML = '';
   document.getElementById('app').innerHTML = `<div class='card' style='max-width:460px;margin:24px auto'>
     <h3>Set up your shop</h3>
