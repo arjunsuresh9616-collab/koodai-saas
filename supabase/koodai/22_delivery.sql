@@ -509,3 +509,6 @@ create or replace function dl_my_branches() returns jsonb language sql stable se
 $$;
 revoke all on function dl_my_zones(), dl_my_branches() from public, anon;
 grant execute on function dl_my_zones(), dl_my_branches() to authenticated;
+
+-- the 5-second dispatcher writes a log line per run: keep only 2 days of cron logs
+select cron.schedule('cron-log-cleanup', '23 2 * * *', $$delete from cron.job_run_details where end_time < now() - interval '2 days'$$);
