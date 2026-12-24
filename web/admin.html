@@ -92,6 +92,40 @@ header .t{flex:1;font-weight:700;font-size:17px;white-space:nowrap;display:flex;
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b261e;color:#fff;padding:11px 18px;border-radius:12px;font-weight:600;font-size:14px;z-index:99;display:none;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .sk{height:190px;border-radius:16px;background:linear-gradient(90deg,#eef2ef 25%,#f7f9f7 50%,#eef2ef 75%);background-size:200% 100%;animation:sh 1.2s infinite}
 @keyframes sh{to{background-position:-200% 0}}
+
+/* ===== v3 dashboard layout ===== */
+.shell{max-width:1200px;margin:auto}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--bd);display:flex;padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(16,40,20,.06)}
+.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:12px;font-size:11.5px;font-weight:700;color:var(--mu);position:relative}
+.tabs button .ic{font-size:21px;line-height:1.1}
+.tabs button.on{color:var(--g2);background:var(--gl)}
+.bd{position:absolute;top:2px;left:calc(50% + 6px);background:var(--rd);color:#fff;font-size:10.5px;font-weight:800;min-width:18px;height:18px;border-radius:9px;padding:0 5px;display:grid;place-items:center;border:2px solid #fff}
+.main{padding:16px 14px 100px}
+@media(min-width:900px){
+ .shell{display:grid;grid-template-columns:220px 1fr;gap:0}
+ .tabs{position:sticky;top:58px;height:calc(100vh - 58px);flex-direction:column;justify-content:flex-start;gap:4px;border-top:0;border-right:1px solid var(--bd);padding:16px 10px;box-shadow:none;background:transparent}
+ .tabs button{flex:none;flex-direction:row;gap:10px;justify-content:flex-start;padding:11px 14px;font-size:14.5px}
+ .tabs button .ic{font-size:19px}.bd{position:static;margin-left:auto;border:0}
+ .main{padding:22px 26px 60px}
+}
+.ph{display:flex;align-items:center;gap:10px;margin:0 0 14px}.ph h2{margin:0;font-size:22px;flex:1}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:14px;box-shadow:var(--sh);text-align:left;width:100%}
+button.kpi{cursor:pointer}button.kpi:active{transform:scale(.98)}
+.kpi small{display:block;color:var(--mu);font-weight:700;font-size:12.5px}.kpi b{display:block;font-size:25px;margin-top:3px;line-height:1.15}
+.kpi span{display:block;font-size:12px;color:var(--mu);margin-top:2px}
+.kpi.money{background:linear-gradient(135deg,#0c831f,#2fa046);color:#fff;border:0}.kpi.money small,.kpi.money span{color:rgba(255,255,255,.85)}
+.sec-t{font-size:15px;font-weight:800;margin:18px 2px 8px;display:flex;align-items:center;gap:8px}.sec-t a{margin-left:auto;font-size:13.5px;font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--bd);background:#fff;border-radius:20px;padding:7px 13px;font-weight:700;font-size:13.5px;display:inline-flex;gap:6px;align-items:center}
+.chip i{font-style:normal;background:var(--gyl);border-radius:10px;padding:0 7px;font-size:12px}.chip.on{background:var(--g);border-color:var(--g);color:#fff}.chip.on i{background:rgba(255,255,255,.25)}
+.row-l{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:8px;width:100%;text-align:left;box-shadow:var(--sh)}
+.row-l .n{flex:1;min-width:0}.row-l .n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row-l .n div{font-size:12.5px;color:var(--mu)}
+.shop{cursor:pointer}
+.back{border:0;background:var(--gyl);border-radius:10px;padding:8px 12px;font-weight:700}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}.kv span{color:var(--mu)}
+.set{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--bd)}.set:first-of-type{border-top:0}.set .n{flex:1;min-width:0}.set .n div{font-size:13px;color:var(--mu);word-break:break-all}
 </style>
 </head>
 <body>
@@ -110,7 +144,7 @@ const daysTo=d=>d?Math.ceil((new Date(d)-Date.now())/DAY):null;
 const ago=d=>{if(!d)return null;const n=Math.floor((Date.now()-new Date(d))/DAY);return n<=0?'today':n==1?'yesterday':n+' days ago'};
 const A=(()=>{try{return JSON.parse(localStorage.getItem('koodai_owner')||'{}')}catch(e){return {}}})();
 const saveA=()=>{try{localStorage.setItem('koodai_owner',JSON.stringify(A))}catch(e){}};
-let U=null,PR=null,SP=null,BS=null,shops=[],loginMsg='',okMsg='',q='',filt='all',sort='new',loadedAt=null,ed=null;
+let TAB='home',SID=null,U=null,PR=null,SP=null,BS=null,shops=[],loginMsg='',okMsg='',q='',filt='all',sort='new',loadedAt=null,ed=null;
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2600)}
 
 const PLANS={billing:['Billing','Counter billing'],online:['Billing + Online','Adds online store'],full:['Full','Adds delivery']};
@@ -285,9 +319,9 @@ async function pollProblems(){
     if(top>seen){if(seen&&canNotify()&&Notification.permission==='granted'){const p=SP.find(x=>x.id===top),t='Koodai: '+p.shop+' paid '+rs(p.amount),o={body:'UTR '+p.utr+' – check your bank and approve',tag:'koodai-pay',icon:'icons/icon.svg'};
       if('serviceWorker' in navigator)navigator.serviceWorker.getRegistration().then(g=>g?g.showNotification(t,o):new Notification(t,o)).catch(()=>{});else try{new Notification(t,o)}catch(e){}}
       localStorage.setItem('koodai_seen_pay',String(top))}
-    if(JSON.stringify(SP.map(p=>[p.id,p.status]))!==b){const el=$('pays');if(el)el.innerHTML=paysCard()}}catch(e){}
+    if(JSON.stringify(SP.map(p=>[p.id,p.status]))!==b){const el=$('pays');if(el)el.innerHTML=paysCard();if(TAB==='home')view();else refreshNav()}}catch(e){}
   try{const r=await rpc('admin_problems');const before=JSON.stringify((PR||[]).map(g=>[g.fp,g.n]));PR=r||[];alertNew();
-    if(JSON.stringify(PR.map(g=>[g.fp,g.n]))!==before){const el=$('problems');if(el)el.innerHTML=problemsCard()}}catch(e){}
+    if(JSON.stringify(PR.map(g=>[g.fp,g.n]))!==before){const el=$('problems');if(el)el.innerHTML=problemsCard();if(TAB==='home')view();else refreshNav()}}catch(e){}
 }
 setInterval(pollProblems,60000);
 
@@ -341,38 +375,118 @@ function limitsSheet(){
 
 /* ---------- Dashboard ---------- */
 function bar(){
-  $('top').innerHTML=`<header><div class="t">🧺 Koodai Owner</div><span class="chip-w" title="${esc(A.email||'')}">${esc(A.email||'')}</span><button class="ib" onclick="logout()">Log out</button></header>`;
+  $('top').innerHTML=`<header><div class="t">🧺 Koodai Owner</div><button class="ib" id="rb" onclick="load()" title="Refresh" aria-label="Refresh">↻</button><button class="ib" onclick="go('settings')" aria-label="Settings" title="${esc(A.email||'')}">👤</button></header>`;
 }
+function readHash(){const h=(location.hash||'').slice(1);if(h.startsWith('shop/')){TAB='shop';SID=decodeURIComponent(h.slice(5))}else{TAB=['home','shops','pays','problems','settings'].includes(h)?h:'home';SID=null}}
+function go(t,id){const h=t==='shop'?'shop/'+encodeURIComponent(id):t;if(location.hash.slice(1)===h){readHash();view()}else location.hash=h;window.scrollTo({top:0})}
+addEventListener('hashchange',()=>{if(!A.tok)return;readHash();$('sheet').innerHTML='';view()});
+function counts(){
+  return {pays:SP?SP.filter(p=>p.status==='pending').length:0,problems:PR?PR.length:0,
+    shops:shops.filter(s=>isTrialSoon(s)||isDue(s)).length,settings:(BS&&!BS.upi_id?1:0)+((usage()||{}).worst>=70?1:0)};
+}
+function navHtml(){const c=counts(),cur=TAB==='shop'?'shops':TAB;
+  return [['home','🏠','Home'],['shops','🏪','Shops'],['pays','💰','Payments'],['problems','🚨','Problems'],['settings','⚙️','Settings']].map(t=>
+    `<button class="${cur===t[0]?'on':''}" onclick="go('${t[0]}')" aria-label="${t[2]}${c[t[0]]?' ('+c[t[0]]+')':''}"><span class="ic">${t[1]}</span>${t[2]}${c[t[0]]?`<span class="bd">${c[t[0]]}</span>`:''}</button>`).join('')}
+function refreshNav(){const n=$('tabs');if(n)n.innerHTML=navHtml();const c=counts();document.title=((c.pays+c.problems)?'('+(c.pays+c.problems)+') ':'')+'Koodai – Owner dashboard'}
 function hello(){const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
+function needList(){
+  const cnt=k=>shops.filter(FILTERS[k][1]).length,need=[];
+  if(SP){const pc=SP.filter(p=>p.status==='pending');if(pc.length)need.push(['am','pays',`${pc.length} payment${pc.length>1?'s':''} to verify · ${rs(pc.reduce((t,p)=>t+Number(p.amount),0))}`,'Verify'])}
+  if(PR&&PR.length){const sh=new Set(PR.map(g=>g.shop_id||'-')).size;need.push(['rd','problems',`${PR.length} problem${PR.length>1?'s':''} from ${sh} shop${sh>1?'s':''}`,'See'])}
+  if(cnt('due'))need.push(['rd','due',`${cnt('due')} shop payment${cnt('due')>1?'s':''} due or overdue`,'Collect']);
+  if(cnt('soon'))need.push(['am','soon',`${cnt('soon')} free trial${cnt('soon')>1?'s end':' ends'} within 5 days`,'Call them']);
+  const u=usage();if(u&&u.worst>=70)need.push([u.worst>=90?'rd':'am','settings',`Storage ${Math.round(u.worst)}% full`,'See']);
+  else if(u&&u.months!=null&&u.months<3)need.push(['am','settings',`Database may fill up in about ${Math.max(1,Math.round(u.months))} month${Math.round(u.months)>1?'s':''}`,'See']);
+  if(BS&&!BS.upi_id)need.push(['gy','settings','Add your UPI ID so shops can pay you','Open']);
+  if(cnt('quiet'))need.push(['gy','quiet',`${cnt('quiet')} shop${cnt('quiet')>1?'s have':' has'} not billed in 7 days`,'Help them']);
+  return need;
+}
+function needGo(k){if(['pays','problems','settings'].includes(k))go(k);else{filt=k;go('shops')}}
+function mrr(){const P=(BS&&BS.prices)||{};return shops.filter(s=>s.status==='active'&&!(s.paid_until&&daysTo(s.paid_until)<0)).reduce((t,s)=>t+(+(P[s.plan]||{}).month||0),0)}
 function view(){
-  bar();
+  readHash();bar();
+  let body='';
+  if(TAB==='home')body=homeView();
+  else if(TAB==='shops')body=shopsView();
+  else if(TAB==='shop')body=shopView();
+  else if(TAB==='pays')body=`<div class="ph"><h2>💰 Payments</h2></div><div id="pays">${paysCard()}</div>`;
+  else if(TAB==='problems')body=`<div class="ph"><h2>🚨 Problems</h2></div><div id="problems">${problemsCard()}</div>`;
+  else body=settingsView();
+  $('app').innerHTML=`<div class="shell"><nav class="tabs" id="tabs" aria-label="Sections">${navHtml()}</nav><main class="main">${body}</main></div>`;
+  refreshNav();
+}
+function homeView(){
+  const cnt=k=>shops.filter(FILTERS[k][1]).length,need=needList();
+  const in30=SP?SP.filter(p=>p.status==='approved'&&new Date(p.reviewed_at)>new Date(Date.now()-30*864e5)).reduce((t,p)=>t+Number(p.amount),0):0;
+  const pend=SP?SP.filter(p=>p.status==='pending'):[];
+  const tb=shops.reduce((t,s)=>t+(+s.bills_7d||0),0),to=shops.reduce((t,s)=>t+(+s.orders_7d||0),0);
+  const u=usage(),recent=shops.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,4);
+  return `<div class="hello"><h2>${hello()} 👋</h2><div class="mu">${shops.length} shop${shops.length==1?'':'s'} · ${tb} bills and ${to} online orders in the last 7 days${loadedAt?' · updated '+loadedAt.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):''}</div></div>
+  <div class="kpis">
+    <button class="kpi money" onclick="filt='active';go('shops')"><small>Expected monthly income</small><b>${rs(mrr())}</b><span>${cnt('active')} paying shop${cnt('active')==1?'':'s'}</span></button>
+    <button class="kpi money" onclick="go('pays')"><small>Received · last 30 days</small><b>${rs(in30)}</b><span>${pend.length?pend.length+' waiting to verify':'nothing waiting'}</span></button>
+    <button class="kpi" onclick="filt='trial';go('shops')"><small>On free trial</small><b>${cnt('trial')}</b><span>${cnt('soon')} ending in 5 days</span></button>
+    <button class="kpi" onclick="filt='all';go('shops')"><small>All shops</small><b>${shops.length}</b><span>${cnt('off')} paused or cancelled</span></button>
+  </div>
+  <div class="sec-t">Needs your attention</div>
+  ${need.length?`<div class="need">${need.map(n=>`<button class="nd ${n[0]}" onclick="needGo('${n[1]}')"><span>${n[2]}</span><i>${n[3]} ›</i></button>`).join('')}</div>`
+    :`<div class="need"><div class="nd" style="background:var(--gl);color:var(--g2)">🎉 <span>All good – nothing needs your attention right now.</span></div></div>`}
+  ${u?`<div class="sec-t">Storage <a href="#settings">Details ›</a></div><div class="card" style="padding:4px 16px 14px">${meter('Database',U.db_bytes,u.dbL,u.dbP)}${meter('Photos & logos',U.storage_bytes,u.stL,u.stP)}</div>`:''}
+  ${recent.length?`<div class="sec-t">Newest shops <a href="#shops">All shops ›</a></div>${recent.map(rowShop).join('')}`:`<div class="card empty" style="margin-top:14px"><div class="e">🏪</div><h3>No shops yet</h3><p class="mu">Share the shop app link from Settings. New shops get a 30-day free trial.</p></div>`}`;
+}
+function rowShop(s){const m=money(s),c=COLORS[(s.name||'?').charCodeAt(0)%COLORS.length];
+  return `<button class="row-l" onclick="go('shop','${esc(s.id)}')"><div class="av" style="background:${c};width:40px;height:40px;font-size:17px">${esc((s.name||'?').trim().charAt(0).toUpperCase())}</div>
+   <div class="n"><b>${esc(s.name)}</b><div>${esc((PLANS[s.plan]||[s.plan])[0])} · ${m.t.replace(/^\S+\s/,'')}</div></div><span class="tag t-${esc(s.status)}">${esc(STAT[s.status]||s.status)}</span></button>`}
+function shopsView(){
   const cnt=k=>shops.filter(FILTERS[k][1]).length;
-  const need=[];
-  if(cnt('soon'))need.push(['am','soon',`${cnt('soon')} free trial${cnt('soon')>1?'s end':' ends'} within 5 days`,'Call them to convert']);
-  if(cnt('due'))need.push(['rd','due',`${cnt('due')} payment${cnt('due')>1?'s':''} due or overdue`,'Collect payment']);
-  if(cnt('quiet'))need.push(['gy','quiet',`${cnt('quiet')} shop${cnt('quiet')>1?'s have':' has'} not billed in 7 days`,'Check if they need help']);
-  const u=usage();if(u&&u.worst>=70)need.unshift([u.worst>=90?'rd':'am','__usage',`Storage ${Math.round(u.worst)}% full`,'See storage']);
-  if(u&&u.months!=null&&u.months<3&&u.worst<70)need.unshift(['am','__usage',`Database may fill up in about ${Math.max(1,Math.round(u.months))} month${Math.round(u.months)>1?'s':''}`,'See storage']);
-  if(SP){const pc=SP.filter(p=>p.status==='pending');if(pc.length)need.unshift(['am','__pays',`${pc.length} payment${pc.length>1?'s':''} from shops to verify (${rs(pc.reduce((t,p)=>t+Number(p.amount),0))})`,'Verify'])}
-  if(BS&&!BS.upi_id)need.push(['gy','__pays','Add your UPI ID so shops can pay you','Open settings']);
-  if(PR&&PR.length){const sh=new Set(PR.map(g=>g.shop_id||'-')).size;need.unshift(['rd','__problems',`${PR.length} problem${PR.length>1?'s':''} reported from ${sh} shop${sh>1?'s':''}`,'See problems'])}
   let list=shops.filter(FILTERS[filt][1]).filter(s=>!q||(s.name+' '+s.slug+' '+(s.owner_email||'')+' '+(s.phone||'')).toLowerCase().includes(q.toLowerCase()));
   const by={new:(a,b)=>new Date(b.created_at)-new Date(a.created_at),name:(a,b)=>a.name.localeCompare(b.name),bills:(a,b)=>b.bills_7d-a.bills_7d,
     ending:(a,b)=>(new Date(a.status==='trial'?a.trial_ends_at:a.paid_until||8e15))-(new Date(b.status==='trial'?b.trial_ends_at:b.paid_until||8e15))};
   list=list.slice().sort(by[sort]);
-  const tb=shops.reduce((t,s)=>t+(+s.bills_7d||0),0),to=shops.reduce((t,s)=>t+(+s.orders_7d||0),0);
-  $('app').innerHTML=`<div class="wrap">
-  <div class="hello"><h2>${hello()} 👋</h2><div class="mu">${shops.length} shop${shops.length==1?'':'s'} on Koodai · ${tb} bills and ${to} online orders in the last 7 days</div></div>
-  ${need.length?`<div class="need">${need.map(n=>`<button class="nd ${n[0]}" onclick="${n[1].startsWith('__')?`document.getElementById('${n[1].slice(2)}').scrollIntoView({behavior:'smooth'})`:`setF('${n[1]}')`}"><span>${n[2]}</span><i>${n[3]} ›</i></button>`).join('')}</div>`:shops.length?`<div class="need"><div class="nd" style="background:var(--gl);color:var(--g2)">🎉 <span>All good – nothing needs your attention right now.</span></div></div>`:''}
-  <div id="pays">${paysCard()}</div>
-  <div id="problems">${problemsCard()}</div>
+  return `<div class="ph"><h2>🏪 Shops</h2><span class="mu" style="font-size:13.5px">${list.length} of ${shops.length}</span></div>
+  <div class="chips">${Object.keys(FILTERS).map(k=>`<button class="chip ${filt==k?'on':''}" onclick="setF('${k}')">${FILTERS[k][0]}<i>${cnt(k)}</i></button>`).join('')}</div>
+  <div class="tools"><div class="s"><input id="q" type="search" placeholder="Search name, link, email or phone" value="${esc(q)}" oninput="q=this.value;view();const e=$('q');e.focus();e.setSelectionRange(e.value.length,e.value.length)"></div>
+    <select aria-label="Sort" onchange="sort=this.value;view()">${[['new','Newest first'],['name','Name A–Z'],['bills','Most bills'],['ending','Ending first']].map(o=>`<option value="${o[0]}" ${sort==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+  <div style="height:8px"></div>
+  ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:emptyView()}`;
+}
+function shopView(){
+  const s=shops.find(x=>x.id===SID);
+  if(!s)return `<button class="back" onclick="go('shops')">‹ Shops</button><div class="card empty" style="margin-top:14px"><div class="e">🔍</div><h3>Shop not found</h3></div>`;
+  const i=shops.indexOf(s),m=money(s),c=COLORS[(s.name||'?').charCodeAt(0)%COLORS.length],ph=String(s.phone||'').replace(/\D/g,'').slice(-10),store=(FB.site||'./')+'store.html?s='+encodeURIComponent(s.slug);
+  const pays=(SP||[]).filter(p=>p.shop_id===s.id),probs=(PR||[]).filter(g=>g.shop_id===s.id),sz=U?(U.shops_db&&U.shops_db[s.id]||0)+(U.shops_storage&&U.shops_storage[s.id]||0):null;
+  return `<button class="back" onclick="history.length>1?history.back():go('shops')">‹ Back</button>
+  <div class="card" style="margin-top:12px"><div class="sh"><div class="av" style="background:${c};width:54px;height:54px;font-size:23px">${esc((s.name||'?').trim().charAt(0).toUpperCase())}</div>
+    <div class="n"><b style="font-size:19px">${esc(s.name)}</b><div>${esc(s.owner_email||'')}</div><div>${esc(s.slug)}</div></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><span class="tag t-${esc(s.status)}">${esc(STAT[s.status]||s.status)}</span><span class="plan">${esc((PLANS[s.plan]||[s.plan])[0])}</span></div></div>
+   <div class="due d-${m.c}" style="margin-top:12px"><div style="flex:1">${m.t}${m.bar!=null?`<div class="bar"><i style="width:${m.bar}%"></i></div>`:''}</div></div>
+   <div class="acts" style="margin-top:12px"><button class="btn p sm" onclick="manage(${i})">⚙️ Manage plan</button>${ph?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/91${ph}">💬 WhatsApp</a><a class="btn sm" href="tel:+91${ph}">📞 Call</a>`:''}<a class="btn sm" target="_blank" rel="noopener" href="${esc(store)}">🛒 Store</a></div></div>
+  <div class="sec-t">Activity</div>
+  <div class="card"><div class="nums"><div><b>${s.bills_7d}</b><small>Bills 7d</small></div><div><b>${s.orders_7d}</b><small>Online 7d</small></div><div><b>${s.branches}</b><small>Branches</small></div><div><b>${s.staff}</b><small>Staff</small></div><div><b>${s.products}</b><small>Products</small></div></div>
+   <div class="kv" style="margin-top:12px"><span>Last bill</span><b>${s.last_bill?ago(s.last_bill):'No bills yet'}</b><span>Joined</span><b>${day(s.created_at)}</b><span>Trial ends</span><b>${day(s.trial_ends_at)}</b><span>Paid till</span><b>${day(s.paid_until)}</b>${ph?`<span>Phone</span><b>${esc(ph)}</b>`:''}${sz!=null?`<span>Space used</span><b>${fmt(sz)}</b>`:''}</div></div>
+  <div class="sec-t">Payments to Koodai</div>
+  <div class="card">${pays.length?pays.map(p=>`<div style="display:flex;gap:8px;font-size:13.5px;padding:8px 0;border-top:1px solid var(--bd)"><span style="flex:1">${esc(PN[p.plan]||p.plan)} · ${p.period==='year'?'Yearly':'Monthly'}<br><span class="mu">UTR ${esc(p.utr)} · ${day(p.created_at)}${p.note?' · '+esc(p.note):''}</span></span><b style="color:${p.status==='approved'?'var(--g2)':p.status==='rejected'?'var(--rd)':'var(--am)'}">${p.status==='approved'?'✓ ':p.status==='rejected'?'✗ ':'⏳ '}${rs(p.amount)}</b></div>`).join('').replace('border-top:1px solid var(--bd)','border-top:0')+(pays.some(p=>p.status==='pending')?`<button class="btn p sm" style="margin-top:8px" onclick="go('pays')">Verify in Payments ›</button>`:'')
+     :'<div class="mu" style="font-size:14px">No payments in the last 60 days.</div>'}</div>
+  <div class="sec-t">Problems</div>
+  <div class="card">${probs.length?probs.map(g=>{const k=KIND[g.kind]||['⚠️',g.kind];return `<div style="font-size:13.5px;padding:8px 0;border-top:1px solid var(--bd)">${k[0]} <b>${esc(k[1])}</b>${g.n>1?' × '+g.n:''} · ${since(g.last)}<div class="mu">${esc(g.message)}</div></div>`}).join('').replace('border-top:1px solid var(--bd)','border-top:0')+`<button class="btn sm" style="margin-top:8px" onclick="go('problems')">Open Problems ›</button>`
+     :'<div class="mu" style="font-size:14px">✅ No open problems.</div>'}</div>`;
+}
+function copyTxt(t){if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast(t));else toast(t)}
+function settingsView(){
+  const b=BS||{},P=b.prices||{},site=FB.site||(location.origin+location.pathname.replace(/admin\.html$/,''));
+  const alerts=canNotify()?(Notification.permission==='granted'?'<span class="tag t-active">On</span>':`<button class="btn sm" onclick="askAlerts()">Turn on</button>`):'<span class="mu" style="font-size:13px">Not supported</span>';
+  return `<div class="ph"><h2>⚙️ Settings</h2></div>
+  <div class="sec-t" style="margin-top:0">Payments from shops</div>
+  <div class="card"><div class="set"><div class="n"><b>Your UPI ID</b><div>${b.upi_id?esc(b.upi_id)+' · shown as '+esc(b.payee||'Koodai'):'<span style="color:var(--rd)">Not set – shops cannot pay you yet</span>'}</div></div><button class="btn sm" onclick="billSheet()">Edit</button></div>
+   <div class="set"><div class="n"><b>Plan prices</b><div>${['billing','online','full'].map(k=>`${PN[k]} ${P[k]?rs(P[k].month)+'/mo':'–'}`).join(' · ')}</div></div><button class="btn sm" onclick="billSheet()">Edit</button></div></div>
+  <div style="height:14px"></div>
   <div id="usage">${usageCard()}</div>
-  <div class="tiles">${['all','active','trial','soon','due','off'].map(k=>`<button class="tile ${filt==k?'on':''}" onclick="setF('${k}')"><small>${FILTERS[k][0]}</small><b>${cnt(k)}</b></button>`).join('')}</div>
-  <div class="tools"><div class="s"><input id="q" type="search" placeholder="Search shop name, link, email or phone" value="${esc(q)}" oninput="q=this.value;view();const e=$('q');e.focus();e.setSelectionRange(e.value.length,e.value.length)"></div>
-    <select aria-label="Sort" onchange="sort=this.value;view()">${[['new','Newest first'],['name','Name A–Z'],['bills','Most bills'],['ending','Trial / payment ending first']].map(o=>`<option value="${o[0]}" ${sort==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
-    <button class="btn" id="rb" onclick="load()" title="Refresh">↻ Refresh</button></div>
-  <div class="meta mu">Showing ${list.length} of ${shops.length}${filt!='all'?` · <a href="#" onclick="setF('all');return false">show all</a>`:''}${loadedAt?' · updated '+loadedAt.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):''}</div>
-  ${list.length?`<div class="grid">${list.map(card).join('')}</div>`:emptyView()}</div>`;
+  <div class="sec-t">Alerts</div>
+  <div class="card"><div class="set"><div class="n"><b>🔔 Phone / browser alerts</b><div>New problems and new payments, while this page is open (also in the background).</div></div>${alerts}</div></div>
+  <div class="sec-t">Links</div>
+  <div class="card">${[['Shop app (shops sign up and log in here)',site],['Owner page (this page)',site+'admin.html'],['Store link format',site+'store.html?s=shop-link']].map(l=>`<div class="set"><div class="n"><b>${l[0]}</b><div>${esc(l[1])}</div></div><button class="btn sm" onclick="copyTxt('${esc(l[1])}')">Copy</button></div>`).join('')}</div>
+  <div class="sec-t">Account</div>
+  <div class="card"><div class="set"><div class="n"><b>Logged in as</b><div>${esc(A.email||'')}</div></div><button class="btn sm" style="color:var(--rd)" onclick="logout()">Log out</button></div></div>`;
 }
 function emptyView(){
   if(!shops.length)return `<div class="card empty"><div class="e">🏪</div><h3>No shops yet</h3><p class="mu">When a shop owner signs up in the <a href="./" target="_blank">shop app</a> and creates a shop, it appears here with a 30-day free trial.</p></div>`;
@@ -381,7 +495,7 @@ function emptyView(){
 function card(s){
   const i=shops.indexOf(s),m=money(s),c=COLORS[(s.name||'?').charCodeAt(0)%COLORS.length],lb=ago(s.last_bill);
   const ph=String(s.phone||'').replace(/\D/g,'').slice(-10),store=(FB.site||'./')+'store.html?s='+encodeURIComponent(s.slug);
-  return `<div class="card shop">
+  return `<div class="card shop" onclick="if(!event.target.closest('a,button'))go('shop','${esc(s.id)}')">
    <div class="sh"><div class="av" style="background:${c}">${esc((s.name||'?').trim().charAt(0).toUpperCase())}</div>
      <div class="n"><b>${esc(s.name)}</b><div>${esc(s.owner_email||'')}${ph?' · '+esc(ph):''}</div><div>Joined ${day(s.created_at)}</div></div>
      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px"><span class="tag t-${esc(s.status)}">${esc(STAT[s.status]||s.status)}</span><span class="plan">${esc((PLANS[s.plan]||[s.plan])[0])}</span></div></div>
@@ -393,7 +507,7 @@ function card(s){
      <a class="btn sm" target="_blank" rel="noopener" href="${esc(store)}">🛒 Store</a></div>
   </div>`;
 }
-function setF(k){filt=k;view();window.scrollTo({top:0,behavior:'smooth'})}
+function setF(k){filt=k;if(TAB!=='shops')go('shops');else{view();window.scrollTo({top:0,behavior:'smooth'})}}
 
 /* ---------- Manage sheet ---------- */
 function manage(i){const s=shops[i];ed={i,plan:s.plan,status:s.status,tr:iso(s.trial_ends_at),pu:iso(s.paid_until)};sheet()}
