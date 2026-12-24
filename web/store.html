@@ -97,6 +97,22 @@ input.f,textarea.f{border-radius:12px;padding:14px;background:var(--card)}
 @media(max-width:700px){.top{gap:8px}.top::before{content:"";order:1;flex-basis:100%;margin-top:-8px}.search,.hb{order:2}.search{flex:1 1 0;min-width:0}.search input{padding:12px}.hb{padding:11px 10px;font-size:14px;white-space:nowrap}
 .ci{gap:8px}.ci .im{width:44px;height:44px;font-size:24px}.ci .sp{min-width:0;overflow-wrap:anywhere;font-size:14px}
 .loc{flex:1 1 0;min-width:150px}.loc small,.loc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.loc b{display:block}}
+/* ===== v2: batch 1 and 2 ===== */
+.hb{white-space:nowrap}.step b{white-space:nowrap}
+.strip{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:600;color:var(--g2);background:var(--gl);border-radius:12px;padding:8px 12px;margin:0 0 10px}
+.promo{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#0c831f,#35a64a);color:#fff;border-radius:16px;padding:14px 16px;margin:0 0 12px;box-shadow:var(--sh)}
+.promo div{flex:1;font-size:13px;opacity:.95}.promo b{display:block;font-size:17px;opacity:1}.promo span{font-size:38px}
+.cats .ic{display:inline-block;width:1.4em;text-align:center}
+.hs{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 6px;scroll-snap-type:x proximity}.hsw{flex:none;width:150px;scroll-snap-align:start}
+.hrow{display:flex;align-items:center;gap:10px;margin:6px 0 10px}.hrow h2{margin:0;flex:1}
+.hrow select{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px}
+.ta{font-size:13px;color:var(--mu);margin-top:-4px}
+.ins{font-size:12px;font-weight:700;color:var(--g)}
+.qk{display:flex;gap:6px}.qk button{flex:1;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:9px;padding:6px 0;font-size:13px;font-weight:700}.qk button:active{background:var(--gl)}
+.img img{background:var(--gl)}
+@media(max-width:700px){.img{aspect-ratio:4/3;font-size:44px}
+.top{gap:8px 8px}.logo{order:1;flex:1;font-size:20px}.top .hb{order:2;padding:8px 12px;font-size:14px}.loc{order:3;width:100%}.search{order:4;flex:1 1 100%}header{padding:8px 12px 10px}
+.promo{padding:10px 14px}.promo b{font-size:15px}.promo span{font-size:30px}}
 </style></head><body>
 <div id="app"><div class="page" role="status" style="text-align:center;padding-top:30vh"><div style="font-size:44px">&#129530;</div><b>Loading&hellip;</b></div></div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeLoc()"><div class="box" role="dialog" aria-label="Choose location"><b>Choose your location</b><div id="locs"></div></div></div>
@@ -108,7 +124,8 @@ input.f,textarea.f{border-radius:12px;padding:14px;background:var(--card)}
 const SB_URL=(window.FB&&FB.url)||'', SB_KEY=(window.FB&&FB.key)||'';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-const inr=n=>'\u20b9'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const inr=n=>'\u20b9'+Number(n).toLocaleString('en-IN',{minimumFractionDigits:Number(n)%1?2:0,maximumFractionDigits:2});
+const LOW_KG=10,ETA='45-60 min'; /* LOW_KG: show Low stock below this many kg. ETA: delivery time text shown to customers, set '' to hide */
 const fmt=d=>new Date(d).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c=='x'?r:r&3|8).toString(16)});
 const SLUG=(new URLSearchParams(location.search).get('s')||'').trim().toLowerCase();let SHOP={};
@@ -173,7 +190,7 @@ async function setBranch(r,g,quiet){S.browse=false;
   try{await loadShop()}catch(e){S.err=e.message}
   const m=fixCart();if(changed&&m.length&&!quiet)toast(m.join(' '));
   if(S.view==='locate'||S.view==='nodeliver')S.view='shop';
-  draw();if(S.pending){const id=S.pending;S.pending=null;if(prod(id)&&prod(id).available)chg(id,.5);else toast('That item is not available at your branch')}}
+  draw();if(S.pending){const id=S.pending;S.pending=null;if(prod(id)&&prod(id).available){const pq=S.pendq||.5;S.pendq=0;chg(id,pq)}else toast('That item is not available at your branch')}}
 /* make the cart match this branch's stock */
 function fixCart(){
   const msgs=[];
@@ -188,12 +205,11 @@ let toastT=null;function toast(t){S.toast=t;draw();clearTimeout(toastT);toastT=s
 /* ---- location screens ---- */
 function autoGPS(){if(navigator.geolocation)useGPS(true);else S.err='',draw()}
 function useGPS(auto){
-  if(!navigator.geolocation){S.gerr='Your browser cannot share location. Please choose your location on the map.';return draw()}
   S.gpsBusy=true;S.gerr='';draw();
-  navigator.geolocation.getCurrentPosition(async p=>{
+  GEO.getPos(async p=>{
     S.gpsBusy=false;const g={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),label:'Current location'};
     try{const r=await rpc('locate_branch',{p_lat:g.lat,p_lng:g.lng});if(!r.ok){S.nz=g;S.view='nodeliver';return draw()}await setBranch(r,g,false)}catch(e){S.gerr=e.message;draw()}
-  },e=>{S.gpsBusy=false;S.gerr=e&&e.code===1?'Location permission was denied. No problem: choose your location on the map instead.':'We could not find your location. Please choose it on the map.';draw()},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+  },e=>{S.gpsBusy=false;S.gerr=GEO.errText(e);draw()})}
 async function usePin(){
   const v=(($('pin')||{}).value||'').trim();
   if(!/^[0-9]{6}$/.test(v)){S.gerr='Enter a 6 digit pincode';return draw()}
@@ -251,7 +267,7 @@ const qty=id=>S.cart[id]||0;
 const lines=()=>Object.keys(S.cart).map(id=>({p:prod(id),q:S.cart[id]})).filter(x=>x.p&&x.q>0);
 const total=()=>lines().reduce((s,x)=>s+x.q*x.p.price,0);
 const count=()=>lines().length;
-const kg=q=>(q%1===0?q.toFixed(0):(Math.round(q*100)/100).toString())+' kg';
+const kg=q=>{const w=Math.floor(q+1e-9),h=Math.abs(q-w-.5)<1e-9;return(q%1===0?q.toFixed(0):h?(w?w:'')+'\u00bd':(Math.round(q*100)/100).toString())+' kg'};
 const img=p=>`${esc(p.emoji||'\ud83e\udd66')}${p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="this.remove()">`:''}`;
 
 function chg(id,d){const p=prod(id);if(!p)return;if(d>0&&!S.geo){S.pending=id;S.view='locate';S.gerr='';draw();window.scrollTo(0,0);useGPS();return}const mx=maxQty(p);let v=Math.max(0,Math.round((qty(id)+d)*2)/2);
@@ -264,17 +280,45 @@ function setCat(c){S.cat=c;draw();window.scrollTo({top:0,behavior:'smooth'})}
 
 function stepper(p){const q=qty(p.id);return q>0?`<div class="step"><button aria-label="Remove ${esc(p.name)}" onclick="chg('${p.id}',-.5)">−</button><b>${kg(q)}</b><button aria-label="Add ${esc(p.name)}" onclick="chg('${p.id}',.5)">+</button></div>`:(p.available?`<button class="add" onclick="chg('${p.id}',.5)">ADD</button>`:'<span class="tag">Out of stock</span>')}
 
+function setq(id,v){const p=prod(id);if(!p)return;if(!S.geo){S.pending=id;S.pendq=v;S.view='locate';S.gerr='';draw();window.scrollTo(0,0);useGPS();return}chg(id,v-qty(id))}
+
+/* ---- search: English name, category, and common Tamil / Tanglish names ---- */
+const TA=[
+[['apple'],'ஆப்பிள்|aappil|apple'],[['banana'],'வாழைப்பழம்|vazhaipazham|valaipazham|kela'],[['mango'],'மாம்பழம்|mambazham|maambazham'],[['orange'],'ஆரஞ்சு|orange|naranga'],[['grape'],'திராட்சை|thiratchai|draksha'],[['papaya'],'பப்பாளி|pappali'],[['pomegranate'],'மாதுளை|mathulai|madhulai'],[['watermelon'],'தர்பூசணி|tharpoosani|tarbuj'],[['guava'],'கொய்யா|koyya|koyyapazham'],[['pineapple'],'அன்னாசி|annasi|annasipazham'],[['sapota','chikoo'],'சப்போட்டா|sapota|chikku'],[['lemon','lime'],'எலுமிச்சை|elumichai|nimbu'],[['coconut'],'தேங்காய்|thengai'],
+[['tomato'],'தக்காளி|thakkali|thakali'],[['onion'],'வெங்காயம்|vengayam|pyaz'],[['potato'],'உருளைக்கிழங்கு|urulaikizhangu|urulai|aloo'],[['carrot'],'கேரட்|carrot'],[['beans'],'பீன்ஸ்|beans'],[['brinjal','eggplant'],'கத்தரிக்காய்|kathirikai|kathrikai|baingan'],[['ladies','okra','bhindi'],'வெண்டைக்காய்|vendakkai|vendaikai|ladies finger|okra|bhindi'],[['cabbage'],'முட்டைக்கோஸ்|muttaikose|cabbage'],[['cauliflower'],'காலிஃபிளவர்|cauliflower|gobi'],[['cucumber'],'வெள்ளரிக்காய்|vellarikai|cucumber'],[['drumstick'],'முருங்கைக்காய்|murungakkai|murunkai'],[['spinach','keerai'],'கீரை|keerai|palak|spinach'],[['coriander'],'கொத்தமல்லி|kothamalli|malli|dhania'],[['curry leaf','curry leaves'],'கறிவேப்பிலை|karuveppilai|kariveppilai'],[['chilli','chili'],'மிளகாய்|milagai|molagai|mirchi'],[['garlic'],'பூண்டு|poondu|lehsun'],[['ginger'],'இஞ்சி|inji|adrak'],[['pumpkin'],'பூசணிக்காய்|poosanikai|parangikai'],[['bitter gourd'],'பாகற்காய்|pakarkai|pavakkai|karela'],[['bottle gourd'],'சுரைக்காய்|suraikai|lauki'],[['beetroot'],'பீட்ரூட்|beetroot'],[['raw banana'],'வாழைக்காய்|vazhakkai|valakkai'],[['sweet potato'],'சர்க்கரைவள்ளிக்கிழங்கு|sakkaravalli|sweet potato'],[['capsicum'],'குடைமிளகாய்|kudaimilagai|capsicum|shimla'],[['radish'],'முள்ளங்கி|mullangi|mooli'],[['peas'],'பட்டாணி|pattani|matar'],[['mushroom'],'காளான்|kaalan|mushroom'],
+[['fish','seer','vanjaram'],'மீன்|meen|fish'],[['prawn'],'இறால்|eral|prawn'],[['sardine','mathi'],'மத்தி|mathi|sardine'],[['pomfret'],'வவ்வால்|vavval|pomfret'],[['crab'],'நண்டு|nandu|crab'],[['squid'],'கணவாய்|kanavai|squid']];
+const _hay={};
+function aliases(p){const n=(p.name||'').toLowerCase(),o=[];TA.forEach(r=>{if(r[0].some(k=>n.includes(k)))o.push(r[1])});return o.join('|').split('|').filter(Boolean)}
+function hay(p){return _hay[p.id]||(_hay[p.id]=((p.name||'')+' '+(p.category||'')+' '+aliases(p).join(' ')).toLowerCase())}
+const matches=(p,q)=>!q||hay(p).includes(q);
+const taName=p=>{const a=aliases(p).find(x=>/[\u0B80-\u0BFF]/.test(x));return a||''};
+const CI=c=>{const k=String(c||'').toLowerCase();return k==='all'?'\u{1F6D2}':/fruit/.test(k)?'\u{1F34E}':/veg/.test(k)?'\u{1F966}':/fish|sea/.test(k)?'\u{1F41F}':/leaf|green|keerai/.test(k)?'\u{1F96C}':/dairy|milk|egg/.test(k)?'\u{1F95B}':'\u{1F9FA}'};
+S.sort='';
+function listNow(){const q=S.q.trim().toLowerCase();let l=S.prods.filter(p=>(S.cat==='All'||p.category===S.cat)&&matches(p,q));
+  if(S.sort==='pl')l=l.slice().sort((a,b)=>a.price-b.price);else if(S.sort==='ph')l=l.slice().sort((a,b)=>b.price-a.price);else if(S.sort==='az')l=l.slice().sort((a,b)=>a.name.localeCompare(b.name));return l}
+function infoStrip(){if(S.browse)return '';const fee=S.zone&&S.zone.delivery_fee!=null?+S.zone.delivery_fee:(+S.pay.delivery_fee||0),fa=+S.pay.free_delivery_above||0,mo=minOrder();
+  return `<div class="strip"><span>&#128666; ${fee?'Delivery '+inr(fee)+(fa>0?' &middot; free above '+inr(fa):''):'Free delivery'}</span>${mo>0?`<span>Min order ${inr(mo)}</span>`:''}${ETA?`<span>&#9201; ${esc(ETA)}</span>`:''}</div>`}
+const banner=()=>`<div class="promo"><div><b>Fresh from ${esc(SHOP.name||'the market')}, to your door</b>Fresh produce, weighed and packed for you.</div><span>&#129388;</span></div>`;
+function body(){
+  const list=listNow(),q=S.q.trim(),showHome=!q&&S.cat==='All';
+  const fresh=showHome?S.prods.filter(p=>p.available&&(+p.stock_kg>=LOW_KG)).sort((a,b)=>b.stock_kg-a.stock_kg).slice(0,8):[];
+  return `${showHome?banner():''}${infoStrip()}
+  ${fresh.length>=3?`<div class="hrow"><h2>Fresh picks today</h2></div><div class="hs">${fresh.map(p=>'<div class="hsw">'+cards([p])+'</div>').join('')}</div>`:''}
+  <div class="hrow"><h2>${esc(S.cat==='All'?(q?'Search results':'All products'):S.cat)} (${list.length})</h2><select aria-label="Sort" onchange="S.sort=this.value;grid()"><option value="" ${S.sort===''?'selected':''}>Sort</option><option value="pl" ${S.sort==='pl'?'selected':''}>Price: low to high</option><option value="ph" ${S.sort==='ph'?'selected':''}>Price: high to low</option><option value="az" ${S.sort==='az'?'selected':''}>Name A to Z</option></select></div>
+  <div class="grid" id="grid">${cards(list)}</div>`}
+
 function shop(){
-  const q=S.q.trim().toLowerCase(),list=S.prods.filter(p=>(S.cat==='All'||p.category===S.cat)&&(!q||p.name.toLowerCase().includes(q)));
   const all=['All'].concat(S.cats);
   return `<header><div class="top"><span class="logo">${(SHOP.logo_url?'<img src="'+esc(SHOP.logo_url)+'" alt="" style="height:26px;width:26px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:6px;background:#fff">':'&#129530; ')+esc(SHOP.name||'Koodai')}</span><button class="loc" onclick="go('locate')">${S.browse?`<small>Browsing the store</small><b>&#128205; Set delivery location &#9662;</b>`:`<small>Delivering to ${esc((S.geo&&S.geo.label)||'')} &middot; from ${esc(locName())}</small><b>&#128205; Change location &#9662;</b>`}</button>
-  <div class="search"><input id="q" type="search" placeholder="Search fruits, vegetables..." value="${esc(S.q)}" oninput="S.q=this.value;grid()" aria-label="Search products"></div>
+  <div class="search"><input id="q" type="search" placeholder="Search: tomato, தக்காளி, thakkali..." value="${esc(S.q)}" oninput="S.q=this.value;grid()" aria-label="Search products"></div>
   <button class="hb" onclick="go('orders')">My orders</button><button class="hb g" onclick="go('cart')">&#128722; Cart${count()?' ('+count()+')':''}</button></div></header>
-  <div class="layout"><nav class="cats" aria-label="Categories">${all.map(c=>`<button class="${S.cat===c?'on':''}" data-c="${esc(c)}" onclick="setCat(this.dataset.c)">${esc(c)}</button>`).join('')}</nav>
-  <main><h2>${esc(S.cat==='All'?'All products':S.cat)} (${list.length})</h2><div class="grid" id="grid">${cards(list)}</div></main></div>
+  <div class="layout"><nav class="cats" aria-label="Categories">${all.map(c=>`<button class="${S.cat===c?'on':''}" data-c="${esc(c)}" onclick="setCat(this.dataset.c)"><span class="ic">${CI(c)}</span> ${esc(c)}</button>`).join('')}</nav>
+  <main id="mainc">${body()}</main></div>
   ${count()?`<div class="cbar"><button onclick="go('cart')"><span>${count()} item${count()>1?'s':''} &middot; ${inr(total())}</span><span>View cart &#8250;</span></button></div>`:''}`}
-function cards(list){return list.map(p=>`<article class="p ${p.available?'':'out'}"><div class="img">${img(p)}</div><div class="t">${esc(p.name)}</div><div class="mu">${esc(p.category||'')}</div><div class="pr">${inr(p.price)} <span class="mu">/ ${esc(p.unit)}</span></div>${p.available&&p.low?`<span class="tag low">Only ${esc(kgs(+p.stock_kg))} left</span>`:''}${stepper(p)}</article>`).join('')||'<div class="mu">No products found.</div>'}
-function grid(){const q=S.q.trim().toLowerCase(),g=$('grid');if(g)g.innerHTML=cards(S.prods.filter(p=>(S.cat==='All'||p.category===S.cat)&&(!q||p.name.toLowerCase().includes(q))))}
+function stockTag(p){if(!p.available)return '';const s=+p.stock_kg;return s<LOW_KG?`<span class="tag low">Low stock &middot; ${esc(kgs(s))} left</span>`:'<span class="ins">&#9679; In stock</span>'}
+function quick(p){if(!p.available||qty(p.id)>0)return '';const mx=maxQty(p),o=[.5,1,2].filter(v=>v<=mx);return o.length?`<div class="qk">${o.map(v=>`<button aria-label="Add ${kg(v)} of ${esc(p.name)}" onclick="setq('${p.id}',${v})">${kg(v).replace(' kg','')} kg</button>`).join('')}</div>`:''}
+function cards(list){return list.map(p=>{const ta=taName(p);return `<article class="p ${p.available?'':'out'}"><div class="img">${img(p)}</div><div class="t">${esc(p.name)}</div>${ta?`<div class="ta">${esc(ta)}</div>`:`<div class="mu">${esc(p.category||'')}</div>`}<div class="pr">${inr(p.price)} <span class="mu">/ ${esc(p.unit)}</span></div>${stockTag(p)}${stepper(p)}${quick(p)}</article>`}).join('')||'<div class="mu">No products found. Try another spelling, or search in Tamil.</div>'}
+function grid(){const m=$('mainc');if(m)m.innerHTML=body()}
 
 const TK=LS.get('fbtokens',{});const tok=o=>o.access_token||TK[o.order_no];
 const OPEN_ST=['pending_payment','payment_initiated','failed','expired'];

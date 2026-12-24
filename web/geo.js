@@ -7,6 +7,29 @@ window.GEO = (function () {
     if (!document.getElementById('lfcss')) { var c = document.createElement('link'); c.id = 'lfcss'; c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(c); }
     var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; sc.onload = cb; sc.onerror = fail; document.head.appendChild(sc);
   }
+  /* current location, made more reliable: quick network fix first, then GPS; clear reasons when it fails */
+  function inApp() { return /FBAN|FBAV|Instagram|WhatsApp|Snapchat|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent || ''); }
+  function errText(e) {
+    var c = e && e.code, t;
+    if (c === 0) t = 'This browser cannot share your location.';
+    else if (c === -1) t = 'Location only works on a secure (https) page.';
+    else if (c === 1) t = 'Location is blocked for this site. Tap the lock icon next to the address bar, choose Permissions, set Location to Allow, then try again.';
+    else if (c === 2) t = 'Your phone could not find its location. Turn on Location (GPS) in your phone settings and try again.';
+    else t = 'Finding your location took too long. Check that Location is on, move near a window or outdoors, and try again.';
+    if (c !== 1 && inApp()) t += ' If you opened this link inside WhatsApp or Instagram, open it in Chrome instead.';
+    return t + ' You can also choose your location on the map.';
+  }
+  function getPos(ok, fail) {
+    if (!navigator.geolocation) return fail({ code: 0 });
+    if (window.isSecureContext === false) return fail({ code: -1 });
+    var done = false;
+    function good(p) { if (!done) { done = true; ok(p); } }
+    function bad(e) { if (!done) { done = true; fail(e); } }
+    navigator.geolocation.getCurrentPosition(good, function (e1) {
+      if (e1 && e1.code === 1) return bad(e1);
+      navigator.geolocation.getCurrentPosition(good, bad, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 });
+  }
   /* full screen map: move the map under the red pin to your door, then confirm */
   function mapPick(center, done) {
     var ov = h('div', 'position:fixed;inset:0;z-index:70;background:#fff;display:flex;flex-direction:column;font-family:inherit;color:#1f2a22');
@@ -53,7 +76,7 @@ window.GEO = (function () {
       map = L.map(mapEl, { zoomControl: true }).setView(c0, center ? 17 : 12);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
       map.on('moveend', reverse); reverse();
-      if (!center && navigator.geolocation) navigator.geolocation.getCurrentPosition(function (p) { map.setView([p.coords.latitude, p.coords.longitude], 17); }, function () {}, { timeout: 8000 });
+      if (!center) getPos(function (p) { map.setView([p.coords.latitude, p.coords.longitude], 17); }, function () {});
     }, function () { ad.textContent = 'The map could not load. Check your internet and try again.'; });
   }
   function pick(o) {
@@ -117,9 +140,8 @@ window.GEO = (function () {
     };
     en.onclick = function () {
       list.innerHTML = '';
-      if (!navigator.geolocation) { msg.textContent = 'This browser cannot share your location. Search your address instead.'; return; }
       msg.textContent = 'Finding your location\u2026';
-      navigator.geolocation.getCurrentPosition(function (p) {
+      getPos(function (p) {
         var lat = +p.coords.latitude.toFixed(6), lng = +p.coords.longitude.toFixed(6), acc = Math.round(p.coords.accuracy || 0);
         function show(addr) {
           msg.textContent = ''; list.innerHTML = '';
@@ -132,12 +154,9 @@ window.GEO = (function () {
         }
         fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + lat + '&lon=' + lng)
           .then(function (r) { return r.json(); }).then(function (j) { show(j && j.display_name); }).catch(function () { show(''); });
-      }, function (e) {
-        msg.textContent = e && e.code === 1 ? 'Location permission was denied. Allow location for this site in your browser settings, or search your address.'
-          : 'Could not get your location. Try again, or search your address.';
-      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+      }, function (e) { msg.textContent = errText(e); });
     };
     setTimeout(function () { inp.focus(); }, 50);
   }
-  return { pick: pick, mapPick: mapPick, link: function (lat, lng) { return 'https://www.google.com/maps?q=' + lat + ',' + lng; } };
+  return { pick: pick, mapPick: mapPick, getPos: getPos, errText: errText, link: function (lat, lng) { return 'https://www.google.com/maps?q=' + lat + ',' + lng; } };
 })();
