@@ -792,8 +792,8 @@ setInterval(()=>{if(!K.tok||!K.role)return;if((!RT.ws||RT.ws.readyState>1||RT.to
 /* ---- Zones: draw the delivery area on a map and link it to a branch ---- */
 const ZN={z:null,pts:[],map:null,poly:null,mk:[],bm:null};
 DBV['Zones']=async()=>{DB.zn=await rpcp('list_zones');DB.zl=await api('locations?select=id,name,active,lat,lng,address,phone&order=name')};
-function lfLoad(cb){if(window.L)return cb();if(!document.getElementById('lfcss')){const c=document.createElement('link');c.id='lfcss';c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c)}
- const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=cb;s.onerror=()=>toast('The map could not load. Check your internet.');document.head.appendChild(s)}
+function lfLoad(cb){if(window.L)return cb();if(!document.getElementById('lfcss')){const c=document.createElement('link');c.id='lfcss';c.rel='stylesheet';c.href='vendor/leaflet/leaflet.css';document.head.appendChild(c)}
+ const s=document.createElement('script');s.src='vendor/leaflet/leaflet.js';s.onload=cb;s.onerror=()=>toast('The map could not load. Check your internet.');document.head.appendChild(s)}
 function znNew(){const b=(DB.zl||[]).filter(l=>l.active)[0];ZN.z={id:'',name:'',branch_id:b?b.id:'',delivery_fee:30,min_order:0,per_km:0,driver_pay:30,priority:0,pincodes:[],active:true,color:'#22a55a'};ZN.pts=[];render()}
 function znEdit(i){const z=DB.zn[i];ZN.z=JSON.parse(JSON.stringify(z));let p=(z.poly||[]).map(x=>[+x[0],+x[1]]);if(p.length>1&&p[0][0]==p[p.length-1][0]&&p[0][1]==p[p.length-1][1])p.pop();ZN.pts=p;render()}
 function znCancel(){ZN.z=null;ZN.map=null;render()}

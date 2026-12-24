@@ -4,8 +4,8 @@ window.GEO = (function () {
   function h(tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; }
   function loadLeaflet(cb, fail) {
     if (window.L) return cb();
-    if (!document.getElementById('lfcss')) { var c = document.createElement('link'); c.id = 'lfcss'; c.rel = 'stylesheet'; c.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(c); }
-    var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; sc.onload = cb; sc.onerror = fail; document.head.appendChild(sc);
+    if (!document.getElementById('lfcss')) { var c = document.createElement('link'); c.id = 'lfcss'; c.rel = 'stylesheet'; c.href = 'vendor/leaflet/leaflet.css'; document.head.appendChild(c); }
+    var sc = document.createElement('script'); sc.src = 'vendor/leaflet/leaflet.js'; sc.onload = cb; sc.onerror = fail; document.head.appendChild(sc);
   }
   /* current location, made more reliable: quick network fix first, then GPS; clear reasons when it fails */
   function inApp() { return /FBAN|FBAV|Instagram|WhatsApp|Snapchat|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent || ''); }
