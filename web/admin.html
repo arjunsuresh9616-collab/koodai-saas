@@ -656,7 +656,8 @@ function settingsView(){
   <div class="card"><div class="set"><div class="n"><b>Branches, staff logins and delivery per plan</b><div>${LIM2?['billing','online','full','trial'].map(k=>`${k==='trial'?'Free trial':PN[k]}: ${(LIM2[k]||{}).branches} branch${(LIM2[k]||{}).branches==1?'':'es'}, ${(LIM2[k]||{}).staff} staff, ${(LIM2[k]||{}).delivery===false?'no delivery':'delivery'}`).join(' · ')+' · Multi-branch: unlimited':'–'}</div></div><button class="btn sm" onclick="limSheet()">Edit</button></div></div>
   <div class="sec-t">Koodai delivery</div>
   <div class="card"><div class="set"><div class="n"><b>🛵 Koodai Delivery admin</b><div>Koodai's own delivery service. Only you can open it: add drivers, set fences (shops' delivery zones appear automatically), rules and live orders. Turn delivery on per shop on the shop's page.</div></div><a class="btn sm p" href="delivery.html" target="_blank">Open</a></div>
-   <div class="set"><div class="n"><b>Koodai Driver app</b><div>${esc(site+'driver.html')} · Android app: GitHub → Releases → Koodai Driver</div></div><button class="btn sm" onclick="copyTxt('${esc(site+'driver.html')}')">Copy</button></div></div>
+   <div class="set"><div class="n"><b>Koodai Driver app (for drivers)</b><div>${esc(site+'driver.html')} · Android: GitHub → Releases → Koodai Driver</div></div><button class="btn sm" onclick="copyTxt('${esc(site+'driver.html')}')">Copy</button></div>
+   <div class="set"><div class="n"><b>Koodai Delivery Admin app (for you)</b><div>${esc(site+'delivery.html')} · Android: GitHub → Releases → Koodai Delivery Admin</div></div><button class="btn sm" onclick="copyTxt('${esc(site+'delivery.html')}')">Copy</button></div></div>
   <div class="sec-t">Alerts</div>
   <div class="card"><div class="set"><div class="n"><b>Phone / browser alerts</b><div>New problems and new payments, while this page is open (also in the background).</div></div>${alerts}</div></div>
   <div class="sec-t">Links</div>
