@@ -429,3 +429,67 @@ async function piSave() {
   } catch (e) { toast(e.message); }
   render();
 }
+
+/* ===== Online store look (More → Online store) ===== */
+let LK = null;
+const LK_COLORS = [['', 'Koodai (yellow)', '#F5B700'], ['#0B7A34', 'Green', '#0B7A34'], ['#1A56DB', 'Blue', '#1A56DB'], ['#6D28D9', 'Purple', '#6D28D9'], ['#9F1239', 'Maroon', '#9F1239'], ['#EA580C', 'Orange', '#EA580C'], ['#0F766E', 'Teal', '#0F766E'], ['#1F2937', 'Charcoal', '#1F2937']];
+const LK_SECTIONS = [['fresh', 'Fresh picks today', 'A scrolling row of your best-stocked items at the top'], ['info', 'Delivery info strip', 'Delivery charge, free delivery above, minimum order'], ['tamil', 'Tamil names', 'Tamil name under each product, like தக்காளி'], ['quick', 'Quick ½ / 1 / 2 kg buttons', 'One-tap amounts under each product'], ['stock', 'In stock / Low stock tags', 'Shows how much is left when stock is low']];
+function lkPush() { const f = document.getElementById('lkf'); if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'koodai-look', look: LK }, location.origin); }
+function lkSet(k, v) { LK[k] = v; lkDraw(); lkPush(); }
+function lkHide(k, show) { const h = new Set(LK.hide || []); if (show) h.delete(k); else h.add(k); LK.hide = [...h]; lkPush(); }
+function lkDraw() { const c = document.getElementById('lkcol'); if (c) c.innerHTML = lkColors(); }
+function lkColors() {
+  const cur = (LK.color || '').toUpperCase();
+  return LK_COLORS.map(c => `<button title='${c[1]}' aria-label='${c[1]}' onclick="lkSet('color','${c[0]}')" style='width:44px;height:44px;border-radius:50%;border:3px solid ${cur === c[0] ? '#111' : 'transparent'};outline:2px solid #fff;outline-offset:-5px;background:${c[2]};cursor:pointer'></button>`).join('')
+    + `<label title='Any colour' style='width:44px;height:44px;border-radius:50%;border:3px solid ${cur && !LK_COLORS.some(c => c[0] === cur) ? '#111' : '#ccd'};display:grid;place-items:center;cursor:pointer;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative'><input type='color' value='${cur || '#0B7A34'}' oninput="lkSet('color',this.value.toUpperCase())" style='opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer'></label>`;
+}
+function lookView() {
+  if (!K.shop) return `<div class='card'>Loading your shop…</div>`;
+  if (K.role !== 'admin') return `<div class='card'>Only the shop admin can change the store look.</div>`;
+  if (!LK) LK = Object.assign({ banner_on: true, hide: [] }, K.shop.look || {});
+  const site = (window.FB && FB.site) || '';
+  const link = site + 'store.html?s=' + encodeURIComponent(K.shop.slug);
+  const lbl = t => `<span style='display:block;font-weight:600;font-size:14px;margin:12px 0 4px'>${t}</span>`;
+  return `<div class='lkwrap'><div class='lkform'>
+    <div class='card'><h3>Online store look</h3><p class='mu'>Make your online store match your shop. The preview shows your real store and changes as you edit. Customers see it after you save.</p></div>
+    <div class='card' style='margin-top:12px'><h3>🎨 Brand colour</h3><p class='mu'>Used for the store header and buttons. The text colour adjusts so it stays easy to read.</p>
+      <div id='lkcol' style='display:flex;flex-wrap:wrap;gap:10px;margin-top:8px'>${lkColors()}</div></div>
+    <div class='card' style='margin-top:12px'><h3>🖼️ Banner</h3>
+      <label class='row' style='gap:10px;cursor:pointer;margin-top:4px'><input type='checkbox' ${LK.banner_on !== false ? 'checked' : ''} onchange="lkSet('banner_on',this.checked)" style='width:22px;height:22px'><b>Show the banner at the top of the store</b></label>
+      <label style='display:block'>${lbl('Headline')}<input maxlength='80' value='${q2(LK.banner_title || '')}' placeholder='Fresh from ${q2(K.shop.name)}, to your door' oninput="LK.banner_title=this.value;lkPush()" style='width:100%'></label>
+      <label style='display:block'>${lbl('Line under it')}<input maxlength='140' value='${q2(LK.banner_sub || '')}' placeholder='Fresh produce, weighed and packed for you.' oninput="LK.banner_sub=this.value;lkPush()" style='width:100%'></label>
+      ${lbl('Banner picture (optional)')}
+      <div class='row' style='gap:10px;align-items:center'>${LK.banner_img ? `<img src='${q2(LK.banner_img)}' alt='' style='width:120px;height:60px;object-fit:cover;border-radius:10px'>` : ''}
+        <label class='btn'>${LK.banner_img ? 'Change picture' : 'Upload picture'}<input type='file' accept='image/*' style='display:none' onchange='lkUpload(this)'></label>
+        ${LK.banner_img ? `<button class='btn' onclick="lkSet('banner_img','');render()">Remove</button>` : ''}</div>
+      <p class='mu' style='font-size:13px'>A wide photo works best, like your shop front or fresh produce. Text shows on top of it.</p></div>
+    <div class='card' style='margin-top:12px'><h3>👁️ Sections</h3><p class='mu'>Turn parts of the store on or off.</p>
+      ${LK_SECTIONS.map(x => `<label style='display:flex;width:100%;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #e3e9e4;cursor:pointer'><span style='flex:1'><b>${x[1]}</b><br><span class='mu' style='font-size:13px'>${x[2]}</span></span><input type='checkbox' ${(LK.hide || []).includes(x[0]) ? '' : 'checked'} onchange="lkHide('${x[0]}',this.checked)" style='width:22px;height:22px'></label>`).join('')}</div>
+    <div class='row' style='gap:8px;margin:14px 0 80px;justify-content:flex-end'><a class='btn' target='_blank' href='${q2(link)}'>Open my store ↗</a><button class='btn' onclick="if(confirm('Go back to the Koodai default look?')){LK={banner_on:true,hide:[]};render()}">Reset</button><button class='btn p' id='lksave' onclick='lkSave()'>Save look</button></div>
+  </div>
+  <button class='btn p lkpb' onclick="document.querySelector('.lkprev').classList.add('show');lkPush()">👁️ Preview</button>
+  <div class='lkprev' onclick="if(event.target===this)this.classList.remove('show')"><button class='btn lkx' onclick="this.parentNode.classList.remove('show')">✕ Close preview</button><div class='lkphone'><iframe id='lkf' title='Store preview' src='store.html?s=${encodeURIComponent(K.shop.slug)}&preview=1' onload='lkPush()'></iframe></div><p class='mu' style='text-align:center;font-size:13px'>Live preview</p></div></div>`;
+}
+async function lkUpload(el) {
+  const f = el.files[0]; if (!f) return;
+  if (!f.type.startsWith('image/')) return toast('Choose a picture file');
+  try {
+    toast('Uploading…');
+    const blob = await shrinkImg(f, 1400);
+    const name = K.shop.id + '/banner-' + Date.now() + '.jpg';
+    const r = await fetch(K.url + '/storage/v1/object/product-images/' + name, { method: 'POST', headers: { apikey: K.key, Authorization: 'Bearer ' + K.tok, 'Content-Type': 'image/jpeg' }, body: blob });
+    if (!r.ok) throw new Error((await r.text()).slice(0, 150));
+    LK.banner_img = K.url + '/storage/v1/object/public/product-images/' + name; LK.banner_on = true;
+    toast('Picture added. Press Save look to keep it.');
+  } catch (e) { toast('Upload failed: ' + e.message); }
+  render();
+}
+async function lkSave() {
+  const b = document.getElementById('lksave'); if (b) { b.disabled = true; b.textContent = 'Saving…'; }
+  try {
+    const body = Object.assign({}, LK); delete body.updated_at;
+    await api('rpc/set_shop_look', { method: 'POST', body: JSON.stringify({ p_look: body }) });
+    await saasShop(); LK = Object.assign({ banner_on: true, hide: [] }, K.shop.look || {}); toast('Saved. Your online store has the new look.');
+  } catch (e) { toast(e.message); }
+  render();
+}

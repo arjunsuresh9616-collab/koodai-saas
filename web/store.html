@@ -121,6 +121,7 @@ input.f,textarea.f{border-radius:12px;padding:14px;background:var(--card)}
 .ptabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.ptabs button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:8px 13px;font:inherit;font-size:13.5px;cursor:pointer}.ptabs button.on{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
 .pol{line-height:1.6;font-size:15px}.pol h2{margin:4px 0}.pol h4{margin:14px 0 4px;font-size:15px}.pol ul{margin:4px 0;padding-left:20px}.pol p{margin:8px 0}
 .agree{font-size:13px;padding:0 4px}.agree a{color:var(--g2);font-weight:600}
+.promo.pimg{background-size:cover!important;background-position:center!important;min-height:120px;align-items:flex-end;padding:18px 16px!important}.promo.pimg b{font-size:20px}
 </style></head><body>
 <div id="app"><div class="page" role="status" style="text-align:center;padding-top:30vh"><div style="font-size:44px">&#129530;</div><b>Loading&hellip;</b></div></div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeLoc()"><div class="box" role="dialog" aria-label="Choose location"><b>Choose your location</b><div id="locs"></div></div></div>
@@ -170,7 +171,7 @@ async function load(){
   if(!SLUG)return bad('This store link is not complete. Please ask the shop for its full store link.');
   try{SHOP=await rpc('public_shop',{p_slug:SLUG})||{}}catch(e){return bad(esc(e.message)+'<button class="btn p" style="margin-top:12px" onclick="location.reload()">Try again</button>')}
   if(!SHOP.name)return bad('We could not find this shop. Please check the link.');
-  document.title=SHOP.name+' - Order online';S.pay.merchant_name=SHOP.name;
+  document.title=SHOP.name+' - Order online';S.pay.merchant_name=SHOP.name;applyLook();
   const pol=QS.get('policy');if(pol&&window.KDP&&KDP.DOCS.some(d=>d[0]===pol)){S.pol=pol;S.polOnly=!SHOP.open;S.view='policy';draw();if(!SHOP.open)return}
   if(!SHOP.open)return bad(esc(SHOP.name)+' is not taking online orders right now.'+(SHOP.phone?' Call '+esc(SHOP.phone)+'.':''));
   try{S.pay=Object.assign(S.pay,await rpc('public_payment_config',{}))}catch(e){}
@@ -306,14 +307,30 @@ const CI=c=>{const k=String(c||'').toLowerCase();return k==='all'?'\u{1F6D2}':/f
 S.sort='';
 function listNow(){const q=S.q.trim().toLowerCase();let l=S.prods.filter(p=>(S.cat==='All'||p.category===S.cat)&&matches(p,q));
   if(S.sort==='pl')l=l.slice().sort((a,b)=>a.price-b.price);else if(S.sort==='ph')l=l.slice().sort((a,b)=>b.price-a.price);else if(S.sort==='az')l=l.slice().sort((a,b)=>a.name.localeCompare(b.name));return l}
-function infoStrip(){if(S.browse)return '';const fee=S.zone&&S.zone.delivery_fee!=null?+S.zone.delivery_fee:(+S.pay.delivery_fee||0),fa=+S.pay.free_delivery_above||0,mo=minOrder();
+function infoStrip(){if(S.browse||hid('info'))return '';const fee=S.zone&&S.zone.delivery_fee!=null?+S.zone.delivery_fee:(+S.pay.delivery_fee||0),fa=+S.pay.free_delivery_above||0,mo=minOrder();
   return `<div class="strip"><span>&#128666; ${fee?'Delivery '+inr(fee)+(fa>0?' &middot; free above '+inr(fa):''):'Free delivery'}</span>${mo>0?`<span>Min order ${inr(mo)}</span>`:''}${ETA?`<span>&#9201; ${esc(ETA)}</span>`:''}</div>`}
-const banner=()=>`<div class="promo"><div><b>Fresh from ${esc(SHOP.name||'the market')}, to your door</b>Fresh produce, weighed and packed for you.</div><span>&#129388;</span></div>`;
+/* ---- Each shop's own store look: brand colour, banner, sections ---- */
+const LOOK=()=>SHOP.look||{};
+const hid=k=>(LOOK().hide||[]).includes(k);
+const okImg=u=>typeof u==='string'&&/^https:\/\/[^\s"'<>()\\]+$/.test(u);
+function hexRgb(h){const m=/^#?([0-9a-f]{6})$/i.exec(h||'');if(!m)return null;const n=parseInt(m[1],16);return[n>>16&255,n>>8&255,n&255]}
+function mix(c,w,t){return '#'+c.map((v,i)=>Math.round(v+(w[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function lum(c){const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])}
+function applyLook(){let st=document.getElementById('lookcss');if(!st){st=document.createElement('style');st.id='lookcss';document.head.appendChild(st)}
+  const c=hexRgb(LOOK().color);if(!c){st.textContent='';return}
+  const light=lum(c)>.45,txt=light?'#1b1b1b':'#ffffff',hex=mix(c,c,0);
+  let css=`header{background:${hex}!important;color:${txt}}header .logo,header .loc,header .loc b,header .loc small{color:${txt}!important}`;
+  if(!light){css+=`:root{--g:${hex};--g2:${mix(c,[0,0,0],.22)};--gl:${mix(c,[255,255,255],.88)}}header .loc{background:rgba(255,255,255,.14)}header .hb.g{background:${mix(c,[0,0,0],.3)}}.promo{background:linear-gradient(120deg,${hex},${mix(c,[255,255,255],.25)})!important}`}
+  else{css+=`.promo{background:linear-gradient(120deg,${mix(c,[0,0,0],.45)},${mix(c,[0,0,0],.25)})!important}`}
+  st.textContent=css;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=hex}
+const banner=()=>{const L=LOOK();if(L.banner_on===false)return '';const img=okImg(L.banner_img)?L.banner_img:'';
+  return `<div class="promo${img?' pimg':''}"${img?` style="background-image:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.15)),url('${img}')!important"`:''}><div><b>${esc(L.banner_title||('Fresh from '+(SHOP.name||'the market')+', to your door'))}</b>${esc(L.banner_sub||'Fresh produce, weighed and packed for you.')}</div>${img?'':'<span>&#129388;</span>'}</div>`};
+if(window.parent!==window)addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.type!=='koodai-look')return;SHOP.look=e.data.look||{};applyLook();if(S.view==='shop'||!S.view)draw()});
 function body(){
   const list=listNow(),q=S.q.trim(),showHome=!q&&S.cat==='All';
   const fresh=showHome?S.prods.filter(p=>p.available&&(+p.stock_kg>=LOW_KG)).sort((a,b)=>b.stock_kg-a.stock_kg).slice(0,8):[];
   return `${showHome?banner():''}${infoStrip()}
-  ${fresh.length>=3?`<div class="hrow"><h2>Fresh picks today</h2></div><div class="hs">${fresh.map(p=>'<div class="hsw">'+cards([p])+'</div>').join('')}</div>`:''}
+  ${fresh.length>=3&&!hid('fresh')?`<div class="hrow"><h2>Fresh picks today</h2></div><div class="hs">${fresh.map(p=>'<div class="hsw">'+cards([p])+'</div>').join('')}</div>`:''}
   <div class="hrow"><h2>${esc(S.cat==='All'?(q?'Search results':'All products'):S.cat)} (${list.length})</h2><select aria-label="Sort" onchange="S.sort=this.value;grid()"><option value="" ${S.sort===''?'selected':''}>Sort</option><option value="pl" ${S.sort==='pl'?'selected':''}>Price: low to high</option><option value="ph" ${S.sort==='ph'?'selected':''}>Price: high to low</option><option value="az" ${S.sort==='az'?'selected':''}>Name A to Z</option></select></div>
   <div class="grid" id="grid">${cards(list)}</div>${footer()}`}
 function footer(){if(!window.KDP)return '';const i=SHOP.info||{},ph=i.phone2||SHOP.phone;
@@ -337,9 +354,9 @@ function shop(){
   <div class="layout"><nav class="cats" aria-label="Categories">${all.map(c=>`<button class="${S.cat===c?'on':''}" data-c="${esc(c)}" onclick="setCat(this.dataset.c)"><span class="ic">${CI(c)}</span> ${esc(c)}</button>`).join('')}</nav>
   <main id="mainc">${body()}</main></div>
   ${count()?`<div class="cbar"><button onclick="go('cart')"><span>${count()} item${count()>1?'s':''} &middot; ${inr(total())}</span><span>View cart &#8250;</span></button></div>`:''}`}
-function stockTag(p){if(!p.available)return '';const s=+p.stock_kg;return s<LOW_KG?`<span class="tag low">Low stock &middot; ${esc(kgs(s))} left</span>`:'<span class="ins">&#9679; In stock</span>'}
-function quick(p){if(!p.available||qty(p.id)>0)return '';const mx=maxQty(p),o=[.5,1,2].filter(v=>v<=mx);return o.length?`<div class="qk">${o.map(v=>`<button aria-label="Add ${kg(v)} of ${esc(p.name)}" onclick="setq('${p.id}',${v})">${kg(v).replace(' kg','')} kg</button>`).join('')}</div>`:''}
-function cards(list){return list.map(p=>{const ta=taName(p);return `<article class="p ${p.available?'':'out'}"><div class="img">${img(p)}</div><div class="t">${esc(p.name)}</div>${ta?`<div class="ta">${esc(ta)}</div>`:`<div class="mu">${esc(p.category||'')}</div>`}<div class="pr">${inr(p.price)} <span class="mu">/ ${esc(p.unit)}</span></div>${stockTag(p)}${stepper(p)}${quick(p)}</article>`}).join('')||'<div class="mu">No products found. Try another spelling, or search in Tamil.</div>'}
+function stockTag(p){if(!p.available||hid('stock'))return '';const s=+p.stock_kg;return s<LOW_KG?`<span class="tag low">Low stock &middot; ${esc(kgs(s))} left</span>`:'<span class="ins">&#9679; In stock</span>'}
+function quick(p){if(hid('quick')||!p.available||qty(p.id)>0)return '';const mx=maxQty(p),o=[.5,1,2].filter(v=>v<=mx);return o.length?`<div class="qk">${o.map(v=>`<button aria-label="Add ${kg(v)} of ${esc(p.name)}" onclick="setq('${p.id}',${v})">${kg(v).replace(' kg','')} kg</button>`).join('')}</div>`:''}
+function cards(list){return list.map(p=>{const ta=hid('tamil')?'':taName(p);return `<article class="p ${p.available?'':'out'}"><div class="img">${img(p)}</div><div class="t">${esc(p.name)}</div>${ta?`<div class="ta">${esc(ta)}</div>`:`<div class="mu">${esc(p.category||'')}</div>`}<div class="pr">${inr(p.price)} <span class="mu">/ ${esc(p.unit)}</span></div>${stockTag(p)}${stepper(p)}${quick(p)}</article>`}).join('')||'<div class="mu">No products found. Try another spelling, or search in Tamil.</div>'}
 function grid(){const m=$('mainc');if(m)m.innerHTML=body()}
 
 const TK=LS.get('fbtokens',{});const tok=o=>o.access_token||TK[o.order_no];
