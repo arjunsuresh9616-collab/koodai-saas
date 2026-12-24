@@ -1,0 +1,75 @@
+# Builds the separate Koodai Driver Android app (APK) every time you push changes.
+# It is the same driver.html page as the website, packed as its own app ("Koodai Driver").
+# Download it from the repo's "Releases" (Koodai Driver Android app).
+name: Build Koodai Driver app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install Capacitor
+        run: npm install
+      - name: Make the driver app's own web folder (driver.html opens first)
+        run: |
+          rm -rf driver-www && cp -r web driver-www
+          cp web/driver.html driver-www/index.html
+          cp web/driver.webmanifest driver-www/manifest.webmanifest
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "in.koodai.driver",
+            "appName": "Koodai Driver",
+            "webDir": "driver-www",
+            "server": { "androidScheme": "https" },
+            "android": { "allowMixedContent": false }
+          }
+          JSON
+      - name: Create Android project
+        run: npx cap add android
+      - name: Permissions and app icon
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.VIBRATE" />#' $M
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            dir=android/app/src/main/res/mipmap-${d%%:*}
+            mkdir -p $dir
+            for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              convert web/icons/driver-512.png -resize ${d##*:}x${d##*:} $dir/$f.png
+            done
+          done
+      - name: Copy web app into Android
+        run: npx cap sync android
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Koodai-Driver.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Koodai-Driver-android
+          path: Koodai-Driver.apk
+      - name: Publish to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-driver-latest
+          name: Koodai Driver Android app (latest)
+          body: Install Koodai-Driver.apk on drivers' Android phones. Built from commit ${{ github.sha }}.
+          files: Koodai-Driver.apk
+          make_latest: false

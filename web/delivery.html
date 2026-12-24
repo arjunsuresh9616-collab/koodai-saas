@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koodai Delivery admin</title>
+<meta name="claude:search" content="Delivery admin console: dashboard with live map, orders with pickup and delivery OTPs, location fences with up to five priority drivers, auto-dispatch, driver scorecards, settlements and reports. Purple sidebar layout like a logistics control panel.">
+<meta name="theme-color" content="#2a1a6e">
+<link rel="icon" href="icons/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+[hidden]{display:none!important}
+:root{
+  --brand:#5a2ee0;--brand2:#7b4dff;--brandInk:#fff;--side:#2a1a6e;
+  --bg:#f5f4fb;--card:#fff;--ink:#17142b;--mute:#6c6887;--line:#e6e3f3;--soft:#efeafe;
+  --ok:#1f9d55;--okBg:#dcf5e6;--warn:#c27c00;--warnBg:#fff1d1;--bad:#d93a3a;--badBg:#fde3e3;--info:#2f6fe4;--infoBg:#e2ecff;
+  --r:14px;--sh:0 1px 2px #1b12500d,0 6px 20px #1b125010;
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color-scheme:light
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+h1,h2,h3,h4{font-family:Outfit,Inter,sans-serif;margin:0;line-height:1.15;font-weight:700}
+a{color:var(--brand)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+textarea{min-height:80px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #b9a3ff;outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.bad{background:#fff;border-color:var(--bad);color:var(--bad)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px;border-radius:8px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.muted{color:var(--mute);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grow{flex:1}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--brand)}
+.tag.ok{background:var(--okBg);color:var(--ok)}.tag.bad{background:var(--badBg);color:var(--bad)}.tag.warn{background:var(--warnBg);color:var(--warn)}.tag.info{background:var(--infoBg);color:var(--info)}.tag.grey{background:#eee;color:#555}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:600;text-align:left;color:var(--mute);font-size:12.5px;padding:8px 10px;background:#f8f7fd;white-space:nowrap}
+td{padding:10px;border-top:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:90vh;box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#120a3380}
+.dlg{padding:20px;display:grid;gap:12px}
+.form{display:grid;gap:12px}
+.form label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.empty{padding:30px 10px;text-align:center;color:var(--mute)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+#kdAlert{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#17142b;color:#fff;padding:12px 18px;border-radius:12px;z-index:9999;max-width:92vw;box-shadow:var(--sh)}
+.map{width:100%;height:100%;min-height:260px;border-radius:12px;background:#e8eef0;position:relative;z-index:0}
+.map .nomap{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center;padding:20px}
+.pinlbl{background:var(--brand);color:#fff;border-radius:8px;padding:2px 8px;font:600 12px Inter,sans-serif;white-space:nowrap;box-shadow:0 2px 6px #0003;border:0}
+.bike{width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--ok);display:grid;place-items:center;font:700 11px Inter;color:#123;box-shadow:0 2px 6px #0004}
+.bike.off{border-color:#999}
+@media (max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.btn.ghost.p{background:var(--brand);color:#fff}
+
+</style>
+<style>
+body{min-height:100vh}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(150deg,#2a1a6e,#5a2ee0)}
+#login .card{width:min(420px,100%);padding:28px}
+.logo{display:flex;align-items:center;gap:10px;font:800 22px Outfit,sans-serif;line-height:1.05}
+.logo svg{flex:none}
+#app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+aside{background:linear-gradient(180deg,#2f1d7a,#22155c);color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+aside .logo{color:#fff;margin:4px 8px 22px}
+aside h4{font-size:12px;text-transform:none;color:#b7aef0;margin:16px 10px 6px;font-weight:600}
+aside a{display:flex;gap:10px;align-items:center;color:#e9e5ff;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500;margin-bottom:2px}
+aside a.on{background:var(--brand2);color:#fff}
+aside a:hover:not(.on){background:#ffffff14}
+aside svg{width:18px;height:18px;flex:none}
+.top{display:flex;align-items:center;gap:10px;padding:14px 22px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.top h1{font-size:22px;flex:1}
+#menuBtn{display:none}
+main{padding:20px 22px 60px;max-width:1500px}
+.sub{color:var(--mute);margin:-2px 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--sh)}
+.kpi .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.kpi b{display:block;font:800 24px Outfit,sans-serif;line-height:1}
+.kpi span{font-size:13px;color:var(--mute)}
+.g2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+.g3{display:grid;grid-template-columns:300px minmax(0,1fr) 420px;gap:16px}
+.g31{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+.stack{display:grid;gap:16px;align-content:start}
+.card h3{font-size:18px;margin-bottom:10px}
+.maph{height:420px}
+.fence{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff;cursor:pointer;margin-bottom:8px}
+.fence.on{border-color:var(--brand);background:var(--soft);box-shadow:0 0 0 1px var(--brand)}
+.tabs{display:flex;background:#f1eff9;border-radius:10px;padding:4px;margin:12px 0}
+.tabs button{flex:1;border:0;background:none;padding:9px 6px;border-radius:8px;font-weight:600;cursor:pointer;color:var(--mute)}
+.tabs button.on{background:var(--brand);color:#fff}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.mini div{background:#f8f7fd;border-radius:10px;padding:10px}
+.mini b{font:800 20px Outfit,sans-serif;display:block}
+.prio{width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--brand);display:inline-grid;place-items:center;font-weight:700}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{padding:6px 0 6px 22px;position:relative;font-size:14px}
+.tl li::before{content:"";position:absolute;left:4px;top:12px;width:10px;height:10px;border-radius:50%;background:#ccc}
+.tl li.on::before{background:var(--ok)}
+.otp{font:800 22px Outfit,sans-serif;letter-spacing:5px}
+.proof img{max-width:100%;border-radius:10px;border:1px solid var(--line);margin-top:6px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--okBg);color:var(--ok);cursor:pointer;border:0}
+.pill.off{background:#eee;color:#666}
+.demo{background:var(--warnBg);color:var(--warn);padding:8px 22px;font-size:13px}
+@media(max-width:1250px){.g3{grid-template-columns:260px minmax(0,1fr)}.g3>:last-child{grid-column:1/-1}}
+@media(max-width:1000px){.g2,.g31{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){
+ #app{grid-template-columns:minmax(0,1fr)}
+ aside{position:fixed;left:0;top:0;z-index:50;width:260px;transform:translateX(-105%);transition:transform .2s}
+ aside.open{transform:none;box-shadow:0 0 0 100vw #0006}
+ #menuBtn{display:inline-flex}
+ .g3{grid-template-columns:minmax(0,1fr)}
+ main{padding:14px 12px 60px}.top{padding:10px 12px}.maph{height:320px}
+ .mini{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #who{display:none}.top h1{font-size:18px;min-width:120px}
+}
+</style>
+</head>
+<body>
+<div id="kdAlert" hidden></div>
+
+<section id="login" hidden>
+  <div class="card">
+    <div class="logo" style="color:var(--brand);margin-bottom:18px"><svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#5a2ee0"/><path d="M20 8c-5.5 0-9.5 4-9.5 9.2 0 6.8 9.5 15.3 9.5 15.3s9.5-8.5 9.5-15.3C29.5 12 25.5 8 20 8z" fill="#fff"/><circle cx="20" cy="17.5" r="3.8" fill="#5a2ee0"/></svg><span>Koodai<br>Delivery Admin</span></div>
+    <form class="form" id="loginForm">
+      <label>Your Koodai login email<input name="email" type="email" required autocomplete="username"></label>
+      <label>Password<input name="pw" type="password" required autocomplete="current-password"></label>
+      <p class="muted" id="loginMsg"></p>
+      <button class="btn p block">Sign in</button>
+      <button type="button" class="btn ghost" id="forgot">Forgot password?</button>
+    </form>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <aside id="side">
+    <div class="logo"><svg width="38" height="38" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#7b4dff"/><path d="M20 8c-5.5 0-9.5 4-9.5 9.2 0 6.8 9.5 15.3 9.5 15.3s9.5-8.5 9.5-15.3C29.5 12 25.5 8 20 8z" fill="#fff"/><circle cx="20" cy="17.5" r="3.8" fill="#7b4dff"/></svg><span>Koodai<br>Delivery</span></div>
+    <nav id="nav"></nav>
+  </aside>
+  <div>
+    
+    <div class="top">
+      <button class="btn sm" id="menuBtn" aria-label="Menu">☰</button>
+      <a class="btn sm" id="backBtn" href="index.html" title="Back to Koodai">← Koodai</a><h1 id="title">Dashboard</h1>
+      <button class="pill" id="autoBtn" title="The Koodai server offers new orders to drivers automatically, in fence priority order">● Auto-dispatch on</button>
+      <span class="muted" id="who"></span>
+      <button class="btn sm" id="outBtn">Sign out</button>
+    </div>
+    <main id="main"></main>
+  </div>
+</div>
+
+<dialog id="dlg"><div id="dlgBody" class="dlg"></div></dialog>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="config.js"></script>
+<script src="dl-core.js"></script>
+<script>
+/* Koodai Delivery — Admin web app */
+(function () {
+  const $ = s => document.querySelector(s), esc = KM.esc, C = KOODAI_CONFIG;
+  const S = { orders: [], drivers: [], fences: [], stores: [], settlements: [] };
+  const get = (col, id) => S[col].find(x => x.id === id);
+  const now = () => Date.now();
+  const rs = n => '₹' + Math.round(+n || 0).toLocaleString('en-IN');
+  const tm = t => t ? new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+  const dt = t => t ? new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' ' + tm(t) : '';
+  const dayStart = d => { const x = d ? new Date(d + 'T00:00:00') : new Date(); x.setHours(0, 0, 0, 0); return x.getTime(); };
+  const localDate = (t) => { const d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const STATUS = { waiting: ['Waiting', 'warn'], accepted: ['Going to pickup', 'info'], arrived: ['At pickup', 'info'], picked: ['In transit', ''], delivered: ['Delivered', 'ok'], failed: ['Failed', 'bad'], cancelled: ['Cancelled', 'grey'] };
+  const statusTag = o => {
+    if (o.status === 'waiting' && o.offerDriver && o.offerExpires > now()) { const d = get('drivers', o.offerDriver); return `<span class="tag warn">Offered · ${esc(d ? d.code || d.name : '')} ${Math.max(0, Math.round((o.offerExpires - now()) / 1000))}s</span>`; }
+    const s = STATUS[o.status] || [o.status, 'grey']; return `<span class="tag ${s[1]}">${esc(s[0])}</span>`;
+  };
+  const dName = id => { const d = get('drivers', id); return d ? (d.name + (d.code ? ' (' + d.code + ')' : '')) : ''; };
+  const ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const ICON = {
+    dashboard: ic('<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>'),
+    orders: ic('<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>'),
+    fences: ic('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+    drivers: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>'),
+    stores: ic('<path d="M3 9 4.5 4h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6"/>'),
+    settlements: ic('<rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/>'),
+    reports: ic('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'),
+    settings: ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')
+  };
+  const NAV = [['Operations', [['dashboard', 'Dashboard'], ['orders', 'Orders'], ['fences', 'Location Fences'], ['drivers', 'Drivers'], ['stores', 'Stores']]], ['Money & reports', [['settlements', 'Settlements'], ['reports', 'Reports'], ['settings', 'Settings']]]];
+  const TITLES = { dashboard: 'Dashboard', orders: 'Orders', fences: 'Location Fences & Driver Assignment', drivers: 'Drivers', stores: 'Stores (pickup points)', settlements: 'Earnings & Settlement', reports: 'Reports', settings: 'Settings' };
+
+  /* ---------- dialog ---------- */
+  let dlgOrder = null;
+  function openDlg(html, after) { $('#dlgBody').innerHTML = html; const d = $('#dlg'); if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } } after && after($('#dlgBody')); }
+  function closeDlg() { dlgOrder = null; const d = $('#dlg'); try { d.close(); } catch (e) { d.removeAttribute('open'); } }
+  $('#dlg').addEventListener('click', e => { if (e.target.matches('[data-close]') || e.target === $('#dlg')) closeDlg(); });
+  $('#dlg').addEventListener('close', () => { dlgOrder = null; });
+  function confirmDlg(msg, yes, cb) { openDlg(`<h3>${esc(msg)}</h3><div class="row"><button class="btn p" id="cfYes">${esc(yes)}</button><button class="btn" data-close>Cancel</button></div>`, b => b.querySelector('#cfYes').onclick = async () => { await cb(); closeDlg(); }); }
+  const parseLoc = s => { const m = String(s || '').match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/); return m ? { lat: +m[1], lng: +m[2] } : null; };
+
+  /* ---------- auth ---------- */
+  let me = null, started = false;
+  // Who is this: the shop admin (own shop) or the Koodai super admin (delivery.html?pool=1 = Koodai driver pool)
+  let SET = {};
+  KD.onAuth(async email => {
+    if (!email) { me = null; $('#app').hidden = true; $('#login').hidden = false; $('#loginMsg').textContent = KD.pool ? 'Koodai super admin: sign in to run the Koodai driver pool.' : 'Shop admin: sign in with your Koodai login.'; return; }
+    let who = null;
+    try { who = await KD.rpc('dl_whoami'); } catch (e) { $('#loginMsg').textContent = e.message; return; }
+    if (KD.pool ? !who.platform : !who.shop) { $('#loginMsg').textContent = KD.pool ? 'This login is not the Koodai super admin.' : 'This login is not a shop admin. Staff and drivers cannot open the delivery admin.'; KD.signOut(); return; }
+    KD.who = who;
+    if (KD.pool) {
+      SET = who.pool || {}; KD.pfx = 'koodai-';
+      KD.setScope({ drivers: 'business_id=is.null', fences: 'business_id=is.null', stores: 'business_id=is.null', settlements: 'business_id=is.null', orders: 'provider=eq.koodai' });
+      C.brand = 'Koodai'; $('#backBtn').href = 'admin.html'; $('#who').textContent = 'Koodai driver pool · ' + email;
+    } else {
+      SET = who.shop.delivery || {}; KD.pfx = who.shop.slug + '-';
+      const b = 'business_id=eq.' + who.shop.id;
+      KD.setScope({ drivers: b, fences: b, stores: b, settlements: b, orders: b });
+      C.brand = who.shop.name; $('#who').textContent = who.shop.name + ' · ' + email;
+    }
+    applySet();
+    me = email; $('#login').hidden = true; $('#app').hidden = false; start();
+  });
+  function applySet() {
+    ['offerSeconds', 'maxActivePerDriver', 'fallbackNearestKm', 'onTimeMinutes'].forEach(k => { if (SET[k] != null) C[k] = +SET[k]; });
+    if (SET.upi) C.upi = { id: SET.upi.id || '', name: SET.upi.name || C.brand };
+    auto = SET.auto !== false; paintAuto();
+  }
+  async function saveSet(patch) {
+    const next = Object.assign({}, SET, patch);
+    SET = await KD.rpc('dl_save_settings', { p: next, p_pool: KD.pool }); applySet(); return SET;
+  }
+  $('#loginForm').onsubmit = async e => {
+    e.preventDefault(); const f = e.target; $('#loginMsg').textContent = 'Signing in…';
+    try { await KD.signIn(f.email.value, f.pw.value); } catch (err) { $('#loginMsg').textContent = err.message || 'Sign in failed'; }
+  };
+  $('#forgot').onclick = async () => { const em = $('#loginForm').email.value; if (!em) { $('#loginMsg').textContent = 'Type your email first.'; return; } try { await KD.resetPassword(em); $('#loginMsg').textContent = 'Password reset email sent.'; } catch (e) { $('#loginMsg').textContent = e.message; } };
+  $('#outBtn').onclick = () => KD.signOut();
+  $('#menuBtn').onclick = () => $('#side').classList.toggle('open');
+
+  function start() {
+    if (started) { route(); return; } started = true;
+    $('#nav').innerHTML = NAV.map(([g, items]) => `<h4>${esc(g)}</h4>` + items.map(([k, l]) => `<a href="#${k}" data-k="${k}">${ICON[k]}${esc(l)}</a>`).join('')).join('');
+    $('#nav').onclick = () => $('#side').classList.remove('open');
+    Object.keys(S).forEach(col => KD.watch(col, rows => { S[col] = rows; refresh(); }));
+    addEventListener('hashchange', route); route();
+    setInterval(tick, 1000);
+    paintAuto();
+  }
+
+  /* ---------- auto dispatch ---------- */
+  let auto = true, busy = false, lastRun = 0, lastStats = 0;
+  function paintAuto() { const b = $('#autoBtn'); b.classList.toggle('off', !auto); b.textContent = auto ? '● Auto-dispatch on' : '○ Auto-dispatch off'; }
+  $('#autoBtn').onclick = async () => { try { await saveSet({ auto: !auto }); KD.alert(auto ? 'Auto-dispatch is on: the Koodai server offers new orders to drivers.' : 'Auto-dispatch is off: assign drivers by hand.'); } catch (e) { KD.alert(e.message); } };
+  async function dispatchTick() {
+    if (busy || now() - lastRun < 3000) return; busy = true; lastRun = now();
+    try {
+      // offers are made by the Koodai server every few seconds (even when this page is closed); here we only refresh scorecards
+      if (now() - lastStats > 60000) { lastStats = now(); for (const d of S.drivers) { const sc = KL.scorecard(S.orders, d.id, C); const k = Object.keys(sc).sort(); if (JSON.stringify(sc, k) !== JSON.stringify(d.stats || {}, k)) await KD.update('drivers', d.id, { stats: sc }); } }
+    } catch (e) { console.warn(e); } finally { busy = false; }
+  }
+  function tick() {
+    dispatchTick();
+    const a = document.activeElement;
+    if ((curView === 'orders' || curView === 'dashboard') && !(a && $('#main').contains(a) && a.matches('input,select,textarea'))) V && V.update();
+    if (dlgOrder && !$('#dlgBody').contains(document.activeElement)) orderDetail(dlgOrder, true);
+  }
+
+  /* ---------- routing ---------- */
+  let curView = null, V = null;
+  function route() {
+    const k = (location.hash.slice(1) || 'dashboard'); const view = VIEWS[k] ? k : 'dashboard';
+    document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.k === view));
+    $('#title').textContent = TITLES[view]; curView = view;
+    $('#main').innerHTML = ''; V = VIEWS[view]($('#main')); V.update();
+  }
+  function refresh() { V && V.update(); }
+
+  /* ---------- shared bits ---------- */
+  const todays = () => S.orders.filter(o => KL.isToday(o.createdAt, now()));
+  function fenceStats(fid, list) {
+    const os = list.filter(o => o.fenceId === fid);
+    return { orders: os.length, picked: os.filter(o => o.pickedAt).length, delivered: os.filter(o => o.status === 'delivered').length, notPicked: os.filter(o => ['waiting', 'accepted', 'arrived'].includes(o.status)).length, failed: os.filter(o => ['failed', 'cancelled'].includes(o.status)).length, revenue: os.filter(o => o.status === 'delivered').reduce((a, o) => a + (+o.fee || 0), 0) };
+  }
+  const driverState = d => !KL.isOnline(d, now()) ? 'offline' : KL.openLoad(S.orders, d.id) ? 'busy' : 'online';
+  const stateTag = s => `<span class="tag ${s === 'online' ? 'ok' : s === 'busy' ? 'warn' : 'bad'}">${s === 'busy' ? 'On delivery' : s[0].toUpperCase() + s.slice(1)}</span>`;
+  function kpi(icon, bg, fg, val, label) { return `<div class="kpi"><div class="ic" style="background:${bg};color:${fg}">${icon}</div><div><b>${esc(val)}</b><span>${esc(label)}</span></div></div>`; }
+
+  /* ================= DASHBOARD ================= */
+  function Dashboard(el) {
+    el.innerHTML = `<p class="sub">Monitor orders, drivers, location fences and performance · ${new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+    <div class="kpis" id="kp"></div>
+    <div class="g2"><div class="card"><div class="row between"><h3>Live operations map</h3><span class="muted">Bikes = drivers · pins = open orders</span></div><div class="maph"><div class="map" id="dmap"></div></div></div>
+      <div class="stack"><div class="card"><div class="row between"><h3>Location fences &amp; driver priority</h3><a href="#fences" class="btn sm">Manage fences</a></div><div class="scroll" id="dfence"></div></div>
+      <div class="card"><h3>Drivers overview</h3><div id="dover"></div></div></div></div>
+    <div class="g2" style="margin-top:16px"><div class="card"><div class="row between"><h3>Recent orders</h3><a href="#orders" class="btn sm">View all orders</a></div><div class="scroll" id="drec"></div></div>
+      <div class="card"><div class="row between"><h3>Driver performance (top 5)</h3><a href="#drivers" class="btn sm">View scorecards</a></div><div class="scroll" id="dperf"></div></div></div>`;
+    const map = KM.create($('#dmap')); let fitted = false;
+    map.onClick(() => {});
+    return {
+      update() {
+        const t = todays();
+        $('#kp').innerHTML = kpi(ICON.orders, '#efeafe', '#5a2ee0', t.length, 'Total orders today') + kpi(ICON.dashboard, '#fff1d1', '#c27c00', S.orders.filter(o => o.status === 'waiting').length, 'Waiting for driver') + kpi(ICON.stores, '#e2ecff', '#2f6fe4', S.orders.filter(o => ['accepted', 'arrived', 'picked'].includes(o.status)).length, 'With drivers now') + kpi('✓', '#dcf5e6', '#1f9d55', t.filter(o => o.status === 'delivered').length, 'Delivered today') + kpi('✕', '#fde3e3', '#d93a3a', t.filter(o => ['failed', 'cancelled'].includes(o.status)).length, 'Failed / cancelled') + kpi('₹', '#efeafe', '#5a2ee0', rs(t.filter(o => o.status === 'delivered').reduce((a, o) => a + (+o.fee || 0), 0)), 'Delivery revenue today');
+        const open = S.orders.filter(o => KL.OPEN.includes(o.status));
+        const lbl = {}; S.fences.forEach(f => lbl[f.id] = open.filter(o => o.fenceId === f.id).length + ' open');
+        map.fences(S.fences, lbl, id => { location.hash = 'fences'; setTimeout(() => FencesSel(id), 50); });
+        map.drivers(S.drivers.filter(d => d.disabled !== true), now());
+        map.points(open.map(o => ({ lat: o.customer.lat, lng: o.customer.lng, color: o.status === 'waiting' ? '#f0a500' : '#2f6fe4', label: o.id + ' · ' + o.customer.name })));
+        if (!fitted && S.fences.length) { map.fit(S.fences.flatMap(f => (f.poly || []).map(p => ({ lat: p[0], lng: p[1] })))); fitted = true; }
+        $('#dfence').innerHTML = S.fences.length ? `<table><tr><th>Fence</th><th>Driver priority (1 → ${C.maxPriorityDrivers})</th><th class="n">Open orders</th></tr>${S.fences.map(f => `<tr><td><span class="dot" style="background:${esc(f.color)}"></span><b>${esc(f.name)}</b></td><td>${(f.priority || []).map(id => `<span class="tag grey" title="${esc(dName(id))}">${esc((get('drivers', id) || {}).code || '?')}</span>`).join(' ') || '<span class="muted">none</span>'}</td><td class="n">${open.filter(o => o.fenceId === f.id).length}</td></tr>`).join('')}</table>` : '<div class="empty">No fences yet. <a href="#fences">Create your first fence</a>.</div>';
+        const st = S.drivers.filter(d => d.disabled !== true).map(driverState);
+        $('#dover').innerHTML = [['online', 'Online', 'var(--ok)'], ['busy', 'Busy (on delivery)', 'var(--warn)'], ['offline', 'Offline', '#bbb']].map(([k, l, c]) => `<div class="row between" style="padding:6px 0"><span><span class="dot" style="background:${c}"></span>${l}</span><b>${st.filter(x => x === k).length}</b></div>`).join('');
+        const rec = S.orders.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 8);
+        $('#drec').innerHTML = rec.length ? `<table><tr><th>Order</th><th>Store</th><th>Customer</th><th>Fence</th><th>Status</th><th>Driver</th><th>ETA</th></tr>${rec.map(o => { const d = get('drivers', o.driverId), f = get('fences', o.fenceId); const eta = d && o.status === 'picked' ? KL.etaMin(d, o.customer) + ' min' : d && ['accepted', 'arrived'].includes(o.status) ? KL.etaMin(d, o.pickup) + ' min to store' : '–'; return `<tr data-o="${esc(o.id)}" style="cursor:pointer"><td><b>${esc(o.id)}</b></td><td>${esc(o.pickup.name)}</td><td>${esc(o.customer.name)}</td><td>${f ? `<span class="tag" style="background:${esc(f.color)}22;color:${esc(f.color)}">${esc(f.name)}</span>` : '<span class="tag bad">None</span>'}</td><td>${statusTag(o)}</td><td>${esc(d ? d.code || d.name : '–')}</td><td>${esc(eta)}</td></tr>`; }).join('')}</table>` : `<div class="empty">No orders yet.${KD.mode === 'demo' ? ' Load sample data from Settings.' : ''}</div>`;
+        const perf = S.drivers.filter(d => d.disabled !== true).map(d => Object.assign({ d }, KL.scorecard(S.orders, d.id, C))).sort((a, b) => b.score - a.score || b.delivered - a.delivered).slice(0, 5);
+        $('#dperf').innerHTML = perf.length ? `<table><tr><th>#</th><th>Driver</th><th class="n">Score</th><th class="n">Accept</th><th class="n">On-time</th><th class="n">Rating</th></tr>${perf.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.d.name)} <span class="muted">${esc(p.d.code || '')}</span></td><td class="n"><span class="tag ok">${p.score}</span></td><td class="n">${p.acceptance}%</td><td class="n">${p.ontime}%</td><td class="n">${p.rating} ★</td></tr>`).join('')}</table>` : '<div class="empty">No drivers yet.</div>';
+      }
+    };
+  }
+  $('#main').addEventListener('click', e => { const r = e.target.closest('[data-o]'); if (r && !e.target.closest('button,a,select')) orderDetail(r.dataset.o); });
+
+  /* ================= ORDERS ================= */
+  function Orders(el) {
+    el.innerHTML = `<div class="card"><div class="row between" style="margin-bottom:12px"><h3 style="margin:0">All orders</h3><div class="row"><button class="btn" id="oCsv">Export CSV</button><button class="btn p" id="oNew">+ New order</button></div></div>
+    <div class="filters"><select id="fS"><option value="open">Open orders</option><option value="">All statuses</option>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select><select id="fF"></select><input type="date" id="fD" title="Order date (clear for all dates)"><input id="fQ" placeholder="Search order, customer, phone"></div>
+    <div class="scroll" id="oList"></div></div>`;
+    $('#fD').value = '';
+    ['#fS', '#fF', '#fD'].forEach(s => $(s).onchange = () => this_.update()); $('#fQ').oninput = () => this_.update();
+    $('#oNew').onclick = newOrder;
+    $('#oCsv').onclick = () => csv('orders.csv', filtered());
+    function filtered() {
+      const s = $('#fS').value, f = $('#fF').value, d = $('#fD').value, q = $('#fQ').value.trim().toLowerCase();
+      return S.orders.filter(o => (!s || (s === 'open' ? KL.OPEN.includes(o.status) : o.status === s)) && (!f || o.fenceId === f) && (!d || localDate(o.createdAt) === d) && (!q || [o.id, o.customer.name, o.customer.phone, o.pickup.name].join(' ').toLowerCase().includes(q))).sort((a, b) => b.createdAt - a.createdAt);
+    }
+    const this_ = {
+      update() {
+        const fv = $('#fF').value; $('#fF').innerHTML = '<option value="">All fences</option>' + S.fences.map(f => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join(''); $('#fF').value = fv;
+        const list = filtered();
+        $('#oList').innerHTML = list.length ? `<table><tr><th>Order</th><th>Created</th><th>Pickup</th><th>Customer</th><th>Fence</th><th class="n">Amount</th><th>Payment</th><th>Status</th><th>Driver</th><th></th></tr>${list.map(o => { const f = get('fences', o.fenceId); return `<tr data-o="${esc(o.id)}" style="cursor:pointer"><td><b>${esc(o.id)}</b></td><td>${esc(dt(o.createdAt))}</td><td>${esc(o.pickup.name)}</td><td>${esc(o.customer.name)}<div class="muted">${esc(o.customer.phone)}</div></td><td>${f ? esc(f.name) : '<span class="tag bad">Not serviceable</span>'}</td><td class="n">${rs(o.amount)}</td><td>${o.payMode === 'prepaid' ? 'Paid online' : o.payMode === 'upi' ? 'UPI on delivery' : 'Cash on delivery'}</td><td>${statusTag(o)}${o.dispatchNote && o.status === 'waiting' && !o.offerDriver ? `<div class="muted">${esc(o.dispatchNote)}</div>` : ''}</td><td>${esc(dName(o.driverId) || '–')}</td><td><button class="btn sm">Open</button></td></tr>`; }).join('')}</table>` : '<div class="empty">No orders match.</div>';
+      }
+    };
+    return this_;
+  }
+
+  function nextOrderId() { const n = S.orders.filter(o => /^.*-OD\d+$/.test(o.id)).map(o => +String(o.id).replace(/^.*-OD/, '') || 0); return KD.pfx + 'OD' + (Math.max(2400, ...n) + 1); }
+  function newOrder() {
+    if (!S.stores.length) { KD.alert('Add a store (pickup point) first.'); location.hash = 'stores'; return; }
+    openDlg(`<div class="row between"><h3>New delivery order</h3><button class="btn sm ghost" data-close>✕</button></div>
+    <form class="form" id="nf">
+      <label>Pickup store<select name="store">${S.stores.map(s => `<option value="${esc(s.id)}">${esc(s.name)} — ${esc(s.address)}</option>`).join('')}</select></label>
+      <div class="two"><label>Customer name<input name="name" required></label><label>Mobile<input name="phone" required inputmode="tel" pattern="[0-9 +]{10,14}"></label></div>
+      <label>Delivery address<input name="address" required></label>
+      <div class="two"><label>PIN code<input name="pin" inputmode="numeric" maxlength="6" required></label><label>Location (optional)<input name="loc" placeholder="13.11, 80.15 or Maps link"></label></div>
+      <div style="height:200px"><div class="map" id="nfMap"></div></div><p class="muted" style="margin:-6px 0 0">Tap the map to set the exact drop point.</p>
+      <label>Items<input name="items" placeholder="Tomato 1kg, Banana 1 dozen"></label>
+      <div class="two"><label>Bill amount ₹<input name="amount" type="number" min="0" required></label><label>Payment<select name="pay"><option value="cod">Cash on delivery</option><option value="upi">UPI on delivery</option><option value="prepaid">Paid online</option></select></label></div>
+      <div class="card" id="nfFence" style="box-shadow:none;background:#f8f7fd"></div>
+      <div class="row"><button class="btn p">Create order</button><button type="button" class="btn" data-close>Cancel</button></div>
+    </form>`, b => {
+      const f = b.querySelector('#nf'); const mm = KM.create(b.querySelector('#nfMap'), { z: 12 }); mm.size(); let pt = null;
+      mm.fences(S.fences);
+      mm.onClick(p => { pt = p; f.loc.value = p.lat + ', ' + p.lng; calc(); });
+      const calc = () => {
+        const s = get('stores', f.store.value); const loc = parseLoc(f.loc.value) || pt; pt = loc;
+        const fence = KL.fenceFor(f.pin.value, loc, S.fences);
+        const drop = loc || (fence ? KL.centroid(fence.poly) : null);
+        mm.points([s && { lat: s.lat, lng: s.lng, color: '#5a2ee0', label: s.name }, drop && { lat: drop.lat, lng: drop.lng, label: 'Drop' }].filter(Boolean));
+        if (!fence) { b.querySelector('#nfFence').innerHTML = '<b style="color:var(--bad)">Not serviceable</b><div class="muted">No active fence covers this PIN code or location. The order can still be created and assigned by hand.</div>'; return { fence: null, drop, s, fee: 0, pay: 0 }; }
+        const km = drop && s ? KL.km(s, drop) : 0, extra = Math.max(0, km - 2);
+        const fee = Math.round((+fence.fee || 0) + extra * (+fence.perKm || 0)), pay = Math.round((+fence.driverPay || 0) + extra * (+fence.perKm || 0) * .75);
+        const min = +fence.minOrder || 0, low = min && +f.amount.value && +f.amount.value < min;
+        b.querySelector('#nfFence').innerHTML = `<div class="row between"><b><span class="dot" style="background:${esc(fence.color)}"></span>${esc(fence.name)} (${esc(fence.code)})</b><span>${isFinite(km) && km ? km.toFixed(1) + ' km' : ''}</span></div><div class="muted">Delivery fee ${rs(fee)} · driver earns ${rs(pay)} · ${(fence.priority || []).length} priority drivers${low ? ` · <b style="color:var(--bad)">below minimum order ${rs(min)}</b>` : ''}</div>`;
+        return { fence, drop, s, fee, pay };
+      };
+      ['store', 'pin', 'loc', 'amount'].forEach(n => f[n].addEventListener('input', calc)); calc();
+      f.onsubmit = async e => {
+        e.preventDefault(); const c = calc(); const id = nextOrderId();
+        await KD.set('orders', id, { customer: { name: f.name.value.trim(), phone: f.phone.value.replace(/\s/g, ''), address: f.address.value.trim(), pin: f.pin.value.trim(), lat: c.drop ? c.drop.lat : null, lng: c.drop ? c.drop.lng : null, approx: !parseLoc(f.loc.value) }, pickup: { storeId: c.s.id, name: c.s.name, address: c.s.address, lat: c.s.lat, lng: c.s.lng, phone: c.s.phone || '' }, fenceId: c.fence ? c.fence.id : '', items: f.items.value.trim(), amount: +f.amount.value, payMode: f.pay.value, fee: c.fee, driverPay: c.pay, status: 'waiting', pickupOtp: KL.otp(), deliveryOtp: KL.otp(), tried: [], offerDriver: '', offerExpires: 0, driverId: '', createdAt: now(), createdBy: me });
+        orderDetail(id);
+      };
+    });
+  }
+
+  function orderDetail(id, soft) {
+    const o = get('orders', id); if (!o) { if (!soft) KD.alert('Order not found'); return; }
+    dlgOrder = id; const f = get('fences', o.fenceId), d = get('drivers', o.driverId);
+    const wa = 'https://wa.me/91' + String(o.customer.phone).replace(/\D/g, '').slice(-10) + '?text=' + encodeURIComponent(`Hi ${o.customer.name}, your ${C.brand} order ${o.id} (${rs(o.amount)}) is on its way. Please share OTP ${o.deliveryOtp} with the delivery partner.`);
+    const steps = [['Order created', o.createdAt], ['Driver accepted', o.acceptedAt], ['Arrived at store', o.arrivedAt], ['Picked up', o.pickedAt], [o.status === 'failed' ? 'Failed: ' + (o.failReason || '') : o.status === 'cancelled' ? 'Cancelled' : 'Delivered', o.deliveredAt || o.failedAt || o.cancelledAt]];
+    const canAssign = ['waiting', 'accepted', 'arrived'].includes(o.status);
+    openDlg(`<div class="row between"><h3>${esc(o.id)}</h3><div class="row">${statusTag(o)}<button class="btn sm ghost" data-close>✕</button></div></div>
+    <div class="two"><div><div class="muted">Pickup</div><b>${esc(o.pickup.name)}</b><div class="muted">${esc(o.pickup.address)}</div></div><div><div class="muted">Deliver to</div><b>${esc(o.customer.name)}</b> · <a href="tel:${esc(o.customer.phone)}">${esc(o.customer.phone)}</a><div class="muted">${esc(o.customer.address)} · ${esc(o.customer.pin)}</div></div></div>
+    <div class="muted">${esc(o.items || '')} · Bill ${rs(o.amount)} · ${o.payMode === 'prepaid' ? 'Paid online' : o.payMode === 'upi' ? 'UPI on delivery' : 'Cash on delivery'} · Fence ${esc(f ? f.name : 'none')} · Fee ${rs(o.fee)} · Driver earns ${rs(o.driverPay)}</div>
+    <div class="two"><div class="card" style="box-shadow:none"><div class="muted">Pickup OTP — tell the store</div><div class="otp">${esc(o.pickupOtp)}</div></div><div class="card" style="box-shadow:none"><div class="muted">Delivery OTP — send to customer</div><div class="otp">${esc(o.deliveryOtp)}</div><a class="btn sm ok" href="${esc(wa)}" target="_blank" rel="noopener">Send on WhatsApp</a></div></div>
+    <div><b>Driver:</b> ${d ? esc(dName(d.id)) + ' · ' + esc(d.phone || '') : o.offerDriver && o.offerExpires > now() ? 'Offered to ' + esc(dName(o.offerDriver)) : '<span class="muted">' + esc(o.dispatchNote || 'Not assigned') + '</span>'}</div>
+    ${canAssign ? `<div class="row"><select id="odDrv" style="flex:1"><option value="">Assign a driver by hand…</option>${S.drivers.filter(x => x.disabled !== true).map(x => `<option value="${esc(x.id)}">${esc(x.name)} (${esc(x.code || '')}) · ${driverState(x)} · ${o.pickup.lat != null && x.lat != null ? KL.km(x, o.pickup).toFixed(1) + ' km' : ''}</option>`).join('')}</select><button class="btn p" id="odAssign">Assign</button></div>
+    <div class="row"><button class="btn" id="odAuto">Re-offer automatically</button><button class="btn bad" id="odCancel">Cancel order</button></div>` : ''}
+    <ul class="tl">${steps.map(([l, t]) => `<li class="${t ? 'on' : ''}">${esc(l)} <span class="muted">${esc(dt(t))}</span></li>`).join('')}</ul>
+    ${(o.tried || []).length ? `<div class="muted">Offer history: ${o.tried.map(t => esc((get('drivers', t.driverId) || {}).code || t.driverId) + ' ' + esc(t.result)).join(' · ')}</div>` : ''}
+    ${o.proof ? `<div class="proof"><b>Proof of delivery</b><div class="muted">${o.proof.otp ? 'OTP verified ✓ ' : ''}${o.proof.remarks ? '· ' + esc(o.proof.remarks) : ''}${o.collected ? ' · Collected ' + rs(o.collected.amount) + ' by ' + esc(o.collected.mode) : ''}</div><div class="two">${o.proof.photo && /^data:image\//.test(o.proof.photo) ? `<img src="${esc(o.proof.photo)}" alt="Delivery photo">` : ''}${o.proof.signature && /^data:image\//.test(o.proof.signature) ? `<img src="${esc(o.proof.signature)}" alt="Signature" style="background:#fff">` : ''}</div></div>` : ''}
+    ${o.status === 'delivered' ? `<label class="row">Customer rating <select id="odRate" style="width:auto">${['', 5, 4, 3, 2, 1].map(v => `<option ${+o.rating === v ? 'selected' : ''} value="${v}">${v ? v + ' ★' : '—'}</option>`).join('')}</select></label>` : ''}`, b => {
+      const as = b.querySelector('#odAssign'); if (as) as.onclick = async () => { const v = b.querySelector('#odDrv').value; if (!v) return; await KD.update('orders', o.id, { status: o.status === 'waiting' ? 'accepted' : o.status, driverId: v, acceptedAt: o.acceptedAt || now(), offerDriver: '', offerExpires: 0, assignedBy: me }); orderDetail(o.id); };
+      const au = b.querySelector('#odAuto'); if (au) au.onclick = async () => { await KD.update('orders', o.id, { status: 'waiting', driverId: '', offerDriver: '', offerExpires: 0, tried: [], acceptedAt: null, arrivedAt: null, dispatchNote: '', autoDispatch: true }); orderDetail(o.id); };
+      const ca = b.querySelector('#odCancel'); if (ca) ca.onclick = () => confirmDlg('Cancel order ' + o.id + '?', 'Cancel order', () => KD.update('orders', o.id, { status: 'cancelled', cancelledAt: now(), offerDriver: '', offerExpires: 0 }));
+      const ra = b.querySelector('#odRate'); if (ra) ra.onchange = () => KD.update('orders', o.id, { rating: +ra.value || null });
+    });
+  }
+
+  /* ================= FENCES ================= */
+  let selFence = null, fTab = 'drivers', FencesSel = () => {};
+  function Fences(el) {
+    el.innerHTML = `<div class="row between" style="margin-bottom:14px"><p class="sub" style="margin:0">Create delivery zones (fences) and assign up to ${C.maxPriorityDrivers} priority drivers to each. New orders are offered to drivers in this order.</p><div class="row">${KD.pool ? '' : '<button class="btn" id="fZones">Import my delivery zones</button>'}<button class="btn" id="fImp">Import PIN codes</button><button class="btn p" id="fNew">+ Create fence</button></div></div>
+    <div class="g3"><div class="card"><h3 id="fCount">Fences</h3><input id="fSearch" placeholder="Search fence (name or code)" style="margin-bottom:10px"><div id="fList"></div></div>
+      <div class="card" style="padding:10px"><div id="drawBar" class="row" style="margin-bottom:8px" hidden><b class="grow">Tap the map to mark the boundary</b><button class="btn sm" id="dUndo">Undo</button><button class="btn sm p" id="dSave">Save boundary</button><button class="btn sm" id="dCancel">Cancel</button></div><div class="maph" style="height:500px"><div class="map" id="fmap"></div></div></div>
+      <div class="card" id="fDetail"></div></div>
+    <div class="card" style="margin-top:16px"><div class="row between"><h3>All location fences</h3><span class="muted">Today</span></div><div class="scroll" id="fTable"></div></div>`;
+    const map = KM.create($('#fmap')); let drawing = false, fitted = false;
+    FencesSel = id => { selFence = id; this_.update(); const f = get('fences', id); if (f && f.poly && f.poly.length) map.fit(f.poly.map(p => ({ lat: p[0], lng: p[1] })), 40); };
+    $('#fSearch').oninput = () => this_.update();
+    const fz = $('#fZones'); if (fz) fz.onclick = () => confirmDlg('Copy your online-store delivery zones into delivery fences? This is a one-time copy: later changes to zones do not change fences.', 'Copy zones', async () => {
+      try {
+        const zs = await KD.rpc('dl_my_zones'); let n = 0;
+        for (const z of zs) {
+          const code = (z.name || 'ZONE').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) + String(n + 1).padStart(2, '0'), fid = KD.pfx + 'z-' + z.id;
+          const old = get('fences', fid);
+          await KD.set('fences', fid, Object.assign({ priority: [], active: true, createdAt: now() }, old || {}, { name: z.name, code: old ? old.code : code, color: z.color || '#22a55a', pins: z.pins || [], poly: z.poly || [], fee: +z.fee || 0, driverPay: +z.driverPay || 30, perKm: +z.perKm || 0, minOrder: +z.minOrder || 0 })); n++;
+        }
+        KD.alert(n ? `${n} zone${n > 1 ? 's' : ''} copied. Now add priority drivers to each fence.` : 'You have no active delivery zones.');
+      } catch (e) { KD.alert(e.message); }
+    });
+    $('#fList').onclick = e => { const b = e.target.closest('[data-f]'); if (b) FencesSel(b.dataset.f); };
+    $('#fTable').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { FencesSel(b.dataset.f); fTab = b.dataset.tab || 'overview'; this_.update(); scrollTo({ top: 0, behavior: 'smooth' }); } };
+    function startDraw(f) { if (!map.ok) { KD.alert('The map is not available (no internet), so boundaries cannot be drawn. PIN codes still work.'); return; } drawing = true; $('#drawBar').hidden = false; map.drawStart(f.poly || []); }
+    $('#dUndo').onclick = () => map.drawUndo();
+    $('#dCancel').onclick = () => { drawing = false; $('#drawBar').hidden = true; map.drawStop(); };
+    $('#dSave').onclick = async () => { const pts = map.drawPoints(); if (pts.length < 3) { KD.alert('Mark at least 3 points.'); return; } await KD.update('fences', selFence, { poly: pts }); drawing = false; $('#drawBar').hidden = true; map.drawStop(); };
+    $('#fNew').onclick = () => openDlg(`<h3>Create fence</h3><form class="form" id="cf"><div class="two"><label>Name<input name="name" required placeholder="Ambattur"></label><label>Code<input name="code" required placeholder="AMB001" style="text-transform:uppercase"></label></div><label>PIN codes (comma separated)<input name="pins" placeholder="600053, 600058"></label><label>Colour<input name="color" type="color" value="#22a55a" style="padding:4px"></label><div class="row"><button class="btn p">Create &amp; draw boundary</button><button type="button" class="btn" data-close>Cancel</button></div></form>`, b => {
+      b.querySelector('#cf').onsubmit = async e => { e.preventDefault(); const f = e.target, code = f.code.value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, ''), fid = KD.pfx + code; if (get('fences', fid)) { KD.alert('That code is already used.'); return; }
+        await KD.set('fences', fid, { name: f.name.value.trim(), code, color: f.color.value, pins: f.pins.value.split(/[\s,]+/).filter(Boolean), poly: [], priority: [], active: true, fee: 40, driverPay: 30, perKm: 8, minOrder: 0, createdAt: now() });
+        closeDlg(); selFence = fid; fTab = 'overview'; setTimeout(() => { this_.update(); startDraw({ poly: [] }); }, 100); };
+    });
+    $('#fImp').onclick = () => openDlg(`<h3>Import PIN codes</h3><p class="muted">One per line: PIN code, fence code. A PIN moves to the fence you give it.</p><textarea id="impT" rows="8" placeholder="600053, AMB001&#10;600040, ANN002"></textarea><div class="row"><button class="btn p" id="impGo">Import</button><button class="btn" data-close>Cancel</button></div><p class="muted" id="impMsg"></p>`, b => {
+      b.querySelector('#impGo').onclick = async () => {
+        const lines = b.querySelector('#impT').value.split(/\n/).map(l => l.split(/[,\t;]+/).map(x => x.trim())).filter(l => l[0] && l[1]);
+        const map2 = {}; S.fences.forEach(f => map2[f.id] = new Set((f.pins || []).map(String)));
+        let ok = 0, bad = [];
+        lines.forEach(([pin, code]) => { const f = S.fences.find(x => x.code.toUpperCase() === code.toUpperCase()); if (!f || !/^\d{6}$/.test(pin)) { bad.push(pin + ',' + code); return; } Object.values(map2).forEach(s => s.delete(pin)); map2[f.id].add(pin); ok++; });
+        for (const f of S.fences) { const n = [...map2[f.id]]; if (n.join() !== (f.pins || []).map(String).join()) await KD.update('fences', f.id, { pins: n }); }
+        b.querySelector('#impMsg').textContent = `Imported ${ok}.` + (bad.length ? ' Skipped: ' + bad.join('; ') : '');
+      };
+    });
+    $('#fDetail').addEventListener('click', async e => {
+      const b = e.target.closest('button'); if (!b) return; const f = get('fences', selFence); if (!f) return; const pr = (f.priority || []).slice();
+      if (b.dataset.tab) { fTab = b.dataset.tab; this_.update(); }
+      if (b.dataset.up != null) { const i = +b.dataset.up; if (i > 0) { [pr[i - 1], pr[i]] = [pr[i], pr[i - 1]]; await KD.update('fences', f.id, { priority: pr }); } }
+      if (b.dataset.down != null) { const i = +b.dataset.down; if (i < pr.length - 1) { [pr[i + 1], pr[i]] = [pr[i], pr[i + 1]]; await KD.update('fences', f.id, { priority: pr }); } }
+      if (b.dataset.rm != null) { pr.splice(+b.dataset.rm, 1); await KD.update('fences', f.id, { priority: pr }); }
+      if (b.id === 'fAssign') { const v = $('#fAssignSel').value; if (v && !pr.includes(v) && pr.length < C.maxPriorityDrivers) { pr.push(v); await KD.update('fences', f.id, { priority: pr }); } }
+      if (b.id === 'fDraw') startDraw(f);
+      if (b.id === 'fToggle') await KD.update('fences', f.id, { active: f.active === false });
+      if (b.id === 'fDel') confirmDlg('Delete fence ' + f.name + '?', 'Delete', async () => { await KD.remove('fences', f.id); selFence = null; });
+    });
+    $('#fDetail').addEventListener('submit', async e => {
+      e.preventDefault(); const f = e.target;
+      await KD.update('fences', selFence, { name: f.fname.value.trim(), color: f.color.value, fee: +f.fee.value || 0, driverPay: +f.driverPay.value || 0, perKm: +f.perKm.value || 0, minOrder: +f.minOrder.value || 0, pins: f.pins.value.split(/[\s,]+/).filter(Boolean) });
+      KD.alert('Service rules saved');
+    });
+    const this_ = {
+      update() {
+        const t = todays(), q = $('#fSearch').value.trim().toLowerCase();
+        if (!selFence || !get('fences', selFence)) selFence = S.fences[0] ? S.fences[0].id : null;
+        $('#fCount').textContent = `Fences (${S.fences.length})`;
+        $('#fList').innerHTML = S.fences.filter(f => !q || (f.name + ' ' + f.code).toLowerCase().includes(q)).map(f => { const st = fenceStats(f.id, t); return `<button class="fence ${f.id === selFence ? 'on' : ''}" data-f="${esc(f.id)}"><div class="row between"><b style="font-size:16px"><span class="dot" style="background:${esc(f.color)}"></span>${esc(f.name)}</b><span class="tag ${f.active === false ? 'grey' : 'ok'}">${f.active === false ? 'Paused' : 'Active'}</span></div><div class="muted">${esc(f.code)}</div><div class="muted">Drivers: ${(f.priority || []).length} · Orders today: ${st.orders}</div></button>`; }).join('') || '<div class="empty">No fences yet.</div>';
+        if (!drawing) {
+          map.fences(S.fences.map(f => Object.assign({}, f, { sel: f.id === selFence })), Object.fromEntries(S.fences.map(f => [f.id, fenceStats(f.id, t).orders + ' orders'])), FencesSel);
+          map.drivers(S.drivers.filter(d => d.disabled !== true), now());
+          if (!fitted && S.fences.length) { map.fit(S.fences.flatMap(f => (f.poly || []).map(p => ({ lat: p[0], lng: p[1] })))); fitted = true; }
+        }
+        const f = get('fences', selFence);
+        if (!f) $('#fDetail').innerHTML = '<div class="empty">Create a fence to start.</div>';
+        else if (!$('#fDetail').contains(document.activeElement) || !document.activeElement.matches('input,textarea,select')) {
+          const st = fenceStats(f.id, t), pr = f.priority || [];
+          const tabs = `<div class="tabs">${[['overview', 'Overview'], ['drivers', 'Driver assignment'], ['rules', 'Service rules']].map(([k, l]) => `<button data-tab="${k}" class="${fTab === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+          let body = '';
+          if (fTab === 'overview') body = `<div class="muted">PIN codes</div><div style="margin-bottom:8px">${(f.pins || []).map(p => `<span class="tag grey">${esc(p)}</span>`).join(' ') || '<span class="muted">None — orders are matched by map boundary only</span>'}</div><div class="muted">Boundary: ${(f.poly || []).length >= 3 ? (f.poly.length + ' points') : '<b style="color:var(--bad)">not drawn</b>'}</div><div class="row" style="margin-top:10px"><button class="btn" id="fDraw">${(f.poly || []).length ? 'Redraw boundary' : 'Draw boundary'}</button><button class="btn" id="fToggle">${f.active === false ? 'Activate' : 'Pause fence'}</button><button class="btn bad" id="fDel">Delete</button></div>`;
+          if (fTab === 'drivers') body = `<div class="row between"><b>Driver priority (max ${C.maxPriorityDrivers})</b></div><div class="scroll"><table><tr><th>#</th><th>Driver</th><th>Status</th><th class="n">Active</th><th></th></tr>${pr.map((id, i) => { const d = get('drivers', id); return `<tr><td><span class="prio">${i + 1}</span></td><td>${d ? esc(d.name) + ' <span class="muted">(' + esc(d.code || '') + ')</span>' : '<span class="muted">Removed driver</span>'}</td><td>${d ? stateTag(driverState(d)) : ''}</td><td class="n">${KL.openLoad(S.orders, id)}</td><td style="white-space:nowrap"><button class="btn sm" data-up="${i}" aria-label="Move up">↑</button> <button class="btn sm" data-down="${i}" aria-label="Move down">↓</button> <button class="btn sm bad" data-rm="${i}" aria-label="Remove">✕</button></td></tr>`; }).join('') || '<tr><td colspan="5" class="empty">No drivers assigned</td></tr>'}</table></div>
+            ${pr.length < C.maxPriorityDrivers ? `<div class="row" style="margin-top:10px"><select id="fAssignSel" class="grow"><option value="">Choose a driver…</option>${S.drivers.filter(d => !pr.includes(d.id) && d.disabled !== true).map(d => `<option value="${esc(d.id)}">${esc(d.name)} (${esc(d.code || '')})</option>`).join('')}</select><button class="btn p" id="fAssign">+ Assign driver</button></div>` : '<p class="muted">All 5 priority slots are filled.</p>'}`;
+          if (fTab === 'rules') body = `<form class="form"><label>Fence name<input name="fname" value="${esc(f.name)}" required></label><div class="two"><label>Delivery fee ₹ (first 2 km)<input name="fee" type="number" value="${esc(f.fee)}"></label><label>Driver pay ₹ (first 2 km)<input name="driverPay" type="number" value="${esc(f.driverPay)}"></label></div><div class="two"><label>Extra per km ₹<input name="perKm" type="number" value="${esc(f.perKm)}"></label><label>Minimum order ₹<input name="minOrder" type="number" value="${esc(f.minOrder)}"></label></div><label>PIN codes<textarea name="pins" rows="2">${esc((f.pins || []).join(', '))}</textarea></label><label>Colour<input name="color" type="color" value="${esc(f.color || '#5a2ee0')}" style="padding:4px"></label><button class="btn p">Save rules</button></form>`;
+          $('#fDetail').innerHTML = `<div class="row between"><h3 style="margin:0"><span class="dot" style="background:${esc(f.color)}"></span>${esc(f.name)} (${esc(f.code)})</h3><span class="tag ${f.active === false ? 'grey' : 'ok'}">${f.active === false ? 'Paused' : 'Active'}</span></div>${tabs}${body}<div class="mini"><div><b>${st.orders}</b><span class="muted">Orders today</span></div><div><b>${st.picked}</b><span class="muted">Picked up</span></div><div><b>${st.delivered}</b><span class="muted">Delivered</span></div><div><b>${st.notPicked}</b><span class="muted">Not picked</span></div></div>`;
+        }
+        $('#fTable').innerHTML = S.fences.length ? `<table><tr><th>#</th><th>Fence</th><th>Code</th><th>Coverage (PIN codes)</th><th>Assigned drivers</th><th class="n">Orders</th><th class="n">Picked up</th><th class="n">Delivered</th><th class="n">Not picked</th><th>Status</th><th></th></tr>${S.fences.map((f, i) => { const st = fenceStats(f.id, t); return `<tr><td>${i + 1}</td><td><b>${esc(f.name)}</b></td><td>${esc(f.code)}</td><td>${esc((f.pins || []).join(', '))}</td><td>${(f.priority || []).map(id => esc((get('drivers', id) || {}).code || '?')).join(', ')}</td><td class="n">${st.orders}</td><td class="n">${st.picked}</td><td class="n">${st.delivered}</td><td class="n">${st.notPicked}</td><td><span class="tag ${f.active === false ? 'grey' : 'ok'}">${f.active === false ? 'Paused' : 'Active'}</span></td><td><button class="btn sm" data-f="${esc(f.id)}" data-tab="rules">Edit</button></td></tr>`; }).join('')}</table>` : '';
+      }
+    };
+    return this_;
+  }
+
+  /* ================= DRIVERS ================= */
+  function Drivers(el) {
+    el.innerHTML = `<div class="card"><div class="row between" style="margin-bottom:12px"><h3 style="margin:0">Drivers</h3><div class="row"><input id="dQ" placeholder="Search" style="width:200px"><button class="btn p" id="dNew">+ Add driver</button></div></div><div class="scroll" id="dList"></div>
+    <p class="muted">Drivers sign in to the <a href="driver.html" target="_blank">Koodai Driver app</a> with the <b>Driver ID</b> and password you set here. Tap a driver to change the password or remove them.</p></div>`;
+    $('#dQ').oninput = () => this_.update();
+    $('#dNew').onclick = () => driverForm();
+    $('#dList').onclick = e => { const b = e.target.closest('[data-d]'); if (b) driverForm(get('drivers', b.dataset.d)); };
+    const this_ = {
+      update() {
+        const q = $('#dQ').value.trim().toLowerCase(), t = todays();
+        const list = S.drivers.filter(d => !q || [d.name, d.code, d.phone, d.email].join(' ').toLowerCase().includes(q)).sort((a, b) => String(a.code).localeCompare(String(b.code)));
+        $('#dList').innerHTML = list.length ? `<table><tr><th>Code</th><th>Name</th><th>Mobile</th><th>Fences (priority)</th><th>Status</th><th class="n">Active</th><th class="n">Today</th><th class="n">Score</th><th class="n">Accept</th><th class="n">On-time</th><th class="n">Rating</th><th></th></tr>${list.map(d => { const sc = KL.scorecard(S.orders, d.id, C); return `<tr><td><b>${esc(d.code)}</b></td><td>${esc(d.name)}<div class="muted">${esc(d.email)}</div></td><td>${esc(d.phone)}</td><td>${S.fences.filter(f => (f.priority || []).includes(d.id)).map(f => esc(f.code) + ' #' + ((f.priority.indexOf(d.id)) + 1)).join(', ') || '<span class="muted">none</span>'}</td><td>${d.disabled ? '<span class="tag grey">Disabled</span>' : stateTag(driverState(d))}</td><td class="n">${KL.openLoad(S.orders, d.id)}</td><td class="n">${t.filter(o => o.driverId === d.id && o.status === 'delivered').length}</td><td class="n"><span class="tag ok">${sc.score}</span></td><td class="n">${sc.acceptance}%</td><td class="n">${sc.ontime}%</td><td class="n">${sc.rating}★</td><td><button class="btn sm" data-d="${esc(d.id)}">Edit</button></td></tr>`; }).join('')}</table>` : '<div class="empty">No drivers yet.</div>';
+      }
+    };
+    return this_;
+  }
+  function driverForm(d) {
+    const nextCode = 'D' + String(Math.max(0, ...S.drivers.map(x => +String(x.code || '').replace(/\D/g, '') || 0)) + 1).padStart(2, '0');
+    const scope = KD.pool ? 'pool' : 'shop';
+    const share = (id, pw) => 'https://wa.me/?text=' + encodeURIComponent(`${C.brand} delivery: open ${location.href.replace(/delivery\.html.*$/, 'driver.html')} and sign in.\nDriver ID: ${id}${pw ? '\nPassword: ' + pw : ''}`);
+    openDlg(`<div class="row between"><h3>${d ? 'Edit driver' : 'Add driver'}</h3><button class="btn sm ghost" data-close>✕</button></div><form class="form" id="df">
+      <div class="two"><label>Name<input name="name" required value="${esc(d ? d.name : '')}"></label><label>Driver code<input name="code" required value="${esc(d ? d.code : nextCode)}"></label></div>
+      <div class="two"><label>Mobile<input name="phone" required inputmode="tel" pattern="[0-9 +]{10,14}" value="${esc(d ? d.phone : '')}" ${d ? 'readonly' : ''}></label><label>Vehicle<input name="vehicle" value="${esc(d ? d.vehicle || '' : 'Bike')}"></label></div>
+      ${d ? `<div class="card" style="box-shadow:none;background:var(--soft)"><div class="muted">Driver ID (for the Koodai Driver app)</div><b style="font-size:18px">${esc(d.loginId || d.email)}</b>
+          <div class="row" style="margin-top:8px"><input name="npw" placeholder="New password (4+ characters)" autocomplete="new-password" style="flex:1"><button type="button" class="btn" id="dPw">Set password</button></div></div>
+        <label class="row" style="color:var(--ink)"><input type="checkbox" name="disabled" style="width:auto;min-height:0" ${d.disabled ? 'checked' : ''}> Paused (gets no orders)</label>`
+      : `<label>Password for the driver<input name="pw" required minlength="4" maxlength="30" autocomplete="new-password" placeholder="4 or more characters"></label>
+        <p class="muted" style="margin:0">The Driver ID will be the mobile number${KD.pool ? '' : ' + your shop link'}. You can share it on WhatsApp after saving.</p>`}
+      <p class="muted" id="dMsg" style="margin:0"></p>
+      <div class="row"><button class="btn p">${d ? 'Save' : 'Add driver'}</button>${d ? '<button type="button" class="btn bad" id="dDel">Remove</button>' : ''}<button type="button" class="btn" data-close>Cancel</button></div></form>`, b => {
+      const msg = t => b.querySelector('#dMsg').textContent = t;
+      b.querySelector('#df').onsubmit = async e => {
+        e.preventDefault(); const f = e.target;
+        const v = { name: f.name.value.trim(), code: f.code.value.trim().toUpperCase(), vehicle: f.vehicle.value.trim() };
+        try {
+          if (d) { await KD.update('drivers', d.id, Object.assign(v, { disabled: !!(f.disabled && f.disabled.checked) })); closeDlg(); return; }
+          msg('Creating the login…');
+          const r = await KD.fn('driver-admin', Object.assign({ action: 'create', scope, phone: f.phone.value, password: f.pw.value }, v));
+          openDlg(`<h3>Driver added ✓</h3><p>${esc(v.name)} can now sign in to the Koodai Driver app.</p>
+            <div class="card" style="box-shadow:none;background:var(--soft)"><div class="muted">Driver ID</div><b style="font-size:20px">${esc(r.loginId)}</b><div class="muted" style="margin-top:6px">Password</div><b style="font-size:20px">${esc(f.pw.value)}</b></div>
+            <div class="row"><a class="btn ok" target="_blank" href="${esc(share(r.loginId, f.pw.value))}">Send on WhatsApp</a><button class="btn" data-close>Done</button></div>`);
+        } catch (err) { msg(err.message); }
+      };
+      const pw = b.querySelector('#dPw'); if (pw) pw.onclick = async () => {
+        const p = b.querySelector('[name=npw]').value.trim(); if (p.length < 4) { msg('The password must have 4 or more characters.'); return; }
+        try { msg('Saving…'); await KD.fn('driver-admin', { action: 'set_password', scope, id: d.id, password: p }); msg('New password saved.');
+          b.querySelector('#dMsg').innerHTML = 'New password saved. <a target="_blank" href="' + esc(share(d.loginId || d.email, p)) + '">Send it on WhatsApp</a>'; } catch (err) { msg(err.message); }
+      };
+      const del = b.querySelector('#dDel'); if (del) del.onclick = () => confirmDlg('Remove driver ' + d.name + '? Their login stops working.', 'Remove', async () => {
+        for (const f of S.fences) if ((f.priority || []).includes(d.id)) await KD.update('fences', f.id, { priority: f.priority.filter(x => x !== d.id) });
+        try { await KD.fn('driver-admin', { action: 'remove', scope, id: d.id }); } catch (err) { KD.alert(err.message); }
+      });
+    });
+  }
+
+  /* ================= STORES ================= */
+  function Stores(el) {
+    el.innerHTML = `<div class="card"><div class="row between" style="margin-bottom:12px"><h3 style="margin:0">Stores (pickup points)</h3><div class="row">${KD.pool ? '' : '<button class="btn" id="sImp">Import my branches</button>'}<button class="btn p" id="sNew">+ Add store</button></div></div><div class="scroll" id="sList"></div></div>`;
+    $('#sNew').onclick = () => storeForm();
+    const si = $('#sImp'); if (si) si.onclick = async () => {
+      try {
+        const br = await KD.rpc('dl_my_branches'); let n = 0, noLoc = 0;
+        for (const x of br) { if (x.lat == null) noLoc++; await KD.set('stores', KD.pfx + 'br-' + x.id, { name: x.name, address: x.address, phone: x.phone, lat: x.lat, lng: x.lng, branchId: x.id }); n++; }
+        KD.alert(n ? `${n} branch${n > 1 ? 'es' : ''} copied as pickup points.` + (noLoc ? ` ${noLoc} have no map location yet: tap them to set it.` : '') : 'No active branches found.');
+      } catch (e) { KD.alert(e.message); }
+    };
+    $('#sList').onclick = e => { const b = e.target.closest('[data-s]'); if (b) storeForm(get('stores', b.dataset.s)); };
+    return { update() { $('#sList').innerHTML = S.stores.length ? `<table><tr><th>Store</th><th>Address</th><th>Phone</th><th>Fence</th><th class="n">Orders today</th><th></th></tr>${S.stores.map(s => { const f = KL.fenceFor('', s, S.fences); return `<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.address)}</td><td>${esc(s.phone || '')}</td><td>${esc(f ? f.name : '–')}</td><td class="n">${todays().filter(o => o.pickup.storeId === s.id).length}</td><td><button class="btn sm" data-s="${esc(s.id)}">Edit</button></td></tr>`; }).join('')}</table>` : '<div class="empty">Add the shops orders are picked up from.</div>'; } };
+  }
+  function storeForm(s) {
+    openDlg(`<div class="row between"><h3>${s ? 'Edit store' : 'Add store'}</h3><button class="btn sm ghost" data-close>✕</button></div><form class="form" id="sf">
+      <label>Store name<input name="name" required value="${esc(s ? s.name : '')}"></label><label>Address<input name="address" required value="${esc(s ? s.address : '')}"></label>
+      <div class="two"><label>Phone<input name="phone" value="${esc(s ? s.phone || '' : '')}"></label><label>Location<input name="loc" required placeholder="13.11, 80.15 or Maps link" value="${s && s.lat != null ? esc(s.lat + ', ' + s.lng) : ''}"></label></div>
+      <div style="height:220px"><div class="map" id="sfMap"></div></div><p class="muted" style="margin:-6px 0 0">Tap the map to set the location.</p>
+      <div class="row"><button class="btn p">Save</button>${s ? '<button type="button" class="btn bad" id="sDel">Delete</button>' : ''}<button type="button" class="btn" data-close>Cancel</button></div></form>`, b => {
+      const f = b.querySelector('#sf'), mm = KM.create(b.querySelector('#sfMap'), { center: s && s.lat != null ? [s.lat, s.lng] : null, z: 14 }); mm.size();
+      const show = () => { const p = parseLoc(f.loc.value); mm.points(p ? [Object.assign({ color: '#5a2ee0', label: 'Store' }, p)] : []); };
+      mm.onClick(p => { f.loc.value = p.lat + ', ' + p.lng; show(); }); f.loc.oninput = show; show();
+      f.onsubmit = async e => { e.preventDefault(); const p = parseLoc(f.loc.value); if (!p) { KD.alert('Location must look like 13.11, 80.15'); return; } const v = { name: f.name.value.trim(), address: f.address.value.trim(), phone: f.phone.value.trim(), lat: p.lat, lng: p.lng }; if (s) await KD.update('stores', s.id, v); else await KD.add('stores', v); closeDlg(); };
+      const del = b.querySelector('#sDel'); if (del) del.onclick = () => confirmDlg('Delete store ' + s.name + '?', 'Delete', () => KD.remove('stores', s.id));
+    });
+  }
+
+  /* ================= SETTLEMENTS ================= */
+  function Settlements(el) {
+    el.innerHTML = `<p class="sub">Driver earnings minus cash they collected. Positive = you pay the driver; negative = driver hands cash to you.</p><div class="card"><h3>Pending settlement</h3><div class="scroll" id="stList"></div></div><div class="card" style="margin-top:16px"><h3>Settlement history</h3><div class="scroll" id="stHist"></div></div>`;
+    $('#stList').onclick = e => {
+      const b = e.target.closest('[data-st]'); if (!b) return; const d = get('drivers', b.dataset.st), s = KL.settlement(S.orders, d.id);
+      openDlg(`<h3>Settle ${esc(d.name)}</h3><p>${s.count} orders · earnings ${rs(s.earnings)} · cash held ${rs(s.cashHeld)}</p><p style="font:700 20px Outfit,sans-serif">${s.net >= 0 ? 'Pay driver ' + rs(s.net) : 'Collect ' + rs(-s.net) + ' from driver'}</p><label class="muted">Note (UPI ref, cash…)<input id="stNote"></label><div class="row"><button class="btn p" id="stGo">Mark settled</button><button class="btn" data-close>Cancel</button></div>`, bb => {
+        bb.querySelector('#stGo').onclick = async () => { await KD.add('settlements', { driverId: d.id, driverName: d.name, orders: s.orders, count: s.count, earnings: s.earnings, cashHeld: s.cashHeld, net: s.net, note: bb.querySelector('#stNote').value, at: now(), by: me }); for (const id of s.orders) await KD.update('orders', id, { settled: true }); closeDlg(); };
+      });
+    };
+    return {
+      update() {
+        const rows = S.drivers.map(d => Object.assign({ d }, KL.settlement(S.orders, d.id))).filter(r => r.count);
+        $('#stList').innerHTML = rows.length ? `<table><tr><th>Driver</th><th class="n">Orders</th><th class="n">Earnings</th><th class="n">Cash held</th><th class="n">Net</th><th></th></tr>${rows.map(r => `<tr><td><b>${esc(r.d.name)}</b> <span class="muted">${esc(r.d.code)}</span></td><td class="n">${r.count}</td><td class="n">${rs(r.earnings)}</td><td class="n">${rs(r.cashHeld)}</td><td class="n" style="color:${r.net >= 0 ? 'var(--ok)' : 'var(--bad)'}"><b>${r.net >= 0 ? 'Pay ' + rs(r.net) : 'Collect ' + rs(-r.net)}</b></td><td><button class="btn sm p" data-st="${esc(r.d.id)}">Settle</button></td></tr>`).join('')}</table>` : '<div class="empty">Nothing to settle.</div>';
+        const h = S.settlements.slice().sort((a, b) => b.at - a.at).slice(0, 60);
+        $('#stHist').innerHTML = h.length ? `<table><tr><th>Date</th><th>Driver</th><th class="n">Orders</th><th class="n">Earnings</th><th class="n">Cash</th><th class="n">Net</th><th>Note</th></tr>${h.map(s => `<tr><td>${esc(dt(s.at))}</td><td>${esc(s.driverName)}</td><td class="n">${s.count}</td><td class="n">${rs(s.earnings)}</td><td class="n">${rs(s.cashHeld)}</td><td class="n">${rs(s.net)}</td><td>${esc(s.note || '')}</td></tr>`).join('')}</table>` : '<div class="empty">No settlements yet.</div>';
+      }
+    };
+  }
+
+  /* ================= REPORTS ================= */
+  function csv(name, orders) {
+    const head = ['Order', 'Created', 'Status', 'Store', 'Customer', 'Phone', 'Address', 'PIN', 'Fence', 'Driver', 'Amount', 'Payment', 'Fee', 'Driver pay', 'Accepted', 'Picked', 'Delivered', 'Minutes', 'Collected', 'Rating', 'Settled'];
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const rows = orders.map(o => [o.id, dt(o.createdAt), o.status, o.pickup.name, o.customer.name, o.customer.phone, o.customer.address, o.customer.pin, (get('fences', o.fenceId) || {}).name, dName(o.driverId), o.amount, o.payMode, o.fee, o.driverPay, dt(o.acceptedAt), dt(o.pickedAt), dt(o.deliveredAt), o.deliveredAt ? Math.round((o.deliveredAt - o.createdAt) / 60000) : '', o.collected ? o.collected.amount + ' ' + o.collected.mode : '', o.rating || '', o.settled ? 'yes' : ''].map(q).join(','));
+    const blob = new Blob(['﻿' + [head.join(','), ...rows].join('\n')], { type: 'text/csv' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+  function Reports(el) {
+    const td = localDate();
+    el.innerHTML = `<div class="card"><div class="row"><label class="muted">From <input type="date" id="rF" value="${td}"></label><label class="muted">To <input type="date" id="rT" value="${td}"></label><button class="btn" id="rCsv" style="align-self:end">Export orders CSV</button></div></div>
+    <div class="kpis" id="rK" style="margin-top:16px"></div>
+    <div class="card"><h3>By fence</h3><div class="scroll" id="rFence"></div></div><div class="card" style="margin-top:16px"><h3>By driver</h3><div class="scroll" id="rDrv"></div></div>`;
+    const range = () => { const f = dayStart($('#rF').value), t = dayStart($('#rT').value) + 86400000; return S.orders.filter(o => KL.inRange(o.createdAt, f, t)); };
+    ['#rF', '#rT'].forEach(s => $(s).onchange = () => this_.update());
+    $('#rCsv').onclick = () => csv(`orders_${$('#rF').value}_${$('#rT').value}.csv`, range());
+    const avgMin = os => { const d = os.filter(o => o.deliveredAt); return d.length ? Math.round(d.reduce((a, o) => a + (o.deliveredAt - o.createdAt), 0) / d.length / 60000) + ' min' : '–'; };
+    const this_ = {
+      update() {
+        const os = range(), del = os.filter(o => o.status === 'delivered');
+        $('#rK').innerHTML = kpi(ICON.orders, '#efeafe', '#5a2ee0', os.length, 'Orders') + kpi('✓', '#dcf5e6', '#1f9d55', del.length, 'Delivered') + kpi('✕', '#fde3e3', '#d93a3a', os.filter(o => ['failed', 'cancelled'].includes(o.status)).length, 'Failed / cancelled') + kpi('₹', '#efeafe', '#5a2ee0', rs(del.reduce((a, o) => a + (+o.fee || 0), 0)), 'Delivery revenue') + kpi('₹', '#fff1d1', '#c27c00', rs(del.reduce((a, o) => a + (+o.driverPay || 0), 0)), 'Driver payouts') + kpi('⏱', '#e2ecff', '#2f6fe4', avgMin(os), 'Avg. delivery time');
+        const fs = S.fences.concat([{ id: '', name: 'No fence' }]).map(f => Object.assign({ f }, fenceStats(f.id, os))).filter(r => r.orders || r.f.id);
+        $('#rFence').innerHTML = `<table><tr><th>Fence</th><th class="n">Orders</th><th class="n">Picked up</th><th class="n">Delivered</th><th class="n">Not picked</th><th class="n">Failed</th><th class="n">Revenue</th><th class="n">Avg time</th></tr>${fs.map(r => `<tr><td>${esc(r.f.name)}</td><td class="n">${r.orders}</td><td class="n">${r.picked}</td><td class="n">${r.delivered}</td><td class="n">${r.notPicked}</td><td class="n">${r.failed}</td><td class="n">${rs(r.revenue)}</td><td class="n">${avgMin(os.filter(o => o.fenceId === r.f.id))}</td></tr>`).join('')}</table>`;
+        const ds = S.drivers.map(d => { const m = os.filter(o => o.driverId === d.id); return { d, n: m.length, del: m.filter(o => o.status === 'delivered').length, fail: m.filter(o => o.status === 'failed').length, earn: m.filter(o => o.status === 'delivered').reduce((a, o) => a + (+o.driverPay || 0), 0), rej: os.reduce((a, o) => a + (o.tried || []).filter(t => t.driverId === d.id).length, 0), avg: avgMin(m) }; }).filter(r => r.n || r.rej);
+        $('#rDrv').innerHTML = ds.length ? `<table><tr><th>Driver</th><th class="n">Accepted</th><th class="n">Delivered</th><th class="n">Failed</th><th class="n">Missed / rejected</th><th class="n">Earnings</th><th class="n">Avg time</th></tr>${ds.map(r => `<tr><td>${esc(r.d.name)} <span class="muted">${esc(r.d.code)}</span></td><td class="n">${r.n}</td><td class="n">${r.del}</td><td class="n">${r.fail}</td><td class="n">${r.rej}</td><td class="n">${rs(r.earn)}</td><td class="n">${r.avg}</td></tr>`).join('')}</table>` : '<div class="empty">No driver activity in this period.</div>';
+      }
+    };
+    return this_;
+  }
+
+  /* ================= SETTINGS ================= */
+  function Settings(el) {
+    const v = (k, d) => SET[k] != null ? SET[k] : d;
+    const MODES = [['off', 'Off', 'No delivery from Koodai. Online orders are delivered your own way.'], ['self', 'Own drivers', 'Your own drivers (added in Drivers) get the orders.'], ['koodai', 'Koodai drivers', 'Koodai\'s driver pool delivers for you.'], ['both', 'Both', 'Your drivers first. If nobody accepts, Koodai drivers get it.']];
+    el.innerHTML = `<div class="g2"><div class="card"><h3>${KD.pool ? 'Koodai driver pool rules' : 'How you deliver'}</h3>
+      <form class="form" id="setF">
+      ${KD.pool ? '<p class="muted">These rules are used for every order sent to the Koodai driver pool, from all shops.</p>' : `<div class="stack">${MODES.map(m => `<label class="optl" style="display:flex!important;flex-direction:row;align-items:flex-start;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;cursor:pointer;color:var(--ink)"><input type="radio" name="mode" value="${m[0]}" style="width:auto;min-height:0;margin-top:4px" ${v('mode', 'off') === m[0] ? 'checked' : ''}><span><b>${m[1]}</b><br><span class="muted">${m[2]}</span></span></label>`).join('')}</div>
+        <p class="muted">When an online order is marked <b>Packed</b> in the shop app, it comes here and is offered to drivers. The driver's progress shows back on the order.</p>`}
+      <label style="display:flex!important;flex-direction:row;align-items:center;gap:10px;color:var(--ink)"><input type="checkbox" name="auto" style="width:auto;min-height:0" ${v('auto', true) !== false ? 'checked' : ''}> Auto-dispatch (the Koodai server offers orders to drivers by itself)</label>
+      <div class="two"><label>Offer time per driver (seconds)<input name="offerSeconds" type="number" min="15" max="300" value="${esc(v('offerSeconds', 60))}"></label><label>Max open orders per driver<input name="maxActivePerDriver" type="number" min="1" max="20" value="${esc(v('maxActivePerDriver', 3))}"></label></div>
+      <div class="two"><label>Nearest-driver fallback (km, 0 = off)<input name="fallbackNearestKm" type="number" min="0" max="50" value="${esc(v('fallbackNearestKm', 5))}"></label><label>On-time target (minutes)<input name="onTimeMinutes" type="number" min="5" max="300" value="${esc(v('onTimeMinutes', 45))}"></label></div>
+      <div class="two"><label>Driver pay per order ₹ (when the zone has none)<input name="driverPay" type="number" min="0" max="1000" value="${esc(v('driverPay', 30))}"></label><label>UPI ID for cash-on-delivery QR<input name="upi" value="${esc((SET.upi && SET.upi.id) || '')}" placeholder="shop@okaxis"></label></div>
+      <p class="muted" id="setMsg"></p><button class="btn p">Save</button></form></div>
+      <div class="card"><h3>About</h3><table>
+        <tr><td>Working for</td><td><b>${esc(KD.pool ? 'Koodai driver pool (all shops)' : (KD.who.shop.name))}</b></td></tr>
+        ${KD.pool ? '' : `<tr><td>Your plan</td><td>${KD.who.shop.limits && KD.who.shop.limits.delivery === false ? '<span class="tag bad">Delivery not in plan</span>' : '<span class="tag ok">Delivery included</span>'}${KD.who.shop.limits && KD.who.shop.limits.drivers != null ? ' · up to ' + esc(KD.who.shop.limits.drivers) + ' own drivers' : ''}</td></tr>`}
+        <tr><td>Priority drivers per fence</td><td>${C.maxPriorityDrivers}</td></tr>
+        <tr><td>Driver app</td><td><a href="driver.html" target="_blank">Koodai Driver</a> (drivers install it from this link)</td></tr></table>
+        <p class="muted">Proof photos are kept for 60 days, then removed automatically to save space.</p></div></div>`;
+    $('#setF').onsubmit = async e => {
+      e.preventDefault(); const f = e.target, m = f.querySelector('input[name=mode]:checked');
+      const p = { auto: f.auto.checked, offerSeconds: +f.offerSeconds.value, maxActivePerDriver: +f.maxActivePerDriver.value, fallbackNearestKm: +f.fallbackNearestKm.value, onTimeMinutes: +f.onTimeMinutes.value, driverPay: +f.driverPay.value, upi: { id: f.upi.value.trim(), name: C.brand } };
+      if (m) p.mode = m.value;
+      $('#setMsg').textContent = 'Saving…';
+      try { await saveSet(p); $('#setMsg').textContent = 'Saved ✓'; } catch (err) { $('#setMsg').textContent = err.message; }
+    };
+    return { update() {} };
+  }
+
+  const VIEWS = { dashboard: Dashboard, orders: Orders, fences: Fences, drivers: Drivers, stores: Stores, settlements: Settlements, reports: Reports, settings: Settings };
+})();
+
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>

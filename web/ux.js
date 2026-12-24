@@ -32,7 +32,7 @@
     Orders: '🧾', Inward: '📥', Receive: '✅', Wastage: '🗑️', Procurement: '🛒', 'Store Orders': '🛍️', Payments: '💳',
     'Online Report': '📈', 'Online Carts': '🛒', Zones: '🗺️', Demand: '📍', Look: '🎨', Campaigns: '📣', 'Campaign Orders': '📦',
     'Abandoned Carts': '⏳', Inventory: '📦', Products: '🏷️', Vendors: '🚚', Reports: '📊', Analysis: '🔍', Customers: '👥',
-    Access: '🔐', Settings: '⚙️', Policies: '📄', Billing: '🧮', Home: '🏠', More: '☰'
+    Access: '🔐', Settings: '⚙️', Policies: '📄', Delivery: '🛵', Billing: '🧮', Home: '🏠', More: '☰'
   };
   const GC = { 'Every day': '#E7F5EC', 'Online store': '#E8F0FE', 'Group campaigns': '#FFF4DC', 'Products and vendors': '#F3E8FF', 'Reports': '#E6F7F5', 'Admin': '#FDE8EC' };
   const label = v => (G('LBL') && G('LBL')[v]) || v;

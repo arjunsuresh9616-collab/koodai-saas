@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Koodai Driver</title>
+<meta name="claude:search" content="Delivery partner phone app: go online, accept or reject timed delivery offers, navigate to pickup, confirm pickup with OTP, capture proof of delivery by OTP, photo or signature, collect cash or UPI, and view earnings and scorecard. Like a Swiggy or Dunzo rider app.">
+<meta name="theme-color" content="#5a2ee0">
+<link rel="manifest" href="driver.webmanifest">
+<link rel="icon" href="icons/driver-192.png">
+<link rel="apple-touch-icon" href="icons/driver-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+[hidden]{display:none!important}
+:root{
+  --brand:#5a2ee0;--brand2:#7b4dff;--brandInk:#fff;--side:#2a1a6e;
+  --bg:#f5f4fb;--card:#fff;--ink:#17142b;--mute:#6c6887;--line:#e6e3f3;--soft:#efeafe;
+  --ok:#1f9d55;--okBg:#dcf5e6;--warn:#c27c00;--warnBg:#fff1d1;--bad:#d93a3a;--badBg:#fde3e3;--info:#2f6fe4;--infoBg:#e2ecff;
+  --r:14px;--sh:0 1px 2px #1b12500d,0 6px 20px #1b125010;
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color-scheme:light
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+h1,h2,h3,h4{font-family:Outfit,Inter,sans-serif;margin:0;line-height:1.15;font-weight:700}
+a{color:var(--brand)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:16px}
+textarea{min-height:80px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #b9a3ff;outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.bad{background:#fff;border-color:var(--bad);color:var(--bad)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px;border-radius:8px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.muted{color:var(--mute);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grow{flex:1}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--brand)}
+.tag.ok{background:var(--okBg);color:var(--ok)}.tag.bad{background:var(--badBg);color:var(--bad)}.tag.warn{background:var(--warnBg);color:var(--warn)}.tag.info{background:var(--infoBg);color:var(--info)}.tag.grey{background:#eee;color:#555}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:600;text-align:left;color:var(--mute);font-size:12.5px;padding:8px 10px;background:#f8f7fd;white-space:nowrap}
+td{padding:10px;border-top:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,94vw);max-height:90vh;box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#120a3380}
+.dlg{padding:20px;display:grid;gap:12px}
+.form{display:grid;gap:12px}
+.form label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.empty{padding:30px 10px;text-align:center;color:var(--mute)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+#kdAlert{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#17142b;color:#fff;padding:12px 18px;border-radius:12px;z-index:9999;max-width:92vw;box-shadow:var(--sh)}
+.map{width:100%;height:100%;min-height:260px;border-radius:12px;background:#e8eef0;position:relative;z-index:0}
+.map .nomap{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center;padding:20px}
+.pinlbl{background:var(--brand);color:#fff;border-radius:8px;padding:2px 8px;font:600 12px Inter,sans-serif;white-space:nowrap;box-shadow:0 2px 6px #0003;border:0}
+.bike{width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--ok);display:grid;place-items:center;font:700 11px Inter;color:#123;box-shadow:0 2px 6px #0004}
+.bike.off{border-color:#999}
+@media (max-width:600px){.two{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.btn.ghost.p{background:var(--brand);color:#fff}
+
+</style>
+<style>
+html,body{background:#ece9f7}
+.phone{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.hdr{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.hdr h2{font-size:19px;flex:1}
+.back{border:0;background:none;font-size:22px;min-width:44px;min-height:44px;cursor:pointer}
+.pad{padding:16px;display:grid;gap:14px}
+.hello{display:flex;align-items:center;gap:12px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--soft);color:var(--brand);display:grid;place-items:center;font:800 18px Outfit,sans-serif;flex:none}
+.sw{position:relative;width:96px;height:38px;border-radius:99px;border:0;background:#d6d3e4;cursor:pointer;font-weight:700;color:#555;padding:0 12px 0 34px;text-align:left;font-size:14px}
+.sw::before{content:"";position:absolute;left:5px;top:5px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--ok);color:#fff;padding:0 34px 0 14px}.sw.on::before{left:63px}
+.sum{background:linear-gradient(135deg,#5a2ee0,#7b4dff);color:#fff;border-radius:16px;padding:16px}
+.sum .g{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:8px}
+.sum b{font:800 24px Outfit,sans-serif;display:block}
+.menu a,.menu button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px;font-weight:600;text-decoration:none;color:var(--ink);cursor:pointer;font-size:15px;min-height:52px}
+.badge{background:var(--bad);color:#fff;border-radius:99px;padding:1px 9px;font-size:13px}
+.cur{border:2px solid var(--brand);background:var(--soft)}
+nav.tab{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav.tab button{border:0;background:none;padding:8px 0 10px;font-size:11.5px;color:var(--mute);display:grid;justify-items:center;gap:2px;cursor:pointer;min-height:58px}
+nav.tab button.on{color:var(--brand);font-weight:700}
+nav.tab svg{width:22px;height:22px}
+.full{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;max-width:480px;margin:0 auto}
+.jobmap{height:42vh;min-height:240px}
+.jobmap .map{border-radius:0;height:100%}
+.place{display:flex;gap:12px;align-items:flex-start}
+.place .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:18px}
+.big{font:800 34px Outfit,sans-serif}
+.otpbox{display:flex;gap:10px;justify-content:center}
+.otpbox input{width:56px;height:62px;text-align:center;font:800 28px Outfit,sans-serif;border:2px solid var(--line);border-radius:12px;padding:0}
+.otpbox input:focus{border-color:var(--brand)}
+.timer{background:var(--bad);color:#fff;border-radius:8px;padding:3px 10px;font-weight:700}
+.fees{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px}
+.fees b{text-align:right}
+.sig{width:100%;height:200px;border:2px dashed var(--line);border-radius:12px;background:#fff;touch-action:none}
+.photo img{width:100%;border-radius:12px;margin-top:8px}
+.gauge{display:grid;place-items:center;position:relative}
+.gauge b{position:absolute;font:800 40px Outfit,sans-serif;top:58px}
+.list .it{border-bottom:1px solid var(--line);padding:12px 0}
+.list .it:last-child{border:0}
+.qr{display:grid;place-items:center;padding:10px}
+.qr img,.qr canvas{background:#fff;padding:8px;border-radius:10px}
+#gps{font-size:12px}
+.flash{animation:fl 1s infinite alternate}@keyframes fl{to{box-shadow:0 0 0 8px #5a2ee033}}
+</style>
+</head>
+<body>
+<div id="kdAlert" hidden></div>
+<div class="phone">
+  <section id="login" class="pad" hidden style="min-height:100vh;align-content:center">
+    <div style="text-align:center"><svg width="64" height="64" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#5a2ee0"/><path d="M9 26h4l3-8h7l3 5h5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="27" r="3.4" fill="#fff"/><circle cx="29" cy="27" r="3.4" fill="#fff"/></svg><h2 style="font-size:26px;margin-top:8px">Koodai Driver</h2><p class="muted">Delivery partner app</p></div>
+    <form class="form card" id="lf">
+      <label>Driver ID<input name="email" required autocomplete="username" autocapitalize="none" placeholder="e.g. 9876543210.yourshop" inputmode="text"></label>
+      <label>Password<input name="pw" type="password" required minlength="4" autocomplete="current-password"></label>
+      <p class="muted" id="lMsg"></p>
+      <button class="btn p block" id="lBtn">Sign in</button>
+      <button type="button" class="btn ghost" id="lForgot">Forgot password?</button>
+    </form>
+  </section>
+  <div id="app" hidden><div id="screen"></div></div>
+</div>
+<nav class="tab" id="tabs" hidden></nav>
+<div id="full" class="full" hidden></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="dl-core.js"></script>
+<script>
+/* Koodai Delivery — Driver app */
+(function () {
+  const $ = s => document.querySelector(s), esc = KM.esc, C = KOODAI_CONFIG;
+  const now = () => Date.now();
+  const rs = n => '₹' + Math.round(+n || 0).toLocaleString('en-IN');
+  const tm = t => t ? new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+  const ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const TABS = [['home', 'Home', ic('<path d="M3 11 12 3l9 8v10H3z"/><path d="M9 21v-7h6v7"/>')], ['orders', 'Orders', ic('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>')], ['earn', 'Earnings', ic('<circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 11h6M13 11c0 3-2 4-4 4l5 4"/>')], ['score', 'Score', ic('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>')], ['me', 'Profile', ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>')]];
+
+  let PAYER = 'Koodai', me = null, D = null, O = {}, oA = {}, oB = {}, setl = [], tab = 'home', jobId = null, step = null, fullKey = '', unsub = [], lastOffer = '';
+
+  /* ---------------- sign in ---------------- */
+  // Driver ID -> login: shop drivers "9876543210.shoplink", Koodai pool drivers "9876543210".
+  // The password is stored as a longer secret (same rule as supabase/functions/driver-admin). Keep both the same.
+  const DOM = '@driver.koodai.invalid';
+  const loginEmail = id => { id = String(id || '').trim().toLowerCase().replace(/\s/g, ''); return id.includes('@') ? id : id + DOM; };
+  const secret = (email, p) => email.endsWith(DOM) ? 'kd1.' + p + '.' + email.split('@')[0] : p;
+  $('#lForgot').onclick = () => { $('#lMsg').textContent = 'Ask your shop (or Koodai, if you drive for Koodai) to set a new password for you in the Delivery admin.'; };
+  $('#lf').onsubmit = async e => {
+    e.preventDefault(); const f = e.target; $('#lMsg').textContent = 'Please wait…'; unlockAudio();
+    const em = loginEmail(f.email.value);
+    try { await KD.signIn(em, secret(em, f.pw.value)); }
+    catch (err) { $('#lMsg').textContent = /wrong/i.test(err.message) ? 'Wrong Driver ID or password.' : (err.message || 'Sign in failed'); }
+  };
+  KD.onAuth(async email => {
+    unsub.forEach(u => u && u()); unsub = []; stopGps();
+    if (!email) { me = null; D = null; $('#app').hidden = true; $('#tabs').hidden = true; $('#full').hidden = true; $('#login').hidden = false; demoPicker(); return; }
+    me = email;
+    let d = null; try { d = await KD.get('drivers', email); KD.who = await KD.rpc('dl_whoami'); } catch (e) { $('#lMsg').textContent = e.message; }
+    if (!d) { $('#lMsg').textContent = 'This login is not a driver, or the driver was removed. Ask your shop to add you in Delivery admin → Drivers.'; KD.signOut(); return; }
+    PAYER = KD.who && KD.who.driver && !KD.who.driver.pool ? (KD.who.driver.shop || 'Your shop') : 'Koodai';
+    $('#login').hidden = true; $('#app').hidden = false; $('#tabs').hidden = false;
+    unsub.push(KD.watch('drivers', rows => { D = rows[0] || D; if (D && D.online && !gpsId) startGps(); render(); }, [['email', '==', me]]));
+    const merge = () => { O = Object.assign({}, oA, oB); render(); };
+    unsub.push(KD.watch('orders', rows => { oA = {}; rows.forEach(r => oA[r.id] = r); merge(); }, [['driverId', '==', me]]));
+    unsub.push(KD.watch('orders', rows => { oB = {}; rows.forEach(r => oB[r.id] = r); merge(); }, [['offerDriver', '==', me]]));
+    unsub.push(KD.watch('settlements', rows => { setl = rows; render(); }, [['driverId', '==', me]]));
+  });
+  function demoPicker() {}
+
+  /* ---------------- GPS ---------------- */
+  let gpsId = null, lastSent = 0, lastPos = null, gpsState = 'off', beat = null;
+  function startGps() {
+    if (gpsId != null || !navigator.geolocation) { if (!navigator.geolocation) gpsState = 'unsupported'; return; }
+    gpsState = 'waiting';
+    gpsId = navigator.geolocation.watchPosition(p => {
+      gpsState = 'on'; const pos = { lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) };
+      const moved = !lastPos || KL.km(lastPos, pos) > 0.05;
+      if (now() - lastSent > C.locationEverySeconds * 1000 && moved || now() - lastSent > 60000) { lastSent = now(); lastPos = pos; KD.update('drivers', me, { lat: pos.lat, lng: pos.lng, acc: Math.round(p.coords.accuracy), seenAt: now() }); }
+      paintGps();
+    }, err => { gpsState = err.code === 1 ? 'blocked' : 'error'; paintGps(); }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
+    beat = setInterval(() => { if (D && D.online) KD.update('drivers', me, { seenAt: now() }); }, 120000);
+  }
+  function stopGps() { if (gpsId != null && navigator.geolocation) navigator.geolocation.clearWatch(gpsId); gpsId = null; clearInterval(beat); gpsState = 'off'; }
+  function paintGps() { const g = $('#gps'); if (g) g.innerHTML = gpsLabel(); }
+  const gpsLabel = () => ({ on: '<span style="color:var(--ok)">● GPS on</span>', waiting: '<span class="muted">● Finding GPS…</span>', blocked: '<span style="color:var(--bad)">● Location blocked — allow it in phone settings</span>', error: '<span style="color:var(--warn)">● GPS weak</span>', unsupported: '<span class="muted">● No GPS on this device</span>', off: '<span class="muted">● GPS off</span>' }[gpsState]);
+  const myPos = () => D && D.lat != null ? { lat: D.lat, lng: D.lng } : null;
+
+  /* ---------------- alerts ---------------- */
+  let actx = null;
+  function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {} }
+  function ring() {
+    try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]); } catch (e) {}
+    try { if (actx) { [0, .35, .7].forEach(t => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(.25, actx.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + t + .3); o.start(actx.currentTime + t); o.stop(actx.currentTime + t + .3); }); } } catch (e) {}
+    try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification('New delivery offer', { body: 'Open Koodai Driver to accept', tag: 'offer' }); } catch (e) {}
+  }
+
+  /* ---------------- data helpers ---------------- */
+  const list = () => Object.values(O);
+  const offer = () => list().find(o => o.status === 'waiting' && o.offerDriver === me && o.offerExpires > now());
+  const active = () => list().filter(o => o.driverId === me && KL.ACTIVE.includes(o.status)).sort((a, b) => a.acceptedAt - b.acceptedAt);
+  const mineAll = () => list().filter(o => o.driverId === me);
+  const todayDone = () => mineAll().filter(o => o.status === 'delivered' && KL.isToday(o.deliveredAt, now()));
+
+  /* ---------------- render ---------------- */
+  function render() {
+    if (!me || !D) return;
+    $('#tabs').innerHTML = TABS.map(([k, l, i]) => `<button data-t="${k}" class="${tab === k ? 'on' : ''}">${i}${l}</button>`).join('');
+    renderFull();
+    const a = document.activeElement; if (a && $('#screen').contains(a) && a.matches('input,select,textarea')) return;
+    $('#screen').innerHTML = ({ home: Home, orders: Orders, earn: Earn, score: Score, me: Profile })[tab]();
+  }
+  $('#tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; render(); scrollTo(0, 0); } };
+
+  function Home() {
+    const done = todayDone(), act = active(), off = offer();
+    return `<div class="hdr"><div class="hello grow"><div class="av">${esc((D.name || '?')[0])}</div><div><h2>Hi, ${esc(D.name)}</h2><div id="gps">${gpsLabel()}</div></div></div><button class="sw ${D.online ? 'on' : ''}" id="onl" aria-pressed="${!!D.online}">${D.online ? 'Online' : 'Offline'}</button></div>
+    <div class="pad">
+      <div class="sum"><b style="font:700 16px Outfit,sans-serif;display:inline">Today's summary</b><div class="g"><div><b>${mineAll().filter(o => KL.isToday(o.acceptedAt, now())).length}</b>Assigned</div><div><b>${done.length}</b>Completed</div><div><b>${rs(done.reduce((s, o) => s + (+o.driverPay || 0), 0))}</b>Earnings</div></div></div>
+      ${!D.online ? '<div class="card" style="text-align:center"><b>You are offline</b><p class="muted">Go online to receive delivery offers.</p></div>' : ''}
+      ${D.disabled ? '<div class="card" style="color:var(--bad)">Your account is paused by the admin.</div>' : ''}
+      ${act.map(o => `<button class="card cur" data-job="${esc(o.id)}" style="text-align:left;cursor:pointer;width:100%"><div class="row between"><b>Current delivery · ${esc(o.id)}</b><span class="tag info">${esc(stepName(o))}</span></div><div class="muted" style="margin-top:4px">${o.status === 'picked' ? 'To ' + esc(o.customer.name) + ' · ' + esc(o.customer.address) : 'Pick up at ' + esc(o.pickup.name) + ' · ' + esc(o.pickup.address)}</div><div style="margin-top:8px;font-weight:700;color:var(--brand)">Continue →</div></button>`).join('')}
+      <div class="menu">
+        <button data-go="${off ? 'offer' : 'orders'}">New orders ${off ? '<span class="badge">1</span>' : '<span class="muted">none</span>'}</button>
+        <button data-go="orders">My deliveries <span class="muted">${mineAll().length}</span></button>
+        <button data-go="earn">Earnings &amp; payments <span class="muted">›</span></button>
+        <button data-go="score">My scorecard <span class="tag ok">${myScore().score}</span></button>
+      </div>
+    </div>`;
+  }
+  const stepName = o => ({ accepted: 'Go to pickup', arrived: 'Confirm pickup', picked: 'Deliver' }[o.status] || o.status);
+
+  function Orders() {
+    const all = mineAll().sort((a, b) => (b.acceptedAt || 0) - (a.acceptedAt || 0)).slice(0, 80);
+    const st = { accepted: ['Going to pickup', 'info'], arrived: ['At pickup', 'info'], picked: ['In transit', ''], delivered: ['Delivered', 'ok'], failed: ['Failed', 'bad'], cancelled: ['Cancelled', 'grey'] };
+    return `<div class="hdr"><h2>My deliveries</h2></div><div class="pad"><div class="card list">${all.length ? all.map(o => `<div class="it" ${KL.ACTIVE.includes(o.status) ? `data-job="${esc(o.id)}" style="cursor:pointer"` : ''}><div class="row between"><b>${esc(o.id)} · ${esc(o.customer.name)}</b><span class="tag ${(st[o.status] || ['', 'grey'])[1]}">${esc((st[o.status] || [o.status])[0])}</span></div><div class="muted">${esc(o.pickup.name)} → ${esc(o.customer.address)}</div><div class="row between muted"><span>${new Date(o.acceptedAt || o.createdAt).toLocaleDateString([], { day: 'numeric', month: 'short' })} ${tm(o.deliveredAt || o.acceptedAt)}</span><b style="color:var(--ink)">${o.status === 'delivered' ? '+' + rs(o.driverPay) : ''}</b></div></div>`).join('') : '<div class="empty">No deliveries yet.</div>'}</div></div>`;
+  }
+
+  function Earn() {
+    const d = mineAll().filter(o => o.status === 'delivered'), t0 = new Date(); t0.setHours(0, 0, 0, 0); const w0 = t0.getTime() - ((t0.getDay() + 6) % 7) * 86400000;
+    const sum = os => os.reduce((a, o) => a + (+o.driverPay || 0), 0);
+    const s = KL.settlement(mineAll(), me);
+    return `<div class="hdr"><h2>Earnings &amp; payments</h2></div><div class="pad">
+      <div class="sum"><div class="g"><div><b>${rs(sum(d.filter(o => o.deliveredAt >= t0.getTime())))}</b>Today</div><div><b>${rs(sum(d.filter(o => o.deliveredAt >= w0)))}</b>This week</div><div><b>${d.length}</b>All deliveries</div></div></div>
+      <div class="card"><h3 style="font-size:17px;margin-bottom:8px">Pending settlement</h3><div class="fees"><span>Earnings (${s.count} orders)</span><b>${rs(s.earnings)}</b><span>Cash you collected</span><b>− ${rs(s.cashHeld)}</b><span style="font-weight:700">${s.net >= 0 ? '' + PAYER + ' pays you' : 'You hand over'}</span><b style="font-size:18px;color:${s.net >= 0 ? 'var(--ok)' : 'var(--bad)'}">${rs(Math.abs(s.net))}</b></div></div>
+      <div class="card list"><h3 style="font-size:17px">Payment history</h3>${setl.length ? setl.slice().sort((a, b) => b.at - a.at).map(x => `<div class="it row between"><span>${new Date(x.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}<div class="muted">${x.count} orders${x.note ? ' · ' + esc(x.note) : ''}</div></span><b>${x.net >= 0 ? 'Paid ' + rs(x.net) : 'Handed ' + rs(-x.net)}</b></div>`).join('') : '<div class="empty">No settlements yet.</div>'}</div></div>`;
+  }
+
+  // Local history plus acceptance rate from the admin (drivers can't see offers they rejected)
+  function myScore() {
+    const sc = KL.scorecard(list(), me, C);
+    if (D.stats && D.stats.acceptance != null) { sc.acceptance = Math.min(sc.acceptance, D.stats.acceptance); sc.score = Math.round(sc.acceptance * .3 + sc.ontime * .3 + sc.proof * .2 + sc.rating / 5 * 100 * .2); }
+    return sc;
+  }
+  function Score() {
+    const sc = myScore(), a = Math.PI * (1 - sc.score / 100);
+    const x = 100 + 80 * Math.cos(a), y = 100 - 80 * Math.sin(a);
+    return `<div class="hdr"><h2>My scorecard</h2></div><div class="pad"><div class="card"><div class="gauge"><svg width="220" height="130" viewBox="0 0 200 115"><path d="M20 100A80 80 0 0 1 180 100" stroke="#e6e3f3" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M20 100A80 80 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" stroke="var(--ok)" stroke-width="16" fill="none" stroke-linecap="round"/></svg><b>${sc.score}<small style="font-size:16px;color:var(--mute)">/100</small></b></div><p class="muted" style="text-align:center;margin:0">Driver score</p></div>
+      <div class="card list">${[['Acceptance rate', sc.acceptance + '%'], ['On-time delivery (' + C.onTimeMinutes + ' min)', sc.ontime + '%'], ['Proof of delivery', sc.proof + '%'], ['Customer rating', sc.rating + ' ★' + (sc.ratings ? '' : ' (no ratings yet)')], ['Deliveries completed', sc.delivered]].map(([l, v]) => `<div class="it row between"><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('')}</div>
+      <p class="muted">Accept more offers, deliver on time and always take proof to raise your score. Higher scores keep your priority in your fence.</p></div>`;
+  }
+
+  function Profile() {
+    return `<div class="hdr"><h2>Profile</h2></div><div class="pad"><div class="card"><div class="hello"><div class="av">${esc((D.name || '?')[0])}</div><div><h3>${esc(D.name)}</h3><div class="muted">${esc(D.code || '')} · ${esc(D.vehicle || '')}</div></div></div>
+      <div class="list" style="margin-top:10px">${[['Mobile', D.phone], ['Email', D.email], ['Location', gpsState], ['App mode', KD.mode === 'live' ? 'Live' : 'Demo']].map(([l, v]) => `<div class="it row between"><span class="muted">${l}</span><b>${esc(v || '')}</b></div>`).join('')}</div></div>
+      ${'Notification' in window && Notification.permission !== 'granted' ? '<button class="btn block" id="notif">Allow offer notifications</button>' : ''}
+      <button class="btn bad block" id="out">Sign out</button></div>`;
+  }
+
+  $('#screen').addEventListener('click', async e => {
+    const j = e.target.closest('[data-job]'); if (j) { jobId = j.dataset.job; step = null; renderFull(); return; }
+    const g = e.target.closest('[data-go]'); if (g) { if (g.dataset.go === 'offer') renderFull(); else { tab = g.dataset.go; render(); } return; }
+    if (e.target.closest('#onl')) { unlockAudio(); const on = !D.online; if (on) startGps(); else stopGps(); await KD.update('drivers', me, { online: on, seenAt: now() }); return; }
+    if (e.target.closest('#out')) { if (D.online) await KD.update('drivers', me, { online: false }); KD.signOut(); return; }
+    if (e.target.closest('#notif')) { try { await Notification.requestPermission(); } catch (err) {} render(); }
+  });
+
+  /* ---------------- full-screen flows ---------------- */
+  let offerTimer = null, jm = null;
+  function renderFull() {
+    const off = offer(), full = $('#full');
+    if (off) {
+      const key = 'offer:' + off.id;
+      if (fullKey !== key) {
+        fullKey = key; if (lastOffer !== off.id) { lastOffer = off.id; ring(); }
+        const dp = KL.km(myPos(), off.pickup), dd = KL.km(off.pickup, off.customer), tot = (isFinite(dp) ? dp : 0) + (isFinite(dd) ? dd : 0);
+        full.innerHTML = `<div class="hdr"><h2>New delivery offer</h2><span class="timer" id="cd"></span></div><div class="pad">
+          <div class="card"><b style="font-size:17px">Order #${esc(off.id)}</b></div>
+          <div class="card"><div class="place"><div class="ic" style="background:#fff1d1">🏪</div><div><div class="muted">Pickup from</div><b>${esc(off.pickup.name)}</b><div class="muted">${esc(off.pickup.address)}</div></div></div>
+          <hr style="border:0;border-top:1px dashed var(--line);margin:12px 0"><div class="place"><div class="ic" style="background:#fde3e3">📍</div><div><div class="muted">Deliver to</div><b>${esc(off.customer.name)}</b><div class="muted">${esc(off.customer.address)}</div></div></div>
+          <div class="row" style="margin-top:12px;gap:18px"><span>↔ <b>${tot ? tot.toFixed(1) + ' km' : '–'}</b></span><span>⏱ <b>${tot ? Math.max(5, Math.round(tot * 1.3 / 25 * 60) + 5) + ' min' : '–'}</b></span><span>${off.payMode === 'prepaid' ? 'Prepaid' : 'Collect ' + rs(off.amount)}</span></div></div>
+          <div class="card fees"><span>Delivery fee</span><b>${rs(off.fee)}</b><span style="font-weight:700">Your earning</span><b style="font-size:20px;color:var(--ok)">${rs(off.driverPay)}</b></div>
+          <button class="btn ok block flash" id="acc" style="min-height:56px;font-size:18px">Accept</button><button class="btn bad block" id="rej">Reject</button></div>`;
+        full.hidden = false; scrollTo(0, 0);
+        $('#acc').onclick = async () => { const o = O[off.id]; if (!o || o.offerDriver !== me || o.offerExpires < now()) { KD.alert('Offer expired'); return; } $('#acc').disabled = true; await KD.update('orders', off.id, { status: 'accepted', driverId: me, acceptedAt: now(), offerDriver: '', offerExpires: 0 }); jobId = off.id; step = null; fullKey = ''; renderFull(); };
+        $('#rej').onclick = async () => { $('#rej').disabled = true; await KD.update('orders', off.id, { offerDriver: '', offerExpires: 0 }, { tried: { driverId: me, result: 'rejected', at: now() } }); fullKey = ''; renderFull(); };
+        clearInterval(offerTimer); const paint = () => { const s = Math.max(0, Math.ceil((off.offerExpires - now()) / 1000)); const c = $('#cd'); if (c) c.textContent = '00:' + String(s).padStart(2, '0'); if (s <= 0) { clearInterval(offerTimer); fullKey = ''; renderFull(); } }; paint(); offerTimer = setInterval(paint, 500);
+      }
+      return;
+    }
+    clearInterval(offerTimer);
+    const o = jobId && O[jobId];
+    if (!o || !(KL.ACTIVE.includes(o.status) || step === 'done')) { if (fullKey) { fullKey = ''; full.hidden = true; full.innerHTML = ''; jm = null; render(); } jobId = step === 'done' ? jobId : null; return; }
+    const key = 'job:' + o.id + ':' + o.status + ':' + (step || '');
+    if (fullKey === key) { updateJob(o); return; }
+    fullKey = key; full.hidden = false; scrollTo(0, 0);
+    if (step === 'done') return doneScreen(o);
+    if (o.status === 'accepted') return goScreen(o, 'pickup');
+    if (o.status === 'arrived') return pickupScreen(o);
+    if (o.status === 'picked' && step === 'proof') return proofScreen(o);
+    if (o.status === 'picked' && step === 'fail') return failScreen(o);
+    if (o.status === 'picked') return goScreen(o, 'drop');
+  }
+  const closeJob = () => { jobId = null; step = null; fullKey = ''; $('#full').hidden = true; $('#full').innerHTML = ''; jm = null; render(); };
+  const navUrl = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=two-wheeler`;
+  const hdr = t => `<div class="hdr"><button class="back" id="bk" aria-label="Back">←</button><h2>${esc(t)}</h2></div>`;
+
+  function goScreen(o, which) {
+    const P = which === 'pickup' ? o.pickup : o.customer;
+    $('#full').innerHTML = hdr(which === 'pickup' ? 'Go to pickup' : 'Deliver order') + `<div class="jobmap"><div class="map" id="jmap"></div></div><div class="pad">
+      <div class="card"><div class="place"><div class="ic" style="background:${which === 'pickup' ? '#fff1d1' : '#fde3e3'}">${which === 'pickup' ? '🏪' : '📍'}</div><div class="grow"><div class="muted">${which === 'pickup' ? 'Pickup from' : 'Deliver to'}</div><b>${esc(which === 'pickup' ? P.name : o.customer.name)}</b><div class="muted">${esc(P.address)}${which === 'drop' && o.customer.pin ? ' · ' + esc(o.customer.pin) : ''}</div></div></div>
+      <div class="row" style="margin-top:10px" id="jeta"></div>${which === 'drop' ? `<div class="muted" style="margin-top:6px">${esc(o.items || '')} · ${o.payMode === 'prepaid' ? 'Prepaid' : '<b style="color:var(--bad)">Collect ' + rs(o.amount) + '</b>'}</div>` : ''}</div>
+      ${P.lat != null ? `<a class="btn p block" href="${esc(navUrl(P))}" target="_blank" rel="noopener" style="min-height:52px">➤ Navigate</a>` : '<p class="muted">No map location — use the address.</p>'}
+      <div class="row"><a class="btn grow" href="tel:${esc(which === 'pickup' ? P.phone || '' : o.customer.phone)}">📞 Call ${which === 'pickup' ? 'store' : 'customer'}</a></div>
+      <button class="btn ok block" id="next" style="min-height:52px">${which === 'pickup' ? 'Arrived at pickup' : 'Reached customer — complete delivery'}</button>
+      ${which === 'drop' ? '<button class="btn bad block" id="fail">Can\'t deliver</button>' : ''}</div>`;
+    $('#bk').onclick = closeJob;
+    jm = KM.create($('#jmap'), { z: 14 }); jm.size();
+    updateJob(o, true);
+    $('#next').onclick = async () => { if (which === 'pickup') await KD.update('orders', o.id, { status: 'arrived', arrivedAt: now() }); else { step = 'proof'; fullKey = ''; renderFull(); } };
+    const fl = $('#fail'); if (fl) fl.onclick = () => { step = 'fail'; fullKey = ''; renderFull(); };
+  }
+  function updateJob(o, first) {
+    const P = ['accepted', 'arrived'].includes(o.status) ? o.pickup : o.customer, me2 = myPos();
+    const e = $('#jeta'); if (e) { const d = KL.km(me2, P); e.innerHTML = isFinite(d) ? `<span>📍 <b>${d.toFixed(1)} km</b></span><span>⏱ <b>${KL.etaMin(me2, P)} min</b></span>` : '<span class="muted">Waiting for your GPS position…</span>'; }
+    if (jm && jm.ok && $('#jmap')) { jm.points([Object.assign({ color: P === o.pickup ? '#5a2ee0' : '#e5402b', label: P.name || o.customer.name }, P)]); jm.drivers(D ? [D] : [], now()); jm.route(me2, P); if (first) jm.fit([me2, P], 50); }
+  }
+
+  function pickupScreen(o) {
+    $('#full').innerHTML = hdr('Confirm pickup') + `<div class="pad" style="text-align:center">
+      <div style="font-size:64px">📦</div><h3>Pick up the order from<br>${esc(o.pickup.name)}</h3><p class="muted">${esc(o.items || '')}</p>
+      <div class="card"><p style="margin-top:0"><b>Enter pickup OTP</b><br><span class="muted">Ask the store for the 4-digit code</span></p><div class="otpbox" id="ob">${[0, 1, 2, 3].map(i => `<input inputmode="numeric" maxlength="1" aria-label="Digit ${i + 1}">`).join('')}</div><p id="oMsg" class="muted"></p></div>
+      <button class="btn p block" id="cp" style="min-height:52px">Confirm pickup</button></div>`;
+    $('#bk').onclick = closeJob; otpWire($('#ob'));
+    $('#cp').onclick = async () => { const v = otpVal($('#ob')); if (v !== String(o.pickupOtp)) { $('#oMsg').innerHTML = '<span style="color:var(--bad)">Wrong OTP. Check with the store.</span>'; return; } $('#cp').disabled = true; await KD.update('orders', o.id, { status: 'picked', pickedAt: now() }); };
+  }
+  function otpWire(box) {
+    const ins = [...box.querySelectorAll('input')];
+    ins.forEach((inp, i) => {
+      inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(-1); if (inp.value && ins[i + 1]) ins[i + 1].focus(); });
+      inp.addEventListener('keydown', e => { if (e.key === 'Backspace' && !inp.value && ins[i - 1]) ins[i - 1].focus(); });
+      inp.addEventListener('paste', e => { const t = (e.clipboardData.getData('text') || '').replace(/\D/g, ''); if (t.length >= 4) { e.preventDefault(); ins.forEach((x, k) => x.value = t[k] || ''); } });
+    });
+    setTimeout(() => ins[0].focus(), 100);
+  }
+  const otpVal = box => [...box.querySelectorAll('input')].map(i => i.value).join('');
+
+  function proofScreen(o) {
+    const cod = o.payMode !== 'prepaid';
+    $('#full').innerHTML = hdr('Delivery proof') + `<div class="pad">
+      ${cod ? `<div class="card" style="border:2px solid var(--bad);background:#fff6f6"><div class="muted" style="color:var(--bad);font-weight:700">${o.payMode === 'cod' ? 'CASH ON DELIVERY' : 'PAYMENT ON DELIVERY'}</div><div style="font:800 30px Outfit,sans-serif;margin:2px 0 8px">Collect ${rs(o.amount)}</div>
+        <div class="two"><label class="muted">Amount received ₹<input id="camt" type="number" inputmode="decimal" value="${esc(o.amount)}"></label><label class="muted">Paid by<select id="cmode"><option value="cash" ${o.payMode !== 'upi' ? 'selected' : ''}>Cash</option><option value="upi" ${o.payMode === 'upi' ? 'selected' : ''}>UPI</option></select></label></div>
+        <div class="qr" id="qr"></div><p class="muted" id="qrn" style="text-align:center;margin:0"></p>
+        <label style="display:flex;flex-wrap:nowrap;margin-top:10px;font-weight:700;font-size:16px;color:var(--ink,#111);align-items:flex-start;gap:10px;cursor:pointer;background:#fff;border:1px solid #f1c4c4;border-radius:12px;padding:12px"><input type="checkbox" id="cgot" style="width:26px;height:26px;min-height:0;flex:none;margin:0;padding:0"><span id="cgotTxt" style="flex:1">I have received ${rs(o.amount)} in cash from the customer</span></label>
+        <p class="muted" id="cshort" style="color:var(--bad);margin:6px 0 0" hidden></p></div>` : ''}
+      <div class="tabs" style="display:flex;background:#f1eff9;border-radius:10px;padding:4px">${[['otp', 'OTP'], ['photo', 'Photo'], ['sig', 'Signature']].map(([k, l], i) => `<button data-pt="${k}" class="btn ghost grow ${i ? '' : 'p'}" style="min-height:40px">${l}</button>`).join('')}</div>
+      <div data-pp="otp" class="card" style="text-align:center"><b>Enter customer OTP</b><p class="muted" style="margin-top:2px">The customer received it on WhatsApp / SMS</p><div class="otpbox" id="ob">${[0, 1, 2, 3].map(i => `<input inputmode="numeric" maxlength="1" aria-label="Digit ${i + 1}">`).join('')}</div><p id="oMsg" class="muted"></p></div>
+      <div data-pp="photo" class="card photo" hidden><b>Photo of the delivered package</b><input type="file" accept="image/*" capture="environment" id="ph" style="margin-top:8px"><div id="phv"></div></div>
+      <div data-pp="sig" class="card" hidden><div class="row between"><b>Customer signature</b><button class="btn sm" id="sclr">Clear</button></div><canvas class="sig" id="sig" width="600" height="240" style="margin-top:8px"></canvas></div>
+      <label class="muted">Remarks (optional)<input id="rem" placeholder="Delivered successfully"></label>
+      <p id="pErr" style="color:var(--bad);margin:0"></p>
+      <button class="btn p block" id="done" style="min-height:52px">Complete delivery</button></div>`;
+    $('#bk').onclick = () => { step = null; fullKey = ''; renderFull(); };
+    otpWire($('#ob'));
+    $('#full').querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { $('#full').querySelectorAll('[data-pt]').forEach(x => x.classList.toggle('p', x === b)); $('#full').querySelectorAll('[data-pp]').forEach(p => p.hidden = p.dataset.pp !== b.dataset.pt); });
+    let photo = '';
+    $('#ph').onchange = async e => { const f = e.target.files[0]; if (!f) return; photo = await shrink(f, 640, .5).catch(() => ''); $('#phv').innerHTML = photo ? `<img src="${photo}" alt="Delivery photo">` : '<p class="muted">Could not read that photo.</p>'; };
+    const cv = $('#sig'), cx = cv.getContext('2d'); let drawn = false, dn = false;
+    cx.lineWidth = 3; cx.lineCap = 'round'; cx.strokeStyle = '#17142b';
+    const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+    cv.onpointerdown = e => { dn = true; cv.setPointerCapture(e.pointerId); cx.beginPath(); cx.moveTo(...pt(e)); };
+    cv.onpointermove = e => { if (!dn) return; cx.lineTo(...pt(e)); cx.stroke(); drawn = true; };
+    cv.onpointerup = () => dn = false;
+    $('#sclr').onclick = () => { cx.clearRect(0, 0, cv.width, cv.height); drawn = false; };
+    const qr = () => { const box = $('#qr'); if (!box) return; box.innerHTML = ''; $('#qrn').textContent = ''; if ($('#cmode').value !== 'upi') return; const U = o.upi && o.upi.id ? o.upi : C.upi; if (!U || !U.id) { $('#qrn').textContent = 'No UPI ID is set for this shop. Ask the shop to add it in Delivery admin → Settings.'; return; } const link = `upi://pay?pa=${encodeURIComponent(U.id)}&pn=${encodeURIComponent(U.name || C.brand)}&am=${encodeURIComponent($('#camt').value)}&cu=INR&tn=${encodeURIComponent(o.id)}`; if (window.QRCode) new QRCode(box, { text: link, width: 190, height: 190 }); $('#qrn').textContent = 'Customer scans with GPay / PhonePe / Paytm · ' + U.id; };
+    const cashTxt = () => {
+      if (!cod) return;
+      const amt = +$('#camt').value || 0, mode = $('#cmode').value;
+      $('#cgotTxt').textContent = mode === 'upi' ? `I have checked the customer's UPI payment of ${rs(amt)} reached ${PAYER}` : `I have received ${rs(amt)} in cash from the customer`;
+      const short = amt < (+o.amount || 0);
+      $('#cshort').hidden = !short;
+      $('#cshort').textContent = short ? `${rs((+o.amount || 0) - amt)} less than the bill. Write the reason in Remarks.` : '';
+    };
+    if (cod) { $('#cmode').onchange = () => { qr(); cashTxt(); }; $('#camt').oninput = () => { qr(); cashTxt(); }; qr(); cashTxt(); }
+    $('#done').onclick = async () => {
+      const otpOk = otpVal($('#ob')) === String(o.deliveryOtp);
+      if (otpVal($('#ob')).length === 4 && !otpOk) { $('#pErr').textContent = 'OTP does not match.'; return; }
+      if (!otpOk && !photo && !drawn) { $('#pErr').textContent = 'Enter the customer OTP, or add a photo or signature.'; return; }
+      if (cod) {
+        const amt = +$('#camt').value;
+        if (!(amt >= 0) || $('#camt').value === '') { $('#pErr').textContent = 'Enter the amount you received.'; return; }
+        if (!$('#cgot').checked) { $('#pErr').textContent = $('#cmode').value === 'upi' ? 'Tick the box after checking the UPI payment.' : 'Collect the cash and tick the box to confirm.'; $('#cgot').focus(); return; }
+        if (amt < (+o.amount || 0) && !$('#rem').value.trim()) { $('#pErr').textContent = 'Amount is less than the bill. Write the reason in Remarks.'; $('#rem').focus(); return; }
+        if (amt > (+o.amount || 0) * 2 + 100) { $('#pErr').textContent = 'That amount looks too high. Check it again.'; return; }
+      }
+      $('#done').disabled = true;
+      const proof = { otp: otpOk, photo: photo || '', signature: drawn ? cv.toDataURL('image/png') : '', remarks: $('#rem').value.trim(), at: now(), lat: D.lat == null ? null : D.lat, lng: D.lng == null ? null : D.lng };
+      const up = { status: 'delivered', deliveredAt: now(), proof };
+      if (cod) up.collected = { amount: +$('#camt').value || 0, mode: $('#cmode').value };
+      step = 'done';
+      try { await KD.update('orders', o.id, up); fullKey = ''; renderFull(); }
+      catch (err) { step = 'proof'; $('#pErr').textContent = 'Could not save: ' + err.message; $('#done').disabled = false; }
+    };
+  }
+  function shrink(file, max, q) { return new Promise((ok, no) => { const img = new Image(); img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); ok(c.toDataURL('image/jpeg', q)); }; img.onerror = no; img.src = URL.createObjectURL(file); }); }
+
+  function failScreen(o) {
+    $('#full').innerHTML = hdr("Can't deliver") + `<div class="pad"><div class="card form"><label>Reason<select id="fr"><option>Customer not reachable</option><option>Customer not at home</option><option>Wrong address</option><option>Customer refused</option><option>Payment not made</option><option>Other</option></select></label><label>Note<input id="fn"></label></div><p class="muted">The admin will see this and arrange a return or re-delivery.</p><button class="btn bad block" id="fgo">Mark as failed</button></div>`;
+    $('#bk').onclick = () => { step = null; fullKey = ''; renderFull(); };
+    $('#fgo').onclick = async () => { await KD.update('orders', o.id, { status: 'failed', failReason: $('#fr').value + ($('#fn').value ? ' — ' + $('#fn').value : ''), failedAt: now() }); closeJob(); };
+  }
+  function doneScreen(o) {
+    $('#full').innerHTML = `<div class="pad" style="text-align:center;min-height:80vh;align-content:center"><div style="font-size:72px">✅</div><h2 style="font-size:26px">Delivered!</h2><p class="muted">${esc(o.id)} · ${esc(o.customer.name)}</p><div class="card"><div class="muted">You earned</div><div class="big" style="color:var(--ok)">${rs(o.driverPay)}</div>${o.collected ? `<div class="muted">Collected ${rs(o.collected.amount)} by ${esc(o.collected.mode)}</div>` : ''}</div><button class="btn p block" id="home">Back to home</button></div>`;
+    $('#home').onclick = closeJob;
+  }
+
+  setInterval(() => { if (me && D) renderFull(); }, 1000);
+
+  /* Demo mode only: no admin screen may be open, so the driver app also runs dispatch locally. */
+  if (KD.mode === 'demo') {
+    const A = { orders: [], drivers: [], fences: [] }; let busy = false;
+    Object.keys(A).forEach(c => KD.watch(c, rows => A[c] = rows));
+    setInterval(async () => {
+      if (busy || !me || (localStorage.getItem('koodai:auto') || '1') !== '1') return; busy = true;
+      try { for (const p of KL.planDispatch(A.orders, A.drivers, A.fences, now(), C)) await KD.update('orders', p.id, p.patch, p.push ? { tried: p.push } : null); } catch (e) {} finally { busy = false; }
+    }, 3000);
+  }
+})();
+
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
