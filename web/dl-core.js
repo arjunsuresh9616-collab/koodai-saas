@@ -5,15 +5,15 @@
    Rules like offer time come from each shop's delivery settings after sign-in (see delivery.html).
    ===================================================================== */
 window.KOODAI_CONFIG = {
-  brand: 'Koodai',
-  appName: 'Koodai Delivery',
+  brand: 'Siragu',
+  appName: 'Siragu Delivery',
   offerSeconds: 60,          // how long a driver has to accept a new order
   maxPriorityDrivers: 5,     // drivers per fence, in priority order
   maxActivePerDriver: 3,     // a driver gets no new offer above this many open orders
   fallbackNearestKm: 5,      // when no fence driver accepts, offer to nearest online driver within this distance (0 = off)
   onTimeMinutes: 45,         // an order is "on time" if delivered within this many minutes of creation
   locationEverySeconds: 15,  // how often the driver app sends its GPS position
-  upi: { id: '', name: 'Koodai' }, // UPI ID for collecting cash-on-delivery by QR
+  upi: { id: '', name: 'Siragu' }, // UPI ID for collecting cash-on-delivery by QR
   mapCenter: [13.105, 80.18]
 };
 

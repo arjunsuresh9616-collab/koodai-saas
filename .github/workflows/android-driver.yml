@@ -1,7 +1,7 @@
-# Builds the separate Koodai Driver Android app (APK) every time you push changes.
-# It is the same driver.html page as the website, packed as its own app ("Koodai Driver").
-# Download it from the repo's "Releases" (Koodai Driver Android app).
-name: Build Koodai Driver app
+# Builds the separate Siragu Driver Android app (APK) every time you push changes.
+# It is the same driver.html page as the website, packed as its own app ("Siragu Driver").
+# Download it from the repo's "Releases" (Siragu Driver Android app).
+name: Build Siragu Driver app
 
 on:
   push:
@@ -33,7 +33,7 @@ jobs:
           cat > capacitor.config.json <<'JSON'
           {
             "appId": "in.koodai.driver",
-            "appName": "Koodai Driver",
+            "appName": "Siragu Driver",
             "webDir": "driver-www",
             "server": { "androidScheme": "https" },
             "android": { "allowMixedContent": false }
@@ -51,7 +51,7 @@ jobs:
             dir=android/app/src/main/res/mipmap-${d%%:*}
             mkdir -p $dir
             for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
-              convert web/icons/driver-512.png -resize ${d##*:}x${d##*:} $dir/$f.png
+              convert web/icons/siragu-512.png -resize ${d##*:}x${d##*:} $dir/$f.png
             done
           done
       - name: Copy web app into Android
@@ -60,16 +60,16 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Koodai-Driver.apk
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Siragu-Driver.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Koodai-Driver-android
-          path: Koodai-Driver.apk
+          name: Siragu-Driver-android
+          path: Siragu-Driver.apk
       - name: Publish to Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-driver-latest
-          name: Koodai Driver Android app (latest)
-          body: Install Koodai-Driver.apk on drivers' Android phones. Built from commit ${{ github.sha }}.
-          files: Koodai-Driver.apk
+          name: Siragu Driver Android app (latest)
+          body: Install Siragu-Driver.apk on drivers' Android phones. Built from commit ${{ github.sha }}.
+          files: Siragu-Driver.apk
           make_latest: false

@@ -1,39 +1,39 @@
 {
-  "name": "Koodai Driver",
-  "short_name": "Koodai Driver",
-  "description": "Koodai Driver: accept delivery offers, navigate, confirm pickup and delivery, and see earnings.",
+  "name": "Siragu Driver",
+  "short_name": "Siragu Driver",
+  "description": "Siragu Driver: accept delivery offers, navigate, confirm pickup and delivery, and see earnings.",
   "id": "koodai-driver",
   "start_url": "driver.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f5f4fb",
-  "theme_color": "#5a2ee0",
+  "background_color": "#ffffff",
+  "theme_color": "#16408F",
   "categories": [
     "business",
     "productivity"
   ],
   "icons": [
     {
-      "src": "icons/driver-192.png",
+      "src": "icons/siragu-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/driver-512.png",
+      "src": "icons/siragu-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/driver-maskable-192.png",
+      "src": "icons/siragu-maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/driver-maskable-512.png",
+      "src": "icons/siragu-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

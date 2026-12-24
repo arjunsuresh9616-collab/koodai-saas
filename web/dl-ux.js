@@ -19,7 +19,7 @@
     document.documentElement.dataset.dl = dark ? 'dark' : 'light';
     document.querySelectorAll('.uxth button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
     const tb = document.getElementById('uxThBtn'); if (tb) tb.innerHTML = dark ? '☀️' : '🌙';
-    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0f0c1d' : (APP === 'driver' ? '#5a2ee0' : '#2a1a6e');
+    const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0f0c1d' : (APP === 'driver' ? '#16408F' : '#0B2A5B');
   }
   window.dlTheme = setT;
   try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => getT() === 'auto' && setT('auto')); } catch (e) {}
@@ -87,7 +87,7 @@
   /* ---------- confetti (driver: delivered!) ---------- */
   function confetti() {
     const c = document.createElement('canvas'); c.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
-    const x = c.getContext('2d'), cols = ['#5a2ee0', '#22c55e', '#f5b700', '#ef4444', '#3b82f6'];
+    const x = c.getContext('2d'), cols = ['#16408F', '#22c55e', '#f5b700', '#ef4444', '#3b82f6'];
     const P = Array.from({ length: 120 }, () => ({ x: c.width / 2, y: c.height * .35, vx: (Math.random() - .5) * 14, vy: -Math.random() * 14 - 4, r: Math.random() * 6 + 4, c: cols[Math.random() * 5 | 0], a: Math.random() * 6 }));
     let n = 0; (function f() { x.clearRect(0, 0, c.width, c.height); P.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .45; p.a += .2; x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); }); if (++n < 110) requestAnimationFrame(f); else c.remove(); })();
   }
@@ -119,7 +119,7 @@
     css(`
     #screen>*{animation:uxIn .22s ease-out both}
     .hdr{position:sticky;top:0;z-index:20;backdrop-filter:blur(10px)}
-    .sum{border-radius:24px!important;padding:20px!important;background:radial-gradient(400px 160px at 100% 0,rgba(255,255,255,.25),transparent 60%),linear-gradient(135deg,#4c1fd6,#7b4dff 60%,#9a6bff)!important;box-shadow:0 14px 30px rgba(90,46,224,.35)}
+    .sum{border-radius:24px!important;padding:20px!important;background:radial-gradient(420px 170px at 100% 0,rgba(247,148,29,.45),transparent 60%),linear-gradient(135deg,#0B2A5B,#16408F 60%,#2456B8)!important;box-shadow:0 14px 30px rgba(22,64,143,.35)}
     .sum .g b{font-size:30px!important;font-weight:900;letter-spacing:-.02em}
     .sw{transform:scale(1.08);transform-origin:right center}
     .sw.on{animation:uxPulse 2s infinite}
@@ -130,9 +130,9 @@
     .menu button[data-go=offer]::before,.menu button[data-go=orders]:first-child::before{content:"🛎️";background:#fff1d1}
     .menu button[data-go=orders]:nth-child(2)::before{content:"📦";background:#e2ecff}
     .menu button[data-go=earn]::before{content:"💰";background:#dcf5e6}
-    .menu button[data-go=score]::before{content:"⭐";background:#efeafe}
+    .menu button[data-go=score]::before{content:"⭐";background:#E8EEFB}
     .menu .badge{position:absolute;top:14px;right:14px}
-    .card.cur{border-radius:22px!important;box-shadow:0 10px 26px rgba(90,46,224,.18)}
+    .card.cur{border-radius:22px!important;box-shadow:0 10px 26px rgba(22,64,143,.18)}
     #cd{animation:uxBeat 1s infinite}
     @keyframes uxBeat{50%{transform:scale(1.08)}}
     .uxst{display:flex;gap:6px;padding:10px 16px 2px;align-items:center}
@@ -182,7 +182,7 @@
     css(`
     #main>*{animation:uxIn .22s ease-out both}
     .top{position:sticky;top:0;z-index:30;backdrop-filter:blur(12px)}
-    .kpi{transition:transform .15s,box-shadow .15s}.kpi:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(42,26,110,.12)}
+    .kpi{transition:transform .15s,box-shadow .15s}.kpi:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(11,42,91,.12)}
     .kpi b{font-size:28px!important;font-weight:900!important;letter-spacing:-.02em}
     #uxLive{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--mute);white-space:nowrap}
     #uxLive i{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:uxPulse 2s infinite}
@@ -190,7 +190,7 @@
     .uxsb kbd{font:inherit;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 5px}
     .uxchips{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px;scrollbar-width:none}
     .uxchips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:30px;padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-    .uxchips button.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 6px 14px rgba(90,46,224,.3)}
+    .uxchips button.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 6px 14px rgba(22,64,143,.3)}
     .uxchips b{margin-left:4px;opacity:.8}
     #uxS{position:fixed;inset:0;z-index:9990;background:rgba(15,12,29,.55);display:flex;justify-content:center;align-items:flex-start;padding-top:9vh}
     .uxP{background:var(--card);color:var(--ink);width:min(620px,94vw);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.4);overflow:hidden;animation:uxIn .15s}
@@ -200,8 +200,8 @@
     .uxRi{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;color:var(--ink);text-align:left;font:inherit;padding:10px 12px;border-radius:12px;cursor:pointer}
     .uxRi.on,.uxRi:hover{background:var(--soft)}.uxRi .ic{width:36px;height:36px;border-radius:10px;background:var(--soft);display:grid;place-items:center;flex:none}
     .uxRi span{flex:1;min-width:0}.uxRi small{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.uxRi em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--mute)}
-    #login{background:radial-gradient(800px 400px at 50% -10%,rgba(123,77,255,.35),transparent 60%),radial-gradient(500px 300px at 100% 100%,rgba(34,197,94,.15),transparent 60%),var(--bg)!important}
-    #login .card{box-shadow:0 24px 60px rgba(42,26,110,.18);border-radius:24px}
+    #login{background:radial-gradient(800px 400px at 50% -10%,rgba(22,64,143,.30),transparent 60%),radial-gradient(500px 300px at 100% 100%,rgba(247,148,29,.20),transparent 60%),var(--bg)!important}
+    #login .card{box-shadow:0 24px 60px rgba(11,42,91,.18);border-radius:24px}
     #uxBN,#uxMore{display:none}
     @media(max-width:860px){
       #menuBtn,#who,#outBtn,#backBtn{display:none!important}

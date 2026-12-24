@@ -1,39 +1,39 @@
 {
-  "name": "Koodai Delivery Admin",
-  "short_name": "Delivery Admin",
-  "description": "Koodai Delivery Admin: drivers, fences, live orders, settlements. For the Koodai super admin only.",
+  "name": "Siragu Delivery Admin",
+  "short_name": "Siragu Admin",
+  "description": "Siragu Delivery Admin: drivers, fences, live orders, settlements. For the Koodai super admin only.",
   "id": "koodai-delivery-admin",
   "start_url": "delivery.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f5f4fb",
-  "theme_color": "#2a1a6e",
+  "background_color": "#ffffff",
+  "theme_color": "#0B2A5B",
   "categories": [
     "business",
     "productivity"
   ],
   "icons": [
     {
-      "src": "icons/dadmin-192.png",
+      "src": "icons/siragu-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/dadmin-512.png",
+      "src": "icons/siragu-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icons/dadmin-maskable-192.png",
+      "src": "icons/siragu-maskable-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icons/dadmin-maskable-512.png",
+      "src": "icons/siragu-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

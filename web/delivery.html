@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Koodai Delivery admin</title>
+<title>Siragu Delivery Admin</title>
 <meta name="claude:search" content="Delivery admin console: dashboard with live map, orders with pickup and delivery OTPs, location fences with up to five priority drivers, auto-dispatch, driver scorecards, settlements and reports. Purple sidebar layout like a logistics control panel.">
 <link rel="manifest" href="delivery.webmanifest">
-<link rel="icon" href="icons/dadmin-192.png">
-<link rel="apple-touch-icon" href="icons/dadmin-192.png">
-<meta name="theme-color" content="#2a1a6e">
+<link rel="icon" href="icons/siragu-192.png">
+<link rel="apple-touch-icon" href="icons/siragu-192.png">
+<meta name="theme-color" content="#0B2A5B">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
 [hidden]{display:none!important}
 :root{
-  --brand:#5a2ee0;--brand2:#7b4dff;--brandInk:#fff;--side:#2a1a6e;
-  --bg:#f5f4fb;--card:#fff;--ink:#17142b;--mute:#6c6887;--line:#e6e3f3;--soft:#efeafe;
+  --brand:#16408F;--brand2:#2456B8;--brandInk:#fff;--side:#0B2A5B;
+  --bg:#f5f4fb;--card:#fff;--ink:#17142b;--mute:#6c6887;--line:#e6e3f3;--soft:#E8EEFB;
   --ok:#1f9d55;--okBg:#dcf5e6;--warn:#c27c00;--warnBg:#fff1d1;--bad:#d93a3a;--badBg:#fde3e3;--info:#2f6fe4;--infoBg:#e2ecff;
   --r:14px;--sh:0 1px 2px #1b12500d,0 6px 20px #1b125010;
   font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color-scheme:light
@@ -70,12 +70,12 @@ dialog::backdrop{background:#120a3380}
 </style>
 <style>
 body{min-height:100vh}
-#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(150deg,#2a1a6e,#5a2ee0)}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(150deg,#0B2A5B,#16408F)}
 #login .card{width:min(420px,100%);padding:28px}
 .logo{display:flex;align-items:center;gap:10px;font:800 22px Outfit,sans-serif;line-height:1.05}
 .logo svg{flex:none}
 #app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
-aside{background:linear-gradient(180deg,#2f1d7a,#22155c);color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+aside{background:linear-gradient(180deg,#0B2A5B,#071B3D);color:#fff;padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
 aside .logo{color:#fff;margin:4px 8px 22px}
 aside h4{font-size:12px;text-transform:none;color:#b7aef0;margin:16px 10px 6px;font-weight:600}
 aside a{display:flex;gap:10px;align-items:center;color:#e9e5ff;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:500;margin-bottom:2px}
@@ -136,7 +136,7 @@ main{padding:20px 22px 60px;max-width:1500px}
 
 <section id="login" hidden>
   <div class="card">
-    <div class="logo" style="color:var(--brand);margin-bottom:18px"><svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#5a2ee0"/><path d="M20 8c-5.5 0-9.5 4-9.5 9.2 0 6.8 9.5 15.3 9.5 15.3s9.5-8.5 9.5-15.3C29.5 12 25.5 8 20 8z" fill="#fff"/><circle cx="20" cy="17.5" r="3.8" fill="#5a2ee0"/></svg><span>Koodai<br>Delivery Admin</span></div>
+    <div style="text-align:center;margin-bottom:14px"><img src="icons/siragu-logo.png" alt="Siragu – Giving Local Businesses Wings" style="width:min(260px,80%);height:auto"><div class="muted" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px;margin-top:2px">Delivery Admin</div></div>
     <form class="form" id="loginForm">
       <label>Koodai super admin email<input name="email" type="email" required autocomplete="username"></label>
       <label>Password<input name="pw" type="password" required autocomplete="current-password"></label>
@@ -149,7 +149,7 @@ main{padding:20px 22px 60px;max-width:1500px}
 
 <div id="app" hidden>
   <aside id="side">
-    <div class="logo"><svg width="38" height="38" viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#7b4dff"/><path d="M20 8c-5.5 0-9.5 4-9.5 9.2 0 6.8 9.5 15.3 9.5 15.3s9.5-8.5 9.5-15.3C29.5 12 25.5 8 20 8z" fill="#fff"/><circle cx="20" cy="17.5" r="3.8" fill="#7b4dff"/></svg><span>Koodai<br>Delivery</span></div>
+    <div class="logo"><img src="icons/siragu-192.png" alt="" style="width:44px;height:44px;border-radius:12px;background:#fff;padding:2px"><span>Siragu<br><small style="font:600 12px Inter,sans-serif;color:#F7941D;letter-spacing:.06em;text-transform:uppercase">Delivery Admin</small></span></div>
     <nav id="nav"></nav>
   </aside>
   <div>
@@ -216,13 +216,13 @@ main{padding:20px 22px 60px;max-width:1500px}
   // Who is this: the shop admin (own shop) or the Koodai super admin (delivery.html?pool=1 = Koodai driver pool)
   let SET = {};
   KD.onAuth(async email => {
-    if (!email) { me = null; $('#app').hidden = true; $('#login').hidden = false; if (!KD._denied) $('#loginMsg').textContent = 'Koodai Delivery admin: only the Koodai super admin can sign in.'; KD._denied = false; return; }
+    if (!email) { me = null; $('#app').hidden = true; $('#login').hidden = false; if (!KD._denied) $('#loginMsg').textContent = 'Siragu Delivery Admin: only the Koodai super admin can sign in.'; KD._denied = false; return; }
     let who = null;
     try { who = await KD.rpc('dl_whoami'); } catch (e) { $('#loginMsg').textContent = e.message; return; }
     if (!who.platform) { KD._denied = true; $('#loginMsg').textContent = 'This login is not the Koodai super admin. Stores and drivers cannot open the Delivery admin.'; KD.signOut(); return; }
     KD.who = who; SET = who.pool || {}; KD.pfx = 'koodai-';
     KD.setScope({ drivers: 'business_id=is.null', fences: 'business_id=is.null', stores: 'business_id=is.null', settlements: 'business_id=is.null', orders: 'provider=eq.koodai' });
-    C.brand = 'Koodai'; $('#who').textContent = 'Koodai Delivery · ' + email;
+    C.brand = 'Siragu'; $('#who').textContent = 'Siragu Delivery · ' + email;
     applySet();
     me = email; $('#login').hidden = true; $('#app').hidden = false; start();
   });
@@ -305,7 +305,7 @@ main{padding:20px 22px 60px;max-width:1500px}
     return {
       update() {
         const t = todays();
-        $('#kp').innerHTML = kpi(ICON.orders, '#efeafe', '#5a2ee0', t.length, 'Total orders today') + kpi(ICON.dashboard, '#fff1d1', '#c27c00', S.orders.filter(o => o.status === 'waiting').length, 'Waiting for driver') + kpi(ICON.stores, '#e2ecff', '#2f6fe4', S.orders.filter(o => ['accepted', 'arrived', 'picked'].includes(o.status)).length, 'With drivers now') + kpi('✓', '#dcf5e6', '#1f9d55', t.filter(o => o.status === 'delivered').length, 'Delivered today') + kpi('✕', '#fde3e3', '#d93a3a', t.filter(o => ['failed', 'cancelled'].includes(o.status)).length, 'Failed / cancelled') + kpi('₹', '#efeafe', '#5a2ee0', rs(t.filter(o => o.status === 'delivered').reduce((a, o) => a + (+o.fee || 0), 0)), 'Delivery revenue today');
+        $('#kp').innerHTML = kpi(ICON.orders, '#E8EEFB', '#16408F', t.length, 'Total orders today') + kpi(ICON.dashboard, '#fff1d1', '#c27c00', S.orders.filter(o => o.status === 'waiting').length, 'Waiting for driver') + kpi(ICON.stores, '#e2ecff', '#2f6fe4', S.orders.filter(o => ['accepted', 'arrived', 'picked'].includes(o.status)).length, 'With drivers now') + kpi('✓', '#dcf5e6', '#1f9d55', t.filter(o => o.status === 'delivered').length, 'Delivered today') + kpi('✕', '#fde3e3', '#d93a3a', t.filter(o => ['failed', 'cancelled'].includes(o.status)).length, 'Failed / cancelled') + kpi('₹', '#E8EEFB', '#16408F', rs(t.filter(o => o.status === 'delivered').reduce((a, o) => a + (+o.fee || 0), 0)), 'Delivery revenue today');
         const open = S.orders.filter(o => KL.OPEN.includes(o.status));
         const lbl = {}; S.fences.forEach(f => lbl[f.id] = open.filter(o => o.fenceId === f.id).length + ' open');
         map.fences(S.fences, lbl, id => { location.hash = 'fences'; setTimeout(() => FencesSel(id), 50); });
@@ -369,7 +369,7 @@ main{padding:20px 22px 60px;max-width:1500px}
         const s = get('stores', f.store.value); const loc = parseLoc(f.loc.value) || pt; pt = loc;
         const fence = KL.fenceFor(f.pin.value, loc, S.fences);
         const drop = loc || (fence ? KL.centroid(fence.poly) : null);
-        mm.points([s && { lat: s.lat, lng: s.lng, color: '#5a2ee0', label: s.name }, drop && { lat: drop.lat, lng: drop.lng, label: 'Drop' }].filter(Boolean));
+        mm.points([s && { lat: s.lat, lng: s.lng, color: '#16408F', label: s.name }, drop && { lat: drop.lat, lng: drop.lng, label: 'Drop' }].filter(Boolean));
         if (!fence) { b.querySelector('#nfFence').innerHTML = '<b style="color:var(--bad)">Not serviceable</b><div class="muted">No active fence covers this PIN code or location. The order can still be created and assigned by hand.</div>'; return { fence: null, drop, s, fee: 0, pay: 0 }; }
         const km = drop && s ? KL.km(s, drop) : 0, extra = Math.max(0, km - 2);
         const fee = Math.round((+fence.fee || 0) + extra * (+fence.perKm || 0)), pay = Math.round((+fence.driverPay || 0) + extra * (+fence.perKm || 0) * .75);
@@ -478,7 +478,7 @@ main{padding:20px 22px 60px;max-width:1500px}
           if (fTab === 'overview') body = `<div class="muted">PIN codes</div><div style="margin-bottom:8px">${(f.pins || []).map(p => `<span class="tag grey">${esc(p)}</span>`).join(' ') || '<span class="muted">None — orders are matched by map boundary only</span>'}</div><div class="muted">Boundary: ${(f.poly || []).length >= 3 ? (f.poly.length + ' points') : '<b style="color:var(--bad)">not drawn</b>'}</div><div class="row" style="margin-top:10px"><button class="btn" id="fDraw">${(f.poly || []).length ? 'Redraw boundary' : 'Draw boundary'}</button><button class="btn" id="fToggle">${f.active === false ? 'Activate' : 'Pause fence'}</button><button class="btn bad" id="fDel">Delete</button></div>`;
           if (fTab === 'drivers') body = `<div class="row between"><b>Driver priority (max ${C.maxPriorityDrivers})</b></div><div class="scroll"><table><tr><th>#</th><th>Driver</th><th>Status</th><th class="n">Active</th><th></th></tr>${pr.map((id, i) => { const d = get('drivers', id); return `<tr><td><span class="prio">${i + 1}</span></td><td>${d ? esc(d.name) + ' <span class="muted">(' + esc(d.code || '') + ')</span>' : '<span class="muted">Removed driver</span>'}</td><td>${d ? stateTag(driverState(d)) : ''}</td><td class="n">${KL.openLoad(S.orders, id)}</td><td style="white-space:nowrap"><button class="btn sm" data-up="${i}" aria-label="Move up">↑</button> <button class="btn sm" data-down="${i}" aria-label="Move down">↓</button> <button class="btn sm bad" data-rm="${i}" aria-label="Remove">✕</button></td></tr>`; }).join('') || '<tr><td colspan="5" class="empty">No drivers assigned</td></tr>'}</table></div>
             ${pr.length < C.maxPriorityDrivers ? `<div class="row" style="margin-top:10px"><select id="fAssignSel" class="grow"><option value="">Choose a driver…</option>${S.drivers.filter(d => !pr.includes(d.id) && d.disabled !== true).map(d => `<option value="${esc(d.id)}">${esc(d.name)} (${esc(d.code || '')})</option>`).join('')}</select><button class="btn p" id="fAssign">+ Assign driver</button></div>` : '<p class="muted">All 5 priority slots are filled.</p>'}`;
-          if (fTab === 'rules') body = `<form class="form"><label>Fence name<input name="fname" value="${esc(f.name)}" required></label><div class="two"><label>Delivery fee ₹ (first 2 km)<input name="fee" type="number" value="${esc(f.fee)}"></label><label>Driver pay ₹ (first 2 km)<input name="driverPay" type="number" value="${esc(f.driverPay)}"></label></div><div class="two"><label>Extra per km ₹<input name="perKm" type="number" value="${esc(f.perKm)}"></label><label>Minimum order ₹<input name="minOrder" type="number" value="${esc(f.minOrder)}"></label></div><label>PIN codes<textarea name="pins" rows="2">${esc((f.pins || []).join(', '))}</textarea></label><label>Colour<input name="color" type="color" value="${esc(f.color || '#5a2ee0')}" style="padding:4px"></label><button class="btn p">Save rules</button></form>`;
+          if (fTab === 'rules') body = `<form class="form"><label>Fence name<input name="fname" value="${esc(f.name)}" required></label><div class="two"><label>Delivery fee ₹ (first 2 km)<input name="fee" type="number" value="${esc(f.fee)}"></label><label>Driver pay ₹ (first 2 km)<input name="driverPay" type="number" value="${esc(f.driverPay)}"></label></div><div class="two"><label>Extra per km ₹<input name="perKm" type="number" value="${esc(f.perKm)}"></label><label>Minimum order ₹<input name="minOrder" type="number" value="${esc(f.minOrder)}"></label></div><label>PIN codes<textarea name="pins" rows="2">${esc((f.pins || []).join(', '))}</textarea></label><label>Colour<input name="color" type="color" value="${esc(f.color || '#16408F')}" style="padding:4px"></label><button class="btn p">Save rules</button></form>`;
           $('#fDetail').innerHTML = `<div class="row between"><h3 style="margin:0"><span class="dot" style="background:${esc(f.color)}"></span>${esc(f.name)} (${esc(f.code)})</h3>${f.fromStore ? `<div class="muted" style="width:100%">🏪 Store zone from <b>${esc(f.shopName || 'a shop')}</b>: its boundary and PIN codes follow the shop\'s zone. Set the priority drivers here.</div>` : ''}<span class="tag ${f.active === false ? 'grey' : 'ok'}">${f.active === false ? 'Paused' : 'Active'}</span></div>${tabs}${body}<div class="mini"><div><b>${st.orders}</b><span class="muted">Orders today</span></div><div><b>${st.picked}</b><span class="muted">Picked up</span></div><div><b>${st.delivered}</b><span class="muted">Delivered</span></div><div><b>${st.notPicked}</b><span class="muted">Not picked</span></div></div>`;
         }
         $('#fTable').innerHTML = S.fences.length ? `<table><tr><th>#</th><th>Fence</th><th>Code</th><th>Coverage (PIN codes)</th><th>Assigned drivers</th><th class="n">Orders</th><th class="n">Picked up</th><th class="n">Delivered</th><th class="n">Not picked</th><th>Status</th><th></th></tr>${S.fences.map((f, i) => { const st = fenceStats(f.id, t); return `<tr><td>${i + 1}</td><td><b>${esc(f.name)}</b></td><td>${esc(f.code)}</td><td>${esc((f.pins || []).join(', '))}</td><td>${(f.priority || []).map(id => esc((get('drivers', id) || {}).code || '?')).join(', ')}</td><td class="n">${st.orders}</td><td class="n">${st.picked}</td><td class="n">${st.delivered}</td><td class="n">${st.notPicked}</td><td><span class="tag ${f.active === false ? 'grey' : 'ok'}">${f.active === false ? 'Paused' : 'Active'}</span></td><td><button class="btn sm" data-f="${esc(f.id)}" data-tab="rules">Edit</button></td></tr>`; }).join('')}</table>` : '';
@@ -490,7 +490,7 @@ main{padding:20px 22px 60px;max-width:1500px}
   /* ================= DRIVERS ================= */
   function Drivers(el) {
     el.innerHTML = `<div class="card"><div class="row between" style="margin-bottom:12px"><h3 style="margin:0">Drivers</h3><div class="row"><input id="dQ" placeholder="Search" style="width:200px"><button class="btn p" id="dNew">+ Add driver</button></div></div><div class="scroll" id="dList"></div>
-    <p class="muted">Drivers sign in to the <a href="driver.html" target="_blank">Koodai Driver app</a> with the <b>Driver ID</b> and password you set here. Tap a driver to change the password or remove them.</p></div>`;
+    <p class="muted">Drivers sign in to the <a href="driver.html" target="_blank">Siragu Driver app</a> with the <b>Driver ID</b> and password you set here. Tap a driver to change the password or remove them.</p></div>`;
     $('#dQ').oninput = () => this_.update();
     $('#dNew').onclick = () => driverForm();
     $('#dList').onclick = e => { const b = e.target.closest('[data-d]'); if (b) driverForm(get('drivers', b.dataset.d)); };
@@ -510,7 +510,7 @@ main{padding:20px 22px 60px;max-width:1500px}
     openDlg(`<div class="row between"><h3>${d ? 'Edit driver' : 'Add driver'}</h3><button class="btn sm ghost" data-close>✕</button></div><form class="form" id="df">
       <div class="two"><label>Name<input name="name" required value="${esc(d ? d.name : '')}"></label><label>Driver code<input name="code" required value="${esc(d ? d.code : nextCode)}"></label></div>
       <div class="two"><label>Mobile<input name="phone" required inputmode="tel" pattern="[0-9 +]{10,14}" value="${esc(d ? d.phone : '')}" ${d ? 'readonly' : ''}></label><label>Vehicle<input name="vehicle" value="${esc(d ? d.vehicle || '' : 'Bike')}"></label></div>
-      ${d ? `<div class="card" style="box-shadow:none;background:var(--soft)"><div class="muted">Driver ID (for the Koodai Driver app)</div><b style="font-size:18px">${esc(d.loginId || d.email)}</b>
+      ${d ? `<div class="card" style="box-shadow:none;background:var(--soft)"><div class="muted">Driver ID (for the Siragu Driver app)</div><b style="font-size:18px">${esc(d.loginId || d.email)}</b>
           <div class="row" style="margin-top:8px"><input name="npw" placeholder="New password (4+ characters)" autocomplete="new-password" style="flex:1"><button type="button" class="btn" id="dPw">Set password</button></div></div>
         <label class="row" style="color:var(--ink)"><input type="checkbox" name="disabled" style="width:auto;min-height:0" ${d.disabled ? 'checked' : ''}> Paused (gets no orders)</label>`
       : `<label>Password for the driver<input name="pw" required minlength="4" maxlength="30" autocomplete="new-password" placeholder="4 or more characters"></label>
@@ -525,7 +525,7 @@ main{padding:20px 22px 60px;max-width:1500px}
           if (d) { await KD.update('drivers', d.id, Object.assign(v, { disabled: !!(f.disabled && f.disabled.checked) })); closeDlg(); return; }
           msg('Creating the login…');
           const r = await KD.fn('driver-admin', Object.assign({ action: 'create', scope, phone: f.phone.value, password: f.pw.value }, v));
-          openDlg(`<h3>Driver added ✓</h3><p>${esc(v.name)} can now sign in to the Koodai Driver app.</p>
+          openDlg(`<h3>Driver added ✓</h3><p>${esc(v.name)} can now sign in to the Siragu Driver app.</p>
             <div class="card" style="box-shadow:none;background:var(--soft)"><div class="muted">Driver ID</div><b style="font-size:20px">${esc(r.loginId)}</b><div class="muted" style="margin-top:6px">Password</div><b style="font-size:20px">${esc(f.pw.value)}</b></div>
             <div class="row"><a class="btn ok" target="_blank" href="${esc(share(r.loginId, f.pw.value))}">Send on WhatsApp</a><button class="btn" data-close>Done</button></div>`);
         } catch (err) { msg(err.message); }
@@ -556,7 +556,7 @@ main{padding:20px 22px 60px;max-width:1500px}
       <div style="height:220px"><div class="map" id="sfMap"></div></div><p class="muted" style="margin:-6px 0 0">Tap the map to set the location.</p>
       <div class="row"><button class="btn p">Save</button>${s ? '<button type="button" class="btn bad" id="sDel">Delete</button>' : ''}<button type="button" class="btn" data-close>Cancel</button></div></form>`, b => {
       const f = b.querySelector('#sf'), mm = KM.create(b.querySelector('#sfMap'), { center: s && s.lat != null ? [s.lat, s.lng] : null, z: 14 }); mm.size();
-      const show = () => { const p = parseLoc(f.loc.value); mm.points(p ? [Object.assign({ color: '#5a2ee0', label: 'Store' }, p)] : []); };
+      const show = () => { const p = parseLoc(f.loc.value); mm.points(p ? [Object.assign({ color: '#16408F', label: 'Store' }, p)] : []); };
       mm.onClick(p => { f.loc.value = p.lat + ', ' + p.lng; show(); }); f.loc.oninput = show; show();
       f.onsubmit = async e => { e.preventDefault(); const p = parseLoc(f.loc.value); if (!p) { KD.alert('Location must look like 13.11, 80.15'); return; } const v = { name: f.name.value.trim(), address: f.address.value.trim(), phone: f.phone.value.trim(), lat: p.lat, lng: p.lng }; if (s) await KD.update('stores', s.id, v); else await KD.add('stores', v); closeDlg(); };
       const del = b.querySelector('#sDel'); if (del) del.onclick = () => confirmDlg('Delete store ' + s.name + '?', 'Delete', () => KD.remove('stores', s.id));
@@ -602,7 +602,7 @@ main{padding:20px 22px 60px;max-width:1500px}
     const this_ = {
       update() {
         const os = range(), del = os.filter(o => o.status === 'delivered');
-        $('#rK').innerHTML = kpi(ICON.orders, '#efeafe', '#5a2ee0', os.length, 'Orders') + kpi('✓', '#dcf5e6', '#1f9d55', del.length, 'Delivered') + kpi('✕', '#fde3e3', '#d93a3a', os.filter(o => ['failed', 'cancelled'].includes(o.status)).length, 'Failed / cancelled') + kpi('₹', '#efeafe', '#5a2ee0', rs(del.reduce((a, o) => a + (+o.fee || 0), 0)), 'Delivery revenue') + kpi('₹', '#fff1d1', '#c27c00', rs(del.reduce((a, o) => a + (+o.driverPay || 0), 0)), 'Driver payouts') + kpi('⏱', '#e2ecff', '#2f6fe4', avgMin(os), 'Avg. delivery time');
+        $('#rK').innerHTML = kpi(ICON.orders, '#E8EEFB', '#16408F', os.length, 'Orders') + kpi('✓', '#dcf5e6', '#1f9d55', del.length, 'Delivered') + kpi('✕', '#fde3e3', '#d93a3a', os.filter(o => ['failed', 'cancelled'].includes(o.status)).length, 'Failed / cancelled') + kpi('₹', '#E8EEFB', '#16408F', rs(del.reduce((a, o) => a + (+o.fee || 0), 0)), 'Delivery revenue') + kpi('₹', '#fff1d1', '#c27c00', rs(del.reduce((a, o) => a + (+o.driverPay || 0), 0)), 'Driver payouts') + kpi('⏱', '#e2ecff', '#2f6fe4', avgMin(os), 'Avg. delivery time');
         const fs = S.fences.concat([{ id: '', name: 'No fence' }]).map(f => Object.assign({ f }, fenceStats(f.id, os))).filter(r => r.orders || r.f.id);
         $('#rFence').innerHTML = `<table><tr><th>Fence</th><th class="n">Orders</th><th class="n">Picked up</th><th class="n">Delivered</th><th class="n">Not picked</th><th class="n">Failed</th><th class="n">Revenue</th><th class="n">Avg time</th></tr>${fs.map(r => `<tr><td>${esc(r.f.name)}</td><td class="n">${r.orders}</td><td class="n">${r.picked}</td><td class="n">${r.delivered}</td><td class="n">${r.notPicked}</td><td class="n">${r.failed}</td><td class="n">${rs(r.revenue)}</td><td class="n">${avgMin(os.filter(o => o.fenceId === r.f.id))}</td></tr>`).join('')}</table>`;
         const ds = S.drivers.map(d => { const m = os.filter(o => o.driverId === d.id); return { d, n: m.length, del: m.filter(o => o.status === 'delivered').length, fail: m.filter(o => o.status === 'failed').length, earn: m.filter(o => o.status === 'delivered').reduce((a, o) => a + (+o.driverPay || 0), 0), rej: os.reduce((a, o) => a + (o.tried || []).filter(t => t.driverId === d.id).length, 0), avg: avgMin(m) }; }).filter(r => r.n || r.rej);
@@ -615,9 +615,9 @@ main{padding:20px 22px 60px;max-width:1500px}
   /* ================= SETTINGS ================= */
   function Settings(el) {
     const v = (k, d) => SET[k] != null ? SET[k] : d;
-    el.innerHTML = `<div class="g2"><div class="card"><h3>Koodai delivery rules</h3>
+    el.innerHTML = `<div class="g2"><div class="card"><h3>Siragu delivery rules</h3>
       <form class="form" id="setF">
-      <p class="muted">Used for every Koodai delivery order, from all shops. A shop's packed online orders come here only after you turn on <b>Koodai delivery</b> for that shop in the super admin panel (shop page).</p>
+      <p class="muted">Used for every Siragu delivery order, from all shops. A shop's packed online orders come here only after you turn on <b>Siragu delivery</b> for that shop in the super admin panel (shop page).</p>
       <label style="display:flex!important;flex-direction:row;align-items:center;gap:10px;color:var(--ink)"><input type="checkbox" name="auto" style="width:auto;min-height:0" ${v('auto', true) !== false ? 'checked' : ''}> Auto-dispatch (the Koodai server offers orders to drivers by itself)</label>
       <div class="two"><label>Offer time per driver (seconds)<input name="offerSeconds" type="number" min="15" max="300" value="${esc(v('offerSeconds', 60))}"></label><label>Max open orders per driver<input name="maxActivePerDriver" type="number" min="1" max="20" value="${esc(v('maxActivePerDriver', 3))}"></label></div>
       <div class="two"><label>Nearest-driver fallback (km, 0 = off)<input name="fallbackNearestKm" type="number" min="0" max="50" value="${esc(v('fallbackNearestKm', 5))}"></label><label>On-time target (minutes)<input name="onTimeMinutes" type="number" min="5" max="300" value="${esc(v('onTimeMinutes', 45))}"></label></div>
@@ -627,11 +627,11 @@ main{padding:20px 22px 60px;max-width:1500px}
         <tr><td>Who can open this</td><td><b>Only the Koodai super admin</b></td></tr>
         <tr><td>Shops</td><td>No access. They see delivery progress on their own online orders.</td></tr>
         <tr><td>Priority drivers per fence</td><td>${C.maxPriorityDrivers}</td></tr>
-        <tr><td>Driver app</td><td><a href="driver.html" target="_blank">Koodai Driver</a> (separate app)</td></tr></table>
+        <tr><td>Driver app</td><td><a href="driver.html" target="_blank">Siragu Driver</a> (separate app)</td></tr></table>
         <p class="muted">Proof photos are kept for 60 days, then removed automatically to save space.</p></div></div>`;
     $('#setF').onsubmit = async e => {
       e.preventDefault(); const f = e.target;
-      const p = { auto: f.auto.checked, offerSeconds: +f.offerSeconds.value, maxActivePerDriver: +f.maxActivePerDriver.value, fallbackNearestKm: +f.fallbackNearestKm.value, onTimeMinutes: +f.onTimeMinutes.value, driverPay: +f.driverPay.value, upi: { id: f.upi.value.trim(), name: 'Koodai' } };
+      const p = { auto: f.auto.checked, offerSeconds: +f.offerSeconds.value, maxActivePerDriver: +f.maxActivePerDriver.value, fallbackNearestKm: +f.fallbackNearestKm.value, onTimeMinutes: +f.onTimeMinutes.value, driverPay: +f.driverPay.value, upi: { id: f.upi.value.trim(), name: 'Siragu' } };
       $('#setMsg').textContent = 'Saving…';
       try { await saveSet(p); $('#setMsg').textContent = 'Saved ✓'; } catch (err) { $('#setMsg').textContent = err.message; }
     };
