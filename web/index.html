@@ -196,7 +196,7 @@ const save=()=>{try{localStorage.setItem("fbpos",JSON.stringify({orders:S.orders
 const $=id=>document.getElementById(id),f=(n,d=2)=>Number(n).toFixed(d),inr=n=>"₹"+Number(n).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
 const amt=i=>i.w*i.r,tot=a=>a.reduce((s,i)=>s+amt(i),0),wt=a=>a.reduce((s,i)=>s+i.w,0);
 const emoji=n=>(P.find(p=>p[0]==n)||[0,"🛒"])[1];
-function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t.h);t.h=setTimeout(()=>t.style.display="none",2200)}
+function toast(m){m=String(m==null?'':m);if(m.indexOf('PLAN_LIMIT: ')>=0){try{m=JSON.parse(m).message||m}catch(e){}m=m.replace(/^.*PLAN_LIMIT: /,'').replace(/".*$/,'');setTimeout(()=>{if(K.role==='admin'&&typeof koodaiPay==='function'&&confirm(m+'\n\nOpen Koodai plans now?'))koodaiPay('online')},300)}const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t.h);t.h=setTimeout(()=>t.style.display="none",2200)}
 function tm(d){return new Date(d).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}
 function nav(){$("nav").innerHTML=["Billing","Orders","Customers","Reports","Hold Bills"].map(v=>`<button class="${S.view==v?"on":""}" onclick="go('${v}')">${v}${v=="Hold Bills"&&S.held.length?" ("+S.held.length+")":""}</button>`).join("")}
 function go(v){S.view=v;S.cust=null;render()}

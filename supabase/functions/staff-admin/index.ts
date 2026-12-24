@@ -24,7 +24,11 @@ async function call(path: string, method = "GET", body?: unknown, token = KEY) {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const t = await r.text();
-  if (!r.ok) { console.error(method, path.split("?")[0], r.status, t.slice(0, 300)); throw new Fail(500, "The server could not finish this. Please try again."); }
+  if (!r.ok) {
+    const lim = t.match(/PLAN_LIMIT: ([^"]+)/); // a plan limit from the database: show it to the admin as it is
+    if (lim) throw new Fail(403, lim[1]);
+    console.error(method, path.split("?")[0], r.status, t.slice(0, 300)); throw new Fail(500, "The server could not finish this. Please try again.");
+  }
   return t ? JSON.parse(t) : null;
 }
 const enc = encodeURIComponent;
@@ -90,6 +94,9 @@ Deno.serve(async (req) => {
       const departments = Array.isArray(b.departments) ? [...new Set(b.departments.map(String))] : [];
       if (!departments.length || !departments.every((x) => DEPTS.includes(x as string))) throw new Fail(400, "Choose at least one department.");
       if (await staffRow(email, token)) throw new Fail(409, "This username is already used.");
+      const lim = await call("/rest/v1/rpc/my_plan_limits", "POST", {}, token); // check the plan before making a login
+      if (lim && lim.staff != null && lim.staff_used >= lim.staff)
+        throw new Fail(403, `Your ${lim.label} allows ${lim.staff} staff login${lim.staff == 1 ? "" : "s"}. Upgrade your Koodai plan to add more.`);
       await setLogin(email, staffSecret(email, password)); // without a staff row this login can open nothing
       await db("staff", "POST", { email, business_id: shop.id, role: "billing", active: true, departments });
       try { await db("staff_locations", "POST", wanted.map((location_id) => ({ email, location_id }))); }

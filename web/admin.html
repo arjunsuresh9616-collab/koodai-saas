@@ -168,10 +168,10 @@ const daysTo=d=>d?Math.ceil((new Date(d)-Date.now())/DAY):null;
 const ago=d=>{if(!d)return null;const n=Math.floor((Date.now()-new Date(d))/DAY);return n<=0?'today':n==1?'yesterday':n+' days ago'};
 const A=(()=>{try{return JSON.parse(localStorage.getItem('koodai_owner')||'{}')}catch(e){return {}}})();
 const saveA=()=>{try{localStorage.setItem('koodai_owner',JSON.stringify(A))}catch(e){}};
-let MON=null,CH='income',TAB='home',SID=null,U=null,PR=null,SP=null,BS=null,shops=[],loginMsg='',okMsg='',q='',filt='all',sort='new',loadedAt=null,ed=null;
+let LIM2=null,MON=null,CH='income',TAB='home',SID=null,U=null,PR=null,SP=null,BS=null,shops=[],loginMsg='',okMsg='',q='',filt='all',sort='new',loadedAt=null,ed=null;
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2600)}
 
-const PLANS={billing:['Billing','Counter billing'],online:['Billing + Online','Adds online store'],full:['Full','Adds delivery']};
+const PLANS={billing:['Starter','Billing & stock'],online:['Business','+ Online store'],full:['Pro','Everything'],enterprise:['Enterprise','Custom']};
 const STAT={trial:'Free trial',active:'Paying',paused:'Paused',cancelled:'Cancelled'};
 const COLORS=['#0c831f','#1d63c9','#b26a00','#7c3aed','#0e7490','#be185d','#4d7c0f','#c2410c'];
 
@@ -216,7 +216,7 @@ function logout(){delete A.tok;delete A.ref;saveA();loginMsg='';okMsg='You have 
 async function load(first){
   if(first||!shops.length){bar();$('app').innerHTML=`<div class="wrap"><div class="grid">${'<div class="sk"></div>'.repeat(3)}</div></div>`}
   const rb=$('rb');if(rb){rb.disabled=true;rb.innerHTML='<span class="spin"></span>'}
-  try{const r=await Promise.all([rpc('admin_list_businesses'),rpc('admin_usage').catch(()=>null),rpc('admin_problems').catch(()=>null),rpc('admin_sub_payments').catch(()=>null),rpc('admin_billing_settings').catch(()=>null),rpc('admin_monthly').catch(()=>null)]);MON=r[5];shops=r[0]||[];U=r[1];PR=r[2];SP=r[3];BS=r[4];loadedAt=new Date();alertNew()}
+  try{const r=await Promise.all([rpc('admin_list_businesses'),rpc('admin_usage').catch(()=>null),rpc('admin_problems').catch(()=>null),rpc('admin_sub_payments').catch(()=>null),rpc('admin_billing_settings').catch(()=>null),rpc('admin_monthly').catch(()=>null),rpc('admin_plan_limits').catch(()=>null)]);MON=r[5];LIM2=r[6];shops=r[0]||[];U=r[1];PR=r[2];SP=r[3];BS=r[4];loadedAt=new Date();alertNew()}
   catch(x){
     if(/not allowed/i.test(x.message)){loginMsg='This email is not a Koodai owner account.';delete A.tok;saveA();return loginView()}
     if(!shops.length){loginMsg=nice(x.message);delete A.tok;saveA();return loginView()}
@@ -247,7 +247,7 @@ const FILTERS={all:['All shops',()=>true],active:['Paying',s=>s.status==='active
 
 /* ---------- Payments from shops (Koodai subscription) ---------- */
 const rs=n=>'₹'+Number(n||0).toLocaleString('en-IN');
-const PN={billing:'Billing',online:'Billing + Online',full:'Full'};
+const PN={billing:'Starter',online:'Business',full:'Pro',enterprise:'Enterprise'};
 function paysCard(){
   if(!SP)return '';
   const pend=SP.filter(p=>p.status==='pending'),done=SP.filter(p=>p.status!=='pending');
@@ -524,6 +524,19 @@ function shopView(){
   <div class="card">${probs.length?probs.map(g=>{const k=KIND[g.kind]||['⚠️',g.kind];return `<div style="font-size:13.5px;padding:8px 0;border-top:1px solid var(--bd)">${k[0]} <b>${esc(k[1])}</b>${g.n>1?' × '+g.n:''} · ${since(g.last)}<div class="mu">${esc(g.message)}</div></div>`}).join('').replace('border-top:1px solid var(--bd)','border-top:0')+`<button class="btn sm" style="margin-top:8px" onclick="go('problems')">Open Problems ›</button>`
      :'<div class="mu" style="font-size:14px">✅ No open problems.</div>'}</div>`;
 }
+function limSheet(){
+  const L=LIM2||{},row=k=>`<div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;align-items:center;margin-top:8px"><b style="font-size:14px">${k==='trial'?'Free trial':PN[k]}</b><input type="number" min="1" id="lb_${k}" value="${(L[k]||{}).branches||''}"><input type="number" min="1" id="ls_${k}" value="${(L[k]||{}).staff||''}"></div>`;
+  $('sheet').innerHTML=`<div class="ov" onclick="if(event.target===this)$('sheet').innerHTML=''"><div class="sheet">
+   <div style="display:flex;gap:10px"><h3 style="flex:1">Plan limits</h3><button class="btn sm" onclick="$('sheet').innerHTML=''">✕</button></div>
+   <div class="hint">How many branches and staff logins each plan allows. Enterprise has no limit. Shops already above a limit keep what they have, but cannot add more.</div>
+   <div class="sec"><div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;font-size:12.5px" class="mu"><span></span><span>Branches</span><span>Staff logins</span></div>${['billing','online','full','trial'].map(row).join('')}</div>
+   <div class="sbar"><button class="btn" onclick="$('sheet').innerHTML=''">Cancel</button><button class="btn p" id="lsv2" onclick="limSave()">Save</button></div></div></div>`;
+}
+async function limSave(){
+  const p={};['billing','online','full','trial'].forEach(k=>p[k]={branches:+$('lb_'+k).value,staff:+$('ls_'+k).value});
+  const b=$('lsv2');b.disabled=true;b.innerHTML='<span class="spin"></span> Saving…';
+  try{await rpc('admin_set_plan_limits',{p});$('sheet').innerHTML='';toast('✅ Plan limits saved');await load()}catch(x){b.disabled=false;b.textContent='Save';toast(nice(x.message))}
+}
 function copyTxt(t){if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast(t));else toast(t)}
 function settingsView(){
   const b=BS||{},P=b.prices||{},site=FB.site||(location.origin+location.pathname.replace(/admin\.html$/,''));
@@ -534,6 +547,8 @@ function settingsView(){
    <div class="set"><div class="n"><b>Plan prices</b><div>${['billing','online','full'].map(k=>`${PN[k]} ${P[k]?rs(P[k].month)+'/mo':'–'}`).join(' · ')}</div></div><button class="btn sm" onclick="billSheet()">Edit</button></div></div>
   <div style="height:14px"></div>
   <div id="usage">${usageCard()}</div>
+  <div class="sec-t">Plan limits</div>
+  <div class="card"><div class="set"><div class="n"><b>Branches and staff logins per plan</b><div>${LIM2?['billing','online','full','trial'].map(k=>`${k==='trial'?'Free trial':PN[k]}: ${(LIM2[k]||{}).branches} branch${(LIM2[k]||{}).branches==1?'':'es'}, ${(LIM2[k]||{}).staff} staff`).join(' · ')+' · Enterprise: unlimited':'–'}</div></div><button class="btn sm" onclick="limSheet()">Edit</button></div></div>
   <div class="sec-t">Alerts</div>
   <div class="card"><div class="set"><div class="n"><b>Phone / browser alerts</b><div>New problems and new payments, while this page is open (also in the background).</div></div>${alerts}</div></div>
   <div class="sec-t">Links</div>
@@ -573,7 +588,7 @@ function sheet(){
   const stHelp={trial:'Shop can use Koodai free until the trial end date.',active:'Shop has paid. They can use Koodai until the "paid till" date.',paused:'Shop is blocked for now (for example, payment pending). You can switch them back any time.',cancelled:'Shop has left Koodai. Their data is kept.'};
   $('sheet').innerHTML=`<div class="ov" onclick="if(event.target===this)close_()"><div class="sheet" role="dialog" aria-label="Manage ${esc(s.name)}">
    <div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1"><h3>${esc(s.name)}</h3><div class="mu" style="font-size:13.5px">${esc(s.owner_email||'')}</div></div><button class="btn sm" onclick="close_()" aria-label="Close">✕</button></div>
-   <div class="sec"><b>Plan</b><div class="seg c3">${Object.keys(PLANS).map(k=>`<button class="opt ${ed.plan==k?'on':''}" onclick="ed.plan='${k}';sheet()">${PLANS[k][0]}<small>${PLANS[k][1]}</small></button>`).join('')}</div></div>
+   <div class="sec"><b>Plan</b><div class="seg c4">${Object.keys(PLANS).map(k=>`<button class="opt ${ed.plan==k?'on':''}" onclick="ed.plan='${k}';sheet()">${PLANS[k][0]}<small>${PLANS[k][1]}</small></button>`).join('')}</div></div>
    <div class="sec"><b>Status</b><div class="seg c4">${Object.keys(STAT).map(k=>`<button class="opt x-${k} ${ed.status==k?'on':''}" onclick="ed.status='${k}';sheet()">${STAT[k]}</button>`).join('')}</div><div class="hint">${stHelp[ed.status]}</div></div>
    <div class="sec"><b>Free trial ends on</b><div class="dt"><input type="date" value="${ed.tr}" onchange="ed.tr=this.value;sheet()"><button class="btn sm" onclick="ed.tr=addDays(ed.tr,7);ed.status=ed.status==='active'?'active':'trial';sheet()">+7 days</button><button class="btn sm" onclick="ed.tr=addDays(ed.tr,30);ed.status=ed.status==='active'?'active':'trial';sheet()">+30 days</button></div></div>
    <div class="sec"><b>Paid till</b><div class="dt"><input type="date" value="${ed.pu}" onchange="ed.pu=this.value;sheet()"><button class="btn sm" onclick="ed.pu=addMonths(ed.pu,1);ed.status='active';sheet()">Got 1 month</button><button class="btn sm" onclick="ed.pu=addMonths(ed.pu,12);ed.status='active';sheet()">Got 1 year</button></div>

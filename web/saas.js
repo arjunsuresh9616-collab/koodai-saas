@@ -102,7 +102,7 @@ function saasShopCard() {
   if (!s || K.role !== 'admin') return '';
   const site = (window.FB && FB.site) || '';
   const link = site + 'store.html?s=' + encodeURIComponent(s.slug);
-  const plan = { billing: 'Billing', online: 'Billing + Online store', full: 'Full Koodai (with delivery)' }[s.plan] || s.plan;
+  const plan = { billing: 'Starter', online: 'Business', full: 'Pro', enterprise: 'Enterprise' }[s.plan] || s.plan;
   return `<div class='card'><h3>My shop</h3>
     <div class='row' style='gap:14px;align-items:center'>
       <div style='width:72px;height:72px;border-radius:12px;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;font-size:34px'>
@@ -120,7 +120,7 @@ function saasShopCard() {
     <div class='row' style='gap:8px'><input value='${q2(link)}' readonly style='flex:1;min-width:200px' onclick='this.select()'>
       <button class='btn' onclick='navigator.clipboard&&navigator.clipboard.writeText(${JSON.stringify(link)});toast("Link copied")'>Copy</button>
       <a class='btn' target='_blank' href='https://wa.me/?text=${encodeURIComponent('Order fresh from ' + s.name + ' online: ' + link)}'>Share on WhatsApp</a></div>`
-    : `<p style='margin-top:10px;background:#fff4dc;color:#8a5a00;padding:9px 12px;border-radius:9px'>${['online', 'full'].includes(s.plan) ? 'Your online store is off because your plan is not active.' : 'Online store and group orders are not in your plan.'} Contact Koodai to ${['online', 'full'].includes(s.plan) ? 'renew' : 'upgrade'}.</p>`}
+    : `<p style='margin-top:10px;background:#fff4dc;color:#8a5a00;padding:9px 12px;border-radius:9px'>${['online', 'full', 'enterprise'].includes(s.plan) ? 'Your online store is off because your plan is not active.' : 'Online store and group orders are not in your plan.'} Contact Koodai to ${['online', 'full', 'enterprise'].includes(s.plan) ? 'renew' : 'upgrade'}.</p>`}
     <p class='mu' style='margin-top:10px'>Plan: <b>${esc(plan)}</b> · ${esc(s.status)}${s.status === 'trial' ? ' until ' + new Date(s.trial_ends_at).toLocaleDateString('en-IN') : s.paid_until ? ' · paid until ' + new Date(s.paid_until).toLocaleDateString('en-IN') : ''}. Customers pay straight to your own UPI ID (set it in Online payment below).</p>
     <button class='btn p' style='margin-top:4px' onclick='koodaiPay()'>💳 Pay / Renew Koodai plan</button>
   </div>`;
@@ -168,15 +168,15 @@ async function shopProfileSave() {
 function saasOnline() {
   const s = K.shop;
   if (!s) return true;
-  return ['online', 'full'].includes(s.plan) && (s.status === 'active' || (s.status === 'trial' && new Date(s.trial_ends_at) > new Date()));
+  return ['online', 'full', 'enterprise'].includes(s.plan) && (s.status === 'active' || (s.status === 'trial' && new Date(s.trial_ends_at) > new Date()));
 }
 
 // Shown instead of an online screen when the shop's plan does not include it
 function saasUpgrade(v) {
-  const s = K.shop || {}, has = ['online', 'full'].includes(s.plan);
+  const s = K.shop || {}, has = ['online', 'full', 'enterprise'].includes(s.plan);
   const name = (typeof LBL !== 'undefined' && LBL[v]) || v;
   const msg = has ? 'Your plan is not active right now, so ' + esc(name) + ' is locked. Renew your Koodai plan to open it again.'
-    : esc(name) + ' is part of the <b>Billing + Online</b> plan. Upgrade your plan to open it.';
+    : esc(name) + ' is part of the <b>Business</b> plan. Upgrade your plan to open it.';
   const sup = String((window.FB && FB.support) || '').replace(/\D/g, '').slice(-10);
   const wa = 'https://wa.me/' + (sup ? '91' + sup : '') + '?text=' + encodeURIComponent('Hi Koodai, I want to ' + (has ? 'renew' : 'upgrade') + ' my plan to use ' + name + '. Shop: ' + (s.name || '') + ' (' + (s.slug || '') + ')');
   return `<div class='card' style='max-width:460px;margin:30px auto;text-align:center;padding:26px 20px'>
@@ -184,7 +184,7 @@ function saasUpgrade(v) {
     <h3 style='margin:8px 0'>${has ? 'Renew to unlock' : 'Upgrade to unlock'} ${esc(name)}</h3>
     <p class='mu'>${msg}</p>
     <div style='text-align:left;background:#e8f6ea;border-radius:10px;padding:12px 14px;margin:14px 0;font-size:14px'>
-      <b>Billing + Online plan gives you:</b><br>🛒 Your own online store link<br>👥 WhatsApp group orders (campaigns)<br>📦 Online orders, payments and reports</div>
+      <b>Business plan gives you:</b><br>🛒 Your own online store link<br>👥 WhatsApp group orders (campaigns)<br>📦 Online orders, payments and reports</div>
     ${K.role === 'admin' ? `<button class='btn p' style='width:100%' onclick='koodaiPay("${has ? s.plan : 'online'}")'>💳 ${has ? 'Renew' : 'Upgrade'} now</button>` : `<p style='font-weight:600'>Ask your shop admin to ${has ? 'renew' : 'upgrade'} the Koodai plan.</p>`}
     ${sup ? `<a class='btn' style='display:block;text-decoration:none;margin-top:8px' target='_blank' rel='noopener' href='${wa}'>💬 Ask Koodai on WhatsApp</a>` : ''}
     <button class='btn' style='width:100%;margin-top:8px' onclick='go("Billing")'>Back to Billing</button></div>`;
@@ -249,7 +249,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) saas
 
 // ---------- Pay Koodai: the shop admin pays the Koodai subscription by UPI ----------
 const KP = { plan: null, period: 'month', info: null };
-const KP_PLANS = { billing: ['Billing', 'Counter billing'], online: ['Billing + Online', 'Online store & group orders'], full: ['Full', 'With delivery'] };
+const KP_PLANS = { billing: ['Starter', 'Billing & stock · 1 branch'], online: ['Business', '+ Online store · 2 branches'], full: ['Pro', 'Everything · 5 branches'] };
 async function koodaiPay(plan) {
   if (K.role !== 'admin') return toast('Only the shop admin can pay for Koodai');
   KP.plan = plan || (K.shop && K.shop.plan) || 'billing';
