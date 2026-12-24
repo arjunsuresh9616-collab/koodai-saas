@@ -73,10 +73,10 @@ function shopSetup() {
     <label class='mu' style='display:block;margin-top:8px'>Shop link (for your online store)</label><input id='ssl' style='width:100%' placeholder='ganesh-fruits' oninput="this.dataset.t=1;this.value=saasSlug(this.value)">
     <label class='mu' style='display:block;margin-top:8px'>Shop phone</label><input id='ssp' style='width:100%' inputmode='tel'>
     <div class='row' style='margin-top:8px;gap:8px'>
-      <div style='flex:2'><label class='mu'>First branch name</label><input id='ssb' style='width:100%' placeholder='Ambattur'></div>
-      <div style='flex:1'><label class='mu'>Branch code</label><input id='ssc' style='width:100%' placeholder='AMB' maxlength='6'></div>
+      <div style='flex:2'><label class='mu'>First branch name</label><input id='ssb' style='width:100%' placeholder='Ambattur' oninput="if(!ssc.dataset.t)ssc.value=autoCode(this.value,[])"></div>
+      <div style='flex:1'><label class='mu'>Branch code</label><input id='ssc' style='width:100%' placeholder='Auto' maxlength='6' oninput="this.dataset.t=1;this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"></div>
     </div>
-    <p class='mu' style='font-size:13px'>The branch code starts every bill number, for example AMB-261211-0001.</p>
+    <p class='mu' style='font-size:13px'>The branch code is filled in from the branch name (you can change it). It starts every bill number, for example AMB-261211-0001.</p>
     <button class='btn p' style='width:100%;margin-top:6px' onclick='shopCreate()'>Create my shop</button>
     <button class='btn' style='width:100%;margin-top:8px' onclick='signOut()'>Log out</button></div>`;
 }

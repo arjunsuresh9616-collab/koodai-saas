@@ -59,9 +59,12 @@ async function setLogin(email: string, password: string) {
   else await call("/auth/v1/admin/users", "POST", { email, password, email_confirm: true, app_metadata: { koodai_staff: true } });
 }
 function checkPassword(p: unknown): string {
-  if (typeof p !== "string" || p.length < 8 || p.length > 72) throw new Fail(400, "The password must have 8 or more characters.");
+  if (typeof p !== "string" || p.length < 4 || p.length > 30 || /\s/.test(p)) throw new Fail(400, "The password must have 4 or more characters, no spaces.");
   return p;
 }
+// Supabase needs 6+ characters, so a staff password like "1234" is stored as a longer secret.
+// The shop app makes the same secret when the staff member logs in (see staffSecret in web/index.html). Keep both the same.
+const staffSecret = (email: string, p: string) => "kd1." + p + "." + email.split("@")[0];
 async function target(email: unknown, token: string): Promise<string> {
   const e = String(email || "").trim().toLowerCase(), s = await staffRow(e, token);
   if (!s) throw new Fail(404, "This user was not found.");
@@ -87,7 +90,7 @@ Deno.serve(async (req) => {
       const departments = Array.isArray(b.departments) ? [...new Set(b.departments.map(String))] : [];
       if (!departments.length || !departments.every((x) => DEPTS.includes(x as string))) throw new Fail(400, "Choose at least one department.");
       if (await staffRow(email, token)) throw new Fail(409, "This username is already used.");
-      await setLogin(email, password); // without a staff row this login can open nothing
+      await setLogin(email, staffSecret(email, password)); // without a staff row this login can open nothing
       await db("staff", "POST", { email, business_id: shop.id, role: "billing", active: true, departments });
       try { await db("staff_locations", "POST", wanted.map((location_id) => ({ email, location_id }))); }
       catch (e) { await db("staff?email=eq." + enc(email), "DELETE"); throw e; }
@@ -96,7 +99,7 @@ Deno.serve(async (req) => {
     if (b.action === "set_password") {
       const e = await target(b.email, token);
       if (!e.endsWith(own)) throw new Fail(403, "This person logs in with an email. They can use Forgot password on the login page.");
-      await setLogin(e, checkPassword(b.password));
+      await setLogin(e, staffSecret(e, checkPassword(b.password)));
       return reply(200, { ok: true });
     }
     if (b.action === "remove") {
