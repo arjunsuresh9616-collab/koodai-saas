@@ -171,7 +171,7 @@ const saveA=()=>{try{localStorage.setItem('koodai_owner',JSON.stringify(A))}catc
 let LIM2=null,MON=null,CH='income',TAB='home',SID=null,U=null,PR=null,SP=null,BS=null,shops=[],loginMsg='',okMsg='',q='',filt='all',sort='new',loadedAt=null,ed=null;
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2600)}
 
-const PLANS={billing:['Starter','Billing & stock'],online:['Business','+ Online store'],full:['Pro','Everything'],enterprise:['Enterprise','Custom']};
+const PLANS={billing:['Starter','Billing & stock'],online:['Business','+ Online store'],full:['Pro','Everything'],enterprise:['Multi-branch','Custom amount']};
 const STAT={trial:'Free trial',active:'Paying',paused:'Paused',cancelled:'Cancelled'};
 const COLORS=['#0c831f','#1d63c9','#b26a00','#7c3aed','#0e7490','#be185d','#4d7c0f','#c2410c'];
 
@@ -247,7 +247,7 @@ const FILTERS={all:['All shops',()=>true],active:['Paying',s=>s.status==='active
 
 /* ---------- Payments from shops (Koodai subscription) ---------- */
 const rs=n=>'₹'+Number(n||0).toLocaleString('en-IN');
-const PN={billing:'Starter',online:'Business',full:'Pro',enterprise:'Enterprise'};
+const PN={billing:'Starter',online:'Business',full:'Pro',enterprise:'Multi-branch'};
 function paysCard(){
   if(!SP)return '';
   const pend=SP.filter(p=>p.status==='pending'),done=SP.filter(p=>p.status!=='pending');
@@ -528,7 +528,7 @@ function limSheet(){
   const L=LIM2||{},row=k=>`<div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;align-items:center;margin-top:8px"><b style="font-size:14px">${k==='trial'?'Free trial':PN[k]}</b><input type="number" min="1" id="lb_${k}" value="${(L[k]||{}).branches||''}"><input type="number" min="1" id="ls_${k}" value="${(L[k]||{}).staff||''}"></div>`;
   $('sheet').innerHTML=`<div class="ov" onclick="if(event.target===this)$('sheet').innerHTML=''"><div class="sheet">
    <div style="display:flex;gap:10px"><h3 style="flex:1">Plan limits</h3><button class="btn sm" onclick="$('sheet').innerHTML=''">✕</button></div>
-   <div class="hint">How many branches and staff logins each plan allows. Enterprise has no limit. Shops already above a limit keep what they have, but cannot add more.</div>
+   <div class="hint">How many branches and staff logins each plan allows. Multi-branch has no limit. Shops already above a limit keep what they have, but cannot add more.</div>
    <div class="sec"><div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;font-size:12.5px" class="mu"><span></span><span>Branches</span><span>Staff logins</span></div>${['billing','online','full','trial'].map(row).join('')}</div>
    <div class="sbar"><button class="btn" onclick="$('sheet').innerHTML=''">Cancel</button><button class="btn p" id="lsv2" onclick="limSave()">Save</button></div></div></div>`;
 }
@@ -548,7 +548,7 @@ function settingsView(){
   <div style="height:14px"></div>
   <div id="usage">${usageCard()}</div>
   <div class="sec-t">Plan limits</div>
-  <div class="card"><div class="set"><div class="n"><b>Branches and staff logins per plan</b><div>${LIM2?['billing','online','full','trial'].map(k=>`${k==='trial'?'Free trial':PN[k]}: ${(LIM2[k]||{}).branches} branch${(LIM2[k]||{}).branches==1?'':'es'}, ${(LIM2[k]||{}).staff} staff`).join(' · ')+' · Enterprise: unlimited':'–'}</div></div><button class="btn sm" onclick="limSheet()">Edit</button></div></div>
+  <div class="card"><div class="set"><div class="n"><b>Branches and staff logins per plan</b><div>${LIM2?['billing','online','full','trial'].map(k=>`${k==='trial'?'Free trial':PN[k]}: ${(LIM2[k]||{}).branches} branch${(LIM2[k]||{}).branches==1?'':'es'}, ${(LIM2[k]||{}).staff} staff`).join(' · ')+' · Multi-branch: unlimited':'–'}</div></div><button class="btn sm" onclick="limSheet()">Edit</button></div></div>
   <div class="sec-t">Alerts</div>
   <div class="card"><div class="set"><div class="n"><b>Phone / browser alerts</b><div>New problems and new payments, while this page is open (also in the background).</div></div>${alerts}</div></div>
   <div class="sec-t">Links</div>

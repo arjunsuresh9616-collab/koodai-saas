@@ -99,3 +99,8 @@ revoke execute on function public.shop_limit(uuid, text), public.enforce_plan_li
 revoke execute on function public.my_plan_limits(), public.admin_plan_limits(), public.admin_set_plan_limits(jsonb) from public, anon;
 grant execute on function public.my_plan_limits(), public.admin_plan_limits(), public.admin_set_plan_limits(jsonb) to authenticated;
 grant execute on function public.shop_limit(uuid, text) to koodai_fn;
+
+-- 2026-12-24 later: the Enterprise plan is shown as "Multi-branch" (price: custom amount). The plan code stays 'enterprise'.
+create or replace function public.plan_name(p text) returns text language sql immutable as $$
+  select case p when 'billing' then 'Starter' when 'online' then 'Business' when 'full' then 'Pro' when 'enterprise' then 'Multi-branch' else p end
+$$;

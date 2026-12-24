@@ -102,7 +102,7 @@ function saasShopCard() {
   if (!s || K.role !== 'admin') return '';
   const site = (window.FB && FB.site) || '';
   const link = site + 'store.html?s=' + encodeURIComponent(s.slug);
-  const plan = { billing: 'Starter', online: 'Business', full: 'Pro', enterprise: 'Enterprise' }[s.plan] || s.plan;
+  const plan = { billing: 'Starter', online: 'Business', full: 'Pro', enterprise: 'Multi-branch' }[s.plan] || s.plan;
   return `<div class='card'><h3>My shop</h3>
     <div class='row' style='gap:14px;align-items:center'>
       <div style='width:72px;height:72px;border-radius:12px;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;font-size:34px'>
@@ -249,7 +249,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) saas
 
 // ---------- Pay Koodai: the shop admin pays the Koodai subscription by UPI ----------
 const KP = { plan: null, period: 'month', info: null };
-const KP_PLANS = { billing: ['Starter', 'Billing & stock · 1 branch'], online: ['Business', '+ Online store · 2 branches'], full: ['Pro', 'Everything · 5 branches'] };
+const KP_PLANS = { billing: ['Starter', 'Billing & stock · 1 branch'], online: ['Business', '+ Online store · 2 branches'], full: ['Pro', 'Everything · 5 branches'], enterprise: ['Multi-branch', 'Custom amount'] };
 async function koodaiPay(plan) {
   if (K.role !== 'admin') return toast('Only the shop admin can pay for Koodai');
   KP.plan = plan || (K.shop && K.shop.plan) || 'billing';
@@ -278,6 +278,10 @@ function kpDraw() {
   let body;
   if (pend) {
     body = `<div style='background:#fff4dc;color:#8a5a00;border-radius:10px;padding:14px;margin-top:12px'><b>⏳ Waiting for Koodai to verify</b><br>${esc((KP_PLANS[pend.plan] || [pend.plan])[0])} · ${pend.period === 'year' ? 'Yearly' : 'Monthly'} · <b>${kpRs(pend.amount)}</b><br>UTR ${esc(pend.utr)}<br><span style='font-size:13px'>Your plan updates automatically once Koodai confirms the money arrived.</span></div>`;
+  } else if (KP.plan === 'enterprise') {
+    const sup = String((window.FB && FB.support) || '').replace(/\D/g, '').slice(-10);
+    body = `<div style='background:#e8f6ea;border-radius:10px;padding:14px;margin-top:12px'><b>Multi-branch · Custom amount</b><br>For shops with many branches: no limit on branches or staff logins, setup help and a price agreed with Koodai.<br><br>Contact Koodai to get your custom amount. Koodai will switch your shop to Multi-branch.</div>
+      ${sup ? `<a class='btn p' style='display:block;text-align:center;text-decoration:none;margin-top:10px' target='_blank' rel='noopener' href='https://wa.me/91${sup}?text=${encodeURIComponent('Hi Koodai, I want the Multi-branch plan for ' + (s.name || '') + ' (' + (s.slug || '') + ').')}'>💬 Contact Koodai on WhatsApp</a>` : ''}`;
   } else if (!I.upi_id) {
     body = `<p style='background:#fff4dc;color:#8a5a00;border-radius:10px;padding:12px;margin-top:12px'>Koodai has not set up online payment yet. Please contact Koodai to pay.</p>`;
   } else {
@@ -297,8 +301,8 @@ function kpDraw() {
   }
   kpShow(`<div style='display:flex;align-items:flex-start;gap:10px'><div style='flex:1'><h3 style='margin:0'>💳 Pay Koodai</h3><div class='mu' style='font-size:13px'>${esc(s.name || '')} · now: ${esc((KP_PLANS[s.plan] || [s.plan || ''])[0])}, ${esc(s.status || '')}${s.paid_until ? ' till ' + new Date(s.paid_until).toLocaleDateString('en-IN') : ''}</div></div><button class='btn' style='min-height:0;padding:6px 10px' onclick='kpClose()'>✕</button></div>
     ${pend ? '' : `<div style='font-weight:700;margin-top:14px'>Plan</div>
-    <div style='display:flex;gap:6px;margin-top:6px'>${Object.keys(KP_PLANS).map(k => seg(KP.plan === k, `${KP_PLANS[k][0]}<br><small style='opacity:.8'>${pr[k] ? kpRs(pr[k].month) + '/mo' : ''}</small>`, `KP.plan="${k}";kpDraw()`)).join('')}</div>
-    <div style='display:flex;gap:6px;margin-top:8px'>${seg(KP.period === 'month', 'Monthly', `KP.period="month";kpDraw()`)}${seg(KP.period === 'year', 'Yearly', `KP.period="year";kpDraw()`)}</div>`}
+    <div style='display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:6px'>${Object.keys(KP_PLANS).map(k => seg(KP.plan === k, `${KP_PLANS[k][0]}<br><small style='opacity:.8'>${k === 'enterprise' ? 'Custom amount' : pr[k] ? kpRs(pr[k].month) + '/mo' : ''}</small>`, `KP.plan="${k}";kpDraw()`)).join('')}</div>
+    ${KP.plan === 'enterprise' ? '' : `<div style='display:flex;gap:6px;margin-top:8px'>${seg(KP.period === 'month', 'Monthly', `KP.period="month";kpDraw()`)}${seg(KP.period === 'year', 'Yearly', `KP.period="year";kpDraw()`)}</div>`}`}
     ${body}
     ${hist ? `<div style='margin-top:16px'><b style='font-size:14px'>Recent payments</b>${hist}</div>` : ''}`);
 }
