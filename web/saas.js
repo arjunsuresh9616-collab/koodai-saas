@@ -287,7 +287,7 @@ function kpDraw() {
   } else {
     const c = { pa: I.upi_id, pn: I.payee || 'Koodai', am: amt || 0, tn: 'Koodai ' + (s.slug || '') + ' ' + KP.plan + ' ' + KP.period, tr: 'KD' + Date.now().toString(36).toUpperCase() };
     const mob = window.UPI && UPI.isMobile();
-    const yr = pr[KP.plan] && pr[KP.plan].month && pr[KP.plan].year && pr[KP.plan].year < pr[KP.plan].month * 12 ? ` (save ${kpRs(pr[KP.plan].month * 12 - pr[KP.plan].year)})` : '';
+    const yr = pr[KP.plan] && pr[KP.plan].month && pr[KP.plan].year && pr[KP.plan].year < pr[KP.plan].month * 12 ? ` (${Math.round((1 - pr[KP.plan].year / (pr[KP.plan].month * 12)) * 100)}% off · save ${kpRs(pr[KP.plan].month * 12 - pr[KP.plan].year)})` : '';
     body = `<div style='text-align:center;margin:14px 0 6px'><div class='mu' style='font-size:13px'>Amount to pay</div><div style='font-size:34px;font-weight:800'>${amt ? kpRs(amt) : '–'}</div><div class='mu' style='font-size:13px'>${KP.period === 'year' ? 'for 1 year' + yr : 'for 1 month'}</div></div>
       <div style='font-weight:700;margin-top:10px'>Step 1 · Pay ${esc(I.payee || 'Koodai')}</div>
       ${mob && window.UPI ? `<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'>${[['gpay', 'GPay'], ['phonepe', 'PhonePe'], ['paytm', 'Paytm'], ['upi', 'Other UPI app']].map(a => `<a class='btn' style='flex:1;min-width:120px;text-decoration:none;text-align:center' href='${UPI.appLink(a[0], c)}'>${a[1]}</a>`).join('')}</div>`
@@ -345,11 +345,12 @@ async function koodaiPlan() {
   };
   const lim = k => k === 'enterprise' ? 'Unlimited branches and staff' : `${(L[k] || {}).branches || '?'} branch${(L[k] || {}).branches == 1 ? '' : 'es'} · ${(L[k] || {}).staff || '?'} staff logins`;
   const ORD = ['billing', 'online', 'full', 'enterprise'];
+  const yOff = P.online && P.online.month && P.online.year ? Math.round((1 - P.online.year / (P.online.month * 12)) * 100) : 0;
   const card = k => {
     const cur = k === I.plan, pr = k === 'enterprise' ? (cur && I.custom_amount ? kpRs(I.custom_amount) + '/mo' : 'Custom amount') : (P[k] ? kpRs(P[k].month) + '/mo' : '');
     return `<div style='border:${cur ? '2px solid #1b7a43' : '1px solid #dfe6e0'};border-radius:14px;padding:12px;background:${cur ? '#f1faf3' : '#fff'};display:flex;flex-direction:column;gap:6px'>
       <div style='display:flex;align-items:center;gap:6px'><b style='font-size:16px;flex:1'>${esc(KP_PLANS[k][0])}</b>${cur ? "<span style='background:#1b7a43;color:#fff;font-size:11.5px;font-weight:700;border-radius:20px;padding:2px 8px'>Your plan</span>" : ''}</div>
-      <div style='font-size:20px;font-weight:800'>${pr}</div>
+      <div style='font-size:20px;font-weight:800'>${pr}</div>${k !== 'enterprise' && P[k] && P[k].year ? `<div class='mu' style='font-size:12.5px;margin-top:-4px'>or ${kpRs(P[k].year)}/year · <b style='color:#1b7a43'>${yOff}% off</b></div>` : ''}
       <div class='mu' style='font-size:12.5px'>${lim(k)}</div>
       <ul style='margin:2px 0 4px;padding-left:18px;font-size:13px;line-height:1.5'>${KP_FEAT[k].map(f => `<li>${esc(f)}</li>`).join('')}</ul>
       <button class='btn${cur || ORD.indexOf(k) < ORD.indexOf(I.plan) ? '' : ' p'}' style='margin-top:auto' onclick='kpClose();koodaiPay("${k}")'>${cur ? 'Renew' : k === 'enterprise' ? 'Ask Koodai' : ORD.indexOf(k) < ORD.indexOf(I.plan) ? 'Switch' : 'Upgrade'}</button></div>`;
@@ -361,5 +362,5 @@ async function koodaiPlan() {
     ${bar(+I.used.branches, I.limits.branches, 'Branches')}${bar(+I.used.staff, I.limits.staff, 'Staff logins')}
     <h3 style='margin:18px 0 8px'>All plans</h3>
     <div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px'>${['billing', 'online', 'full', 'enterprise'].map(card).join('')}</div>
-    <p class='mu' style='font-size:12.5px;margin-top:12px'>Yearly payment = 10 months (2 months free). ${I.status === 'trial' ? 'During the free trial you can use up to ' + ((L.trial || {}).branches || 5) + ' branches and ' + ((L.trial || {}).staff || 20) + ' staff logins.' : ''}</p>`);
+    <p class='mu' style='font-size:12.5px;margin-top:12px'>${yOff ? 'Pay yearly and save ' + yOff + '%.' : ''} ${I.status === 'trial' ? 'During the free trial you can use up to ' + ((L.trial || {}).branches || 5) + ' branches and ' + ((L.trial || {}).staff || 20) + ' staff logins.' : ''}</p>`);
 }

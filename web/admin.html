@@ -278,19 +278,21 @@ async function payAct(id,act,b){
 }
 function billSheet(){
   const b=BS||{upi_id:'',payee:'Koodai',prices:{}},P=b.prices||{};
-  const row=k=>`<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:center;margin-top:8px"><b style="font-size:14px">${PN[k]}</b><input type="number" min="1" id="pm_${k}" value="${(P[k]||{}).month||''}" placeholder="Monthly ₹"><input type="number" min="1" id="py_${k}" value="${(P[k]||{}).year||''}" placeholder="Yearly ₹"></div>`;
+  const row=k=>`<div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:center;margin-top:8px"><b style="font-size:14px">${PN[k]}</b><input type="number" min="1" id="pm_${k}" value="${(P[k]||{}).month||''}" placeholder="Monthly ₹" oninput="yAuto('${k}')"><input type="number" min="1" id="py_${k}" value="${(P[k]||{}).year||''}" placeholder="Yearly ₹"></div>`;
   $('sheet').innerHTML=`<div class="ov" onclick="if(event.target===this)$('sheet').innerHTML=''"><div class="sheet">
    <div style="display:flex;gap:10px"><h3 style="flex:1">Koodai payment settings</h3><button class="btn sm" onclick="$('sheet').innerHTML=''">✕</button></div>
    <div class="sec"><b>Your UPI ID (shops pay to this)</b><input id="bu" value="${esc(b.upi_id||'')}" placeholder="yourname@okhdfcbank" autocapitalize="off"></div>
    <div class="sec"><b>Name shown in the UPI app</b><input id="bp" value="${esc(b.payee||'Koodai')}" maxlength="40"></div>
+   <div class="sec"><b>Yearly discount (%)</b><input id="ydc" type="number" min="0" max="60" value="${b.yearly_discount==null?20:b.yearly_discount}" oninput="yAuto()"><div class="hint">Shops paying for a year get this discount. Example: 20% off ₹999 × 12 = ₹9,590.</div></div>
    <div class="sec"><b>Plan prices (₹)</b><div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;font-size:12.5px" class="mu"><span></span><span>Monthly</span><span>Yearly</span></div>${['billing','online','full'].map(row).join('')}
-   <div class="hint">Shops always pay the price shown here; they cannot change it. Tip: yearly = 10 × monthly gives "2 months free".</div></div>
+   <div class="hint">Shops always pay the price shown here; they cannot change it. Yearly prices fill in from the monthly price and the yearly discount; you can still change them.</div></div>
    <div class="sbar"><button class="btn" onclick="$('sheet').innerHTML=''">Cancel</button><button class="btn p" id="bsv" onclick="billSave()">Save</button></div></div></div>`;
 }
+function yAuto(only){const d=Math.max(0,Math.min(60,+($('ydc')||{}).value||0));['billing','online','full'].forEach(k=>{if(only&&only!==k)return;const m=+$('pm_'+k).value;if(m>0)$('py_'+k).value=Math.floor(m*12*(1-d/100)/10)*10})}
 async function billSave(){
   const prices={};['billing','online','full'].forEach(k=>prices[k]={month:+$('pm_'+k).value,year:+$('py_'+k).value});
   const b=$('bsv');b.disabled=true;b.innerHTML='<span class="spin"></span> Saving…';
-  try{await rpc('admin_set_billing',{p:{upi_id:$('bu').value.trim(),payee:$('bp').value.trim(),prices}});$('sheet').innerHTML='';toast('✅ Payment settings saved');await load()}
+  try{await rpc('admin_set_billing',{p:{upi_id:$('bu').value.trim(),payee:$('bp').value.trim(),prices,yearly_discount:+$('ydc').value}});$('sheet').innerHTML='';toast('✅ Payment settings saved');await load()}
   catch(x){b.disabled=false;b.textContent='Save';toast(nice(x.message))}
 }
 
@@ -592,7 +594,7 @@ function sheet(){
   $('sheet').innerHTML=`<div class="ov" onclick="if(event.target===this)close_()"><div class="sheet" role="dialog" aria-label="Manage ${esc(s.name)}">
    <div style="display:flex;align-items:flex-start;gap:10px"><div style="flex:1"><h3>${esc(s.name)}</h3><div class="mu" style="font-size:13.5px">${esc(s.owner_email||'')}</div></div><button class="btn sm" onclick="close_()" aria-label="Close">✕</button></div>
    <div class="sec"><b>Plan</b><div class="seg c4">${Object.keys(PLANS).map(k=>`<button class="opt ${ed.plan==k?'on':''}" onclick="ed.plan='${k}';sheet()">${PLANS[k][0]}<small>${PLANS[k][1]}</small></button>`).join('')}</div></div>
-   ${ed.plan==='enterprise'?`<div class="sec"><b>Custom amount (₹ per month)</b><input type="number" min="1" inputmode="numeric" placeholder="For example 2500" value="${esc(ed.ca)}" oninput="ed.ca=this.value.trim();const b=$('sv');if(b){b.disabled=false;b.style.opacity=1;b.style.cursor='';b.textContent='Save changes'}"><div class="hint">The price you agreed with this shop. The shop sees it in its plan page and can pay it by UPI (yearly = 10 months).</div></div>`:''}
+   ${ed.plan==='enterprise'?`<div class="sec"><b>Custom amount (₹ per month)</b><input type="number" min="1" inputmode="numeric" placeholder="For example 2500" value="${esc(ed.ca)}" oninput="ed.ca=this.value.trim();const b=$('sv');if(b){b.disabled=false;b.style.opacity=1;b.style.cursor='';b.textContent='Save changes'}"><div class="hint">The price you agreed with this shop. The shop sees it in its plan page and can pay it by UPI. Yearly gets the yearly discount.</div></div>`:''}
    <div class="sec"><b>Status</b><div class="seg c4">${Object.keys(STAT).map(k=>`<button class="opt x-${k} ${ed.status==k?'on':''}" onclick="ed.status='${k}';sheet()">${STAT[k]}</button>`).join('')}</div><div class="hint">${stHelp[ed.status]}</div></div>
    <div class="sec"><b>Free trial ends on</b><div class="dt"><input type="date" value="${ed.tr}" onchange="ed.tr=this.value;sheet()"><button class="btn sm" onclick="ed.tr=addDays(ed.tr,7);ed.status=ed.status==='active'?'active':'trial';sheet()">+7 days</button><button class="btn sm" onclick="ed.tr=addDays(ed.tr,30);ed.status=ed.status==='active'?'active':'trial';sheet()">+30 days</button></div></div>
    <div class="sec"><b>Paid till</b><div class="dt"><input type="date" value="${ed.pu}" onchange="ed.pu=this.value;sheet()"><button class="btn sm" onclick="ed.pu=addMonths(ed.pu,1);ed.status='active';sheet()">Got 1 month</button><button class="btn sm" onclick="ed.pu=addMonths(ed.pu,12);ed.status='active';sheet()">Got 1 year</button></div>
