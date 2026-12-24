@@ -493,38 +493,3 @@ async function lkSave() {
   } catch (e) { toast(e.message); }
   render();
 }
-
-/* ===== Delivery (More → Online store → Delivery) ===== */
-let DLV = null;
-async function dlvLoad() { try { DLV = await api('rpc/my_plan_limits', { method: 'POST', body: '{}' }); } catch (e) { DLV = {}; } render(); }
-async function dlvMode(m) {
-  try {
-    const cur = Object.assign({}, (K.shop && K.shop.delivery) || {}, { mode: m });
-    await api('rpc/dl_save_settings', { method: 'POST', body: JSON.stringify({ p: cur, p_pool: false }) });
-    await saasShop(); toast(m === 'off' ? 'Delivery turned off' : 'Saved. Packed online orders now go to delivery.');
-  } catch (e) { toast(e.message); }
-  render();
-}
-function deliveryView() {
-  if (!K.shop) return `<div class='card'>Loading your shop…</div>`;
-  if (K.role !== 'admin') return `<div class='card'>Only the shop admin can set up delivery.</div>`;
-  if (!DLV) { dlvLoad(); return `<div class='card'>Loading…</div>`; }
-  const site = (window.FB && FB.site) || location.href.replace(/[^/]*$/, '');
-  const mode = ((K.shop.delivery || {}).mode) || 'off', inPlan = DLV.delivery !== false;
-  const drv = site + 'driver.html';
-  const M = [['off', '⛔', 'Off', 'You deliver your own way. Koodai does not send orders to drivers.'], ['self', '🛵', 'Own drivers', 'Your drivers get the orders on the Koodai Driver app.'], ['koodai', '🚚', 'Koodai drivers', 'Koodai\'s driver pool delivers for you.'], ['both', '🔁', 'Both', 'Your drivers first. If nobody accepts, Koodai drivers get it.']];
-  return `<div class='card'><h3>Delivery</h3>
-    <p class='mu'>When you mark an online order <b>Packed</b>, it is offered to a driver automatically. The driver accepts on the Koodai Driver app, picks up with an OTP and delivers with proof. You see "Driver assigned → Picked up → Delivered" on the order.</p>
-    ${inPlan ? '' : `<div style='background:#fff4dc;color:#8a5a00;padding:10px 12px;border-radius:10px'>Delivery is not in your ${esc(DLV.label || 'plan')}. <button class='btn' onclick='koodaiPlan()'>See plans</button></div>`}</div>
-  <div class='card' style='margin-top:12px'><h3>How do you deliver?</h3>
-    <div style='display:grid;gap:8px;margin-top:6px'>${M.map(m => `<button class='mi' ${inPlan || m[0] === 'off' ? '' : 'disabled'} onclick="dlvMode('${m[0]}')" style='display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;${mode === m[0] ? 'border:2px solid var(--g);background:var(--gl)' : ''}'><i class='mic' style='font-style:normal;font-size:22px'>${m[1]}</i><span><b>${m[2]}</b><br><span>${m[3]}</span></span>${mode === m[0] ? '<b style="color:var(--g)">✓</b>' : ''}</button>`).join('')}</div></div>
-  <div class='card' style='margin-top:12px'><h3>Delivery admin</h3>
-    <p class='mu'>Add your drivers, draw delivery fences with up to 5 priority drivers, watch the live map, settle driver payments and see reports. Opens in a new tab; log in with this same email.</p>
-    ${DLV.drivers != null ? `<p class='mu'>Your plan allows <b>${DLV.drivers}</b> own driver${DLV.drivers == 1 ? '' : 's'} (${DLV.drivers_used || 0} added).</p>` : ''}
-    <div class='row' style='gap:8px'><a class='btn p' href='delivery.html' target='_blank'>🛵 Open Delivery admin</a></div></div>
-  <div class='card' style='margin-top:12px'><h3>Koodai Driver app</h3>
-    <p class='mu'>Your drivers open this link on their phone (or install the Android app) and sign in with the Driver ID and password you give them in Delivery admin → Drivers.</p>
-    <div class='row' style='gap:8px'><input value='${q2(drv)}' readonly style='flex:1;min-width:200px' onclick='this.select()'>
-      <button class='btn' onclick='navigator.clipboard&&navigator.clipboard.writeText(${JSON.stringify(drv)});toast("Link copied")'>Copy</button>
-      <a class='btn' target='_blank' href='https://wa.me/?text=${encodeURIComponent('Koodai Driver app for ' + K.shop.name + ': ' + drv)}'>Share on WhatsApp</a></div></div>`;
-}

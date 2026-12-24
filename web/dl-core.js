@@ -145,7 +145,7 @@ window.KOODAI_CONFIG = {
   const URL_ = FBC.url, KEY = FBC.key;
   const APP = /driver/i.test(location.pathname) ? 'driver' : 'admin';
   const QS = new URLSearchParams(location.search);
-  const POOL = APP === 'admin' && QS.get('pool') === '1';
+  const POOL = APP === 'admin';   // the Delivery admin is only for the Koodai super admin (Koodai driver pool)
   const TOK = 'koodai-dl-' + APP + '-session';
   const COL = { driverId: 'driver_id', offerDriver: 'offer_driver', email: 'email', status: 'status', provider: 'provider' };
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);

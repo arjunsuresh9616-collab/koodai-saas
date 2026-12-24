@@ -614,6 +614,9 @@ function shopView(){
   <div class="sec-t">Activity</div>
   <div class="card"><div class="nums"><div><b>${s.bills_7d}</b><small>Bills 7d</small></div><div><b>${s.orders_7d}</b><small>Online 7d</small></div><div><b>${s.branches}</b><small>Branches</small></div><div><b>${s.staff}</b><small>Staff</small></div><div><b>${s.products}</b><small>Products</small></div></div>
    <div class="kv" style="margin-top:12px"><span>Last bill</span><b>${s.last_bill?ago(s.last_bill):'No bills yet'}</b><span>Joined</span><b>${day(s.created_at)}</b><span>Trial ends</span><b>${day(s.trial_ends_at)}</b><span>Paid till</span><b>${day(s.paid_until)}</b>${ph?`<span>Phone</span><b>${esc(ph)}</b>`:''}${sz!=null?`<span>Space used</span><b>${fmt(sz)}</b>`:''}</div></div>
+  <div class="sec-t">Koodai delivery</div>
+  <div class="card"><div class="set"><div class="n"><b>🛵 Koodai delivery for this shop</b><div>${s.delivery_on?'<span style="color:var(--g2);font-weight:700">On</span> · packed online orders go to Koodai drivers. The shop\'s delivery zones are fences in the Delivery admin.':'Off · this shop\'s orders do not go to Koodai drivers.'}</div></div>
+    <button class="btn sm ${s.delivery_on?'':'p'}" onclick="setDelivery('${s.id}',${!s.delivery_on})">${s.delivery_on?'Turn off':'Turn on'}</button></div></div>
   <div class="sec-t">Payments to Koodai</div>
   <div class="card">${pays.length?pays.map(p=>`<div style="display:flex;gap:8px;font-size:13.5px;padding:8px 0;border-top:1px solid var(--bd)"><span style="flex:1">${esc(PN[p.plan]||p.plan)} · ${p.period==='year'?'Yearly':'Monthly'}<br><span class="mu">UTR ${esc(p.utr)} · ${day(p.created_at)}${p.note?' · '+esc(p.note):''}</span></span><b style="color:${p.status==='approved'?'var(--g2)':p.status==='rejected'?'var(--rd)':'var(--am)'}">${p.status==='approved'?'✓ ':p.status==='rejected'?'✗ ':'⏳ '}${rs(p.amount)}</b></div>`).join('').replace('border-top:1px solid var(--bd)','border-top:0')+(pays.some(p=>p.status==='pending')?`<button class="btn p sm" style="margin-top:8px" onclick="go('pays')">Verify in Payments ›</button>`:'')
      :'<div class="mu" style="font-size:14px">No payments in the last 60 days.</div>'}</div>
@@ -622,18 +625,22 @@ function shopView(){
      :'<div class="mu" style="font-size:14px">✅ No open problems.</div>'}</div>`;
 }
 function limSheet(){
-  const L=LIM2||{},G='grid-template-columns:1.2fr .9fr .9fr .9fr .7fr',row=k=>`<div style="display:grid;${G};gap:8px;align-items:center;margin-top:8px"><b style="font-size:14px">${k==='trial'?'Free trial':PN[k]}</b><input type="number" min="1" id="lb_${k}" value="${(L[k]||{}).branches||''}"><input type="number" min="1" id="ls_${k}" value="${(L[k]||{}).staff||''}"><input type="number" min="0" id="ld_${k}" value="${(L[k]||{}).drivers??''}"><input type="checkbox" id="lx_${k}" style="width:22px;height:22px;justify-self:center" ${(L[k]||{}).delivery===false?'':'checked'}></div>`;
+  const L=LIM2||{},G='grid-template-columns:1.2fr .9fr .9fr .7fr',row=k=>`<div style="display:grid;${G};gap:8px;align-items:center;margin-top:8px"><b style="font-size:14px">${k==='trial'?'Free trial':PN[k]}</b><input type="number" min="1" id="lb_${k}" value="${(L[k]||{}).branches||''}"><input type="number" min="1" id="ls_${k}" value="${(L[k]||{}).staff||''}"><input type="checkbox" id="lx_${k}" style="width:22px;height:22px;justify-self:center" ${(L[k]||{}).delivery===false?'':'checked'}></div>`;
   $('sheet').innerHTML=`<div class="ov" onclick="if(event.target===this)$('sheet').innerHTML=''"><div class="sheet">
    <div style="display:flex;gap:10px"><h3 style="flex:1">Plan limits</h3><button class="btn sm" onclick="$('sheet').innerHTML=''">✕</button></div>
-   <div class="hint">How many branches, staff logins and own delivery drivers each plan allows, and whether delivery is included. Multi-branch has no limit. Shops already above a limit keep what they have, but cannot add more.</div>
-   <div class="sec"><div style="display:grid;${G};gap:8px;font-size:12.5px" class="mu"><span></span><span>Branches</span><span>Staff logins</span><span>Own drivers</span><span>Delivery</span></div>${['billing','online','full','trial'].map(row).join('')}
+   <div class="hint">How many branches and staff logins each plan allows, and whether Koodai delivery can be turned on for its shops. Multi-branch has no limit. Shops already above a limit keep what they have, but cannot add more.</div>
+   <div class="sec"><div style="display:grid;${G};gap:8px;font-size:12.5px" class="mu"><span></span><span>Branches</span><span>Staff logins</span><span>Delivery</span></div>${['billing','online','full','trial'].map(row).join('')}
    <label style="display:flex;gap:10px;align-items:center;margin-top:12px"><input type="checkbox" id="lx_enterprise" style="width:22px;height:22px" ${(L.enterprise||{}).delivery===false?'':'checked'}><span>Delivery included in <b>Multi-branch</b></span></label></div>
    <div class="sbar"><button class="btn" onclick="$('sheet').innerHTML=''">Cancel</button><button class="btn p" id="lsv2" onclick="limSave()">Save</button></div></div></div>`;
 }
 async function limSave(){
-  const p={};['billing','online','full','trial'].forEach(k=>p[k]={branches:+$('lb_'+k).value,staff:+$('ls_'+k).value,drivers:+$('ld_'+k).value||0,delivery:$('lx_'+k).checked});p.enterprise={delivery:$('lx_enterprise').checked};
+  const p={};['billing','online','full','trial'].forEach(k=>p[k]={branches:+$('lb_'+k).value,staff:+$('ls_'+k).value,delivery:$('lx_'+k).checked});p.enterprise={delivery:$('lx_enterprise').checked};
   const b=$('lsv2');b.disabled=true;b.innerHTML='<span class="spin"></span> Saving…';
   try{await rpc('admin_set_plan_limits',{p});$('sheet').innerHTML='';toast('✅ Plan limits saved');await load()}catch(x){b.disabled=false;b.textContent='Save';toast(nice(x.message))}
+}
+async function setDelivery(id,on){
+  if(!on&&!confirm('Turn off Koodai delivery for this shop? New packed orders will not go to drivers.'))return;
+  try{await rpc('admin_set_shop_delivery',{p_id:id,p_on:on});toast(on?'✅ Koodai delivery is on for this shop':'Koodai delivery turned off');await load()}catch(x){toast(nice(x.message))}
 }
 function copyTxt(t){if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast(t));else toast(t)}
 function settingsView(){
@@ -646,9 +653,9 @@ function settingsView(){
   <div style="height:14px"></div>
   <div id="usage">${usageCard()}</div>
   <div class="sec-t">Plan limits</div>
-  <div class="card"><div class="set"><div class="n"><b>Branches, staff logins and delivery per plan</b><div>${LIM2?['billing','online','full','trial'].map(k=>`${k==='trial'?'Free trial':PN[k]}: ${(LIM2[k]||{}).branches} branch${(LIM2[k]||{}).branches==1?'':'es'}, ${(LIM2[k]||{}).staff} staff, ${(LIM2[k]||{}).delivery===false?'no delivery':((LIM2[k]||{}).drivers??0)+' drivers'}`).join(' · ')+' · Multi-branch: unlimited':'–'}</div></div><button class="btn sm" onclick="limSheet()">Edit</button></div></div>
+  <div class="card"><div class="set"><div class="n"><b>Branches, staff logins and delivery per plan</b><div>${LIM2?['billing','online','full','trial'].map(k=>`${k==='trial'?'Free trial':PN[k]}: ${(LIM2[k]||{}).branches} branch${(LIM2[k]||{}).branches==1?'':'es'}, ${(LIM2[k]||{}).staff} staff, ${(LIM2[k]||{}).delivery===false?'no delivery':'delivery'}`).join(' · ')+' · Multi-branch: unlimited':'–'}</div></div><button class="btn sm" onclick="limSheet()">Edit</button></div></div>
   <div class="sec-t">Koodai delivery</div>
-  <div class="card"><div class="set"><div class="n"><b>🛵 Koodai driver pool</b><div>Your own drivers who deliver for shops that choose "Koodai drivers" or "Both". Add drivers, fences and rules, and watch live orders.</div></div><a class="btn sm p" href="delivery.html?pool=1" target="_blank">Open</a></div>
+  <div class="card"><div class="set"><div class="n"><b>🛵 Koodai Delivery admin</b><div>Koodai's own delivery service. Only you can open it: add drivers, set fences (shops' delivery zones appear automatically), rules and live orders. Turn delivery on per shop on the shop's page.</div></div><a class="btn sm p" href="delivery.html" target="_blank">Open</a></div>
    <div class="set"><div class="n"><b>Koodai Driver app</b><div>${esc(site+'driver.html')} · Android app: GitHub → Releases → Koodai Driver</div></div><button class="btn sm" onclick="copyTxt('${esc(site+'driver.html')}')">Copy</button></div></div>
   <div class="sec-t">Alerts</div>
   <div class="card"><div class="set"><div class="n"><b>Phone / browser alerts</b><div>New problems and new payments, while this page is open (also in the background).</div></div>${alerts}</div></div>
