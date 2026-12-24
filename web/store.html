@@ -113,11 +113,20 @@ input.f,textarea.f{border-radius:12px;padding:14px;background:var(--card)}
 @media(max-width:700px){.img{aspect-ratio:4/3;font-size:44px}
 .top{gap:8px 8px}.logo{order:1;flex:1;font-size:20px}.top .hb{order:2;padding:8px 12px;font-size:14px}.loc{order:3;width:100%}.search{order:4;flex:1 1 100%}header{padding:8px 12px 10px}
 .promo{padding:10px 14px}.promo b{font-size:15px}.promo span{font-size:30px}}
+.sfoot{margin:28px 0 90px;padding:18px 16px;border-top:1px solid var(--bd);font-size:13.5px;color:var(--mu);display:grid;gap:8px}
+.sfoot .fn{display:grid;gap:2px}.sfoot .fn b{color:var(--tx);font-size:15px}.sfoot a{color:var(--g2);text-decoration:none;font-weight:600}
+.sfoot .fc{display:flex;flex-wrap:wrap;gap:6px 16px}.sfoot .fl{display:flex;flex-wrap:wrap;gap:4px 16px;font-weight:600}
+.sfoot .fp{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.sfoot .fp button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.sfoot .fk{font-size:12px;opacity:.75}
+.ptabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.ptabs button{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:8px 13px;font:inherit;font-size:13.5px;cursor:pointer}.ptabs button.on{background:var(--g);border-color:var(--g);color:#fff;font-weight:700}
+.pol{line-height:1.6;font-size:15px}.pol h2{margin:4px 0}.pol h4{margin:14px 0 4px;font-size:15px}.pol ul{margin:4px 0;padding-left:20px}.pol p{margin:8px 0}
+.agree{font-size:13px;padding:0 4px}.agree a{color:var(--g2);font-weight:600}
 </style></head><body>
 <div id="app"><div class="page" role="status" style="text-align:center;padding-top:30vh"><div style="font-size:44px">&#129530;</div><b>Loading&hellip;</b></div></div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeLoc()"><div class="box" role="dialog" aria-label="Choose location"><b>Choose your location</b><div id="locs"></div></div></div>
 <script src="config.js"></script><script src="watch.js"></script>
 <script src="upi.js"></script>
+<script src="policies.js"></script>
 <script src="geo.js"></script>
 <script>
 /* config.js (same folder) must contain: window.FB={url:'https://xxxx.supabase.co', key:'sb_publishable_...'} */
@@ -162,6 +171,7 @@ async function load(){
   try{SHOP=await rpc('public_shop',{p_slug:SLUG})||{}}catch(e){return bad(esc(e.message)+'<button class="btn p" style="margin-top:12px" onclick="location.reload()">Try again</button>')}
   if(!SHOP.name)return bad('We could not find this shop. Please check the link.');
   document.title=SHOP.name+' - Order online';S.pay.merchant_name=SHOP.name;
+  const pol=QS.get('policy');if(pol&&window.KDP&&KDP.DOCS.some(d=>d[0]===pol)){S.pol=pol;S.polOnly=!SHOP.open;S.view='policy';draw();if(!SHOP.open)return}
   if(!SHOP.open)return bad(esc(SHOP.name)+' is not taking online orders right now.'+(SHOP.phone?' Call '+esc(SHOP.phone)+'.':''));
   try{S.pay=Object.assign(S.pay,await rpc('public_payment_config',{}))}catch(e){}
   if(!S.pay.merchant_name)S.pay.merchant_name=SHOP.name;
@@ -305,7 +315,19 @@ function body(){
   return `${showHome?banner():''}${infoStrip()}
   ${fresh.length>=3?`<div class="hrow"><h2>Fresh picks today</h2></div><div class="hs">${fresh.map(p=>'<div class="hsw">'+cards([p])+'</div>').join('')}</div>`:''}
   <div class="hrow"><h2>${esc(S.cat==='All'?(q?'Search results':'All products'):S.cat)} (${list.length})</h2><select aria-label="Sort" onchange="S.sort=this.value;grid()"><option value="" ${S.sort===''?'selected':''}>Sort</option><option value="pl" ${S.sort==='pl'?'selected':''}>Price: low to high</option><option value="ph" ${S.sort==='ph'?'selected':''}>Price: high to low</option><option value="az" ${S.sort==='az'?'selected':''}>Name A to Z</option></select></div>
-  <div class="grid" id="grid">${cards(list)}</div>`}
+  <div class="grid" id="grid">${cards(list)}</div>${footer()}`}
+function footer(){if(!window.KDP)return '';const i=SHOP.info||{},ph=i.phone2||SHOP.phone;
+  return `<footer class="sfoot"><div class="fn"><b>${esc(SHOP.name)}</b>${i.legal_name&&i.legal_name!==SHOP.name?`<span>Run by ${esc(i.legal_name)}</span>`:''}${i.address?`<span>${esc(i.address)}</span>`:''}</div>
+  <div class="fc">${ph?`<a href="tel:${esc(String(ph).replace(/[^0-9+]/g,''))}">&#128222; ${esc(ph)}</a>`:''}${i.email?`<a href="mailto:${esc(i.email)}">&#9993;&#65039; ${esc(i.email)}</a>`:''}</div>
+  ${i.go_name?`<div class="fg">Grievance officer: <b>${esc(i.go_name)}</b>${i.go_desig?' ('+esc(i.go_desig)+')':''}${i.go_phone?' &middot; '+esc(i.go_phone):''}${i.go_email?' &middot; '+esc(i.go_email):''}</div>`:''}
+  ${i.fssai||i.gstin?`<div class="fl">${i.fssai?`<span>FSSAI Lic. No. ${esc(i.fssai)}</span>`:''}${i.gstin?`<span>GSTIN ${esc(i.gstin)}</span>`:''}</div>`:''}
+  <nav class="fp" aria-label="Store policies">${KDP.DOCS.map(d=>`<button onclick="openPol('${d[0]}')">${esc(d[1])}</button>`).join('')}</nav>
+  <div class="fk">Online store powered by Koodai</div></footer>`}
+function openPol(k){S.pol=k;S.polBack=S.view==='policy'?S.polBack:S.view;go('policy')}
+function policy(){const k=S.pol||'about',d=KDP.DOCS.find(x=>x[0]===k)||KDP.DOCS[0],i=SHOP.info||{};
+  return `<div class="page">${S.polOnly?`<div class="ph"><b>${esc(SHOP.name)}</b></div>`:`<div class="ph"><button onclick="go(S.polBack&&S.polBack!=='policy'?S.polBack:'shop')" aria-label="Back">&#8592;</button><b>${esc(d[1])}</b></div>`}
+  <div class="ptabs">${KDP.DOCS.map(x=>`<button class="${x[0]===k?'on':''}" onclick="S.pol='${x[0]}';draw();window.scrollTo(0,0)">${esc(x[1])}</button>`).join('')}</div>
+  <div class="card pol"><h2>${esc(d[1])}</h2><div class="mu" style="margin-bottom:6px">${esc(SHOP.name)}${i.updated_at?' &middot; updated '+new Date(i.updated_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):''}</div>${KDP.html(KDP.text(k,SHOP))}</div></div>`}
 
 function shop(){
   const all=['All'].concat(S.cats);
@@ -369,6 +391,7 @@ function checkout(){
   <div class="card" style="border:2px solid ${payBy()==='cod'?'var(--g)':'var(--bd)'}"><label class="row" style="gap:10px;cursor:pointer"><input type="radio" name="pm" style="width:20px;height:20px" ${payBy()==='cod'?'checked':''} onchange="setPm('cod')"><span class="sp"><b>Cash on delivery</b><div class="mu">Pay the driver at your door. You pay the final weighed amount.</div></span></label></div>
   <div class="card"><b>Order summary</b>${L.map(x=>`<div class="row" style="padding:6px 0"><span class="sp">${esc(x.p.name)}<div class="mu">${kg(x.q)} × ${inr(x.p.price)}</div></span><b>${inr(x.q*x.p.price)}</b></div>`).join('')}</div>
   <div class="card bill"><b>Estimated bill</b>${billRows(itemsTotal(),delivery(),0,payable())}<div class="mu" style="margin-top:6px">The store weighs your items. The final bill is based on the actual weight.</div></div>
+  ${window.KDP?`<p class="mu agree">By placing this order you agree to our <a href="#" onclick="openPol('terms');return false">Terms</a>, <a href="#" onclick="openPol('refund');return false">Refund &amp; cancellation</a> and <a href="#" onclick="openPol('privacy');return false">Privacy</a> policies.</p>`:''}
   <div style="height:70px"></div></div>
   <div class="cbar"><button ${S.busy?'disabled':''} onclick="place()"><span>${S.busy?'Checking stock…':'Total '+inr(payable())}</span><span>${S.busy?'':(payBy()==='cod'?'Place order':'Pay '+inr(payable()))+' &#8250;'}</span></button></div>`}
 /* the shop has no UPI ID yet: only cash on delivery can be used */
@@ -446,7 +469,7 @@ setInterval(()=>{if(S.view!=='pay'||!S.order||S.order.payment_status!=='payment_
   if(ms<=0&&S.order.payment_expires_at){S.order=Object.assign({},S.order,{payment_status:'expired'});draw()}else if(c)c.textContent=mmss(ms)},1000);
 const stepDot=(st,t)=>`<div style="display:flex;align-items:center;gap:10px;${st==='now'?'font-weight:700':st==='todo'?'color:var(--mu)':''}"><span style="width:20px;height:20px;border-radius:50%;box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:center;${st==='done'?'background:var(--g);color:#fff;font-size:12px':st==='now'?'border:2px solid var(--am)':'border:2px solid var(--bd)'}">${st==='done'?'&#10003;':''}</span>${t}</div>`;
 function receipt(){const o=S.order;const w=window.open('','_blank');if(!w){S.err='Allow pop-ups to open the receipt.';return draw()}
-  w.document.write(`<title>Receipt ${esc(o.order_no)}</title><body style="font-family:system-ui;max-width:420px;margin:20px auto;padding:0 12px"><h2>${esc(S.pay.merchant_name||SHOP.name||'Koodai')}</h2><p>Receipt for order <b>${esc(o.order_no)}</b><br>${fmt(o.paid_at||o.placed_at)}</p><table style="width:100%;border-collapse:collapse">${o.items.filter(i=>+i.qty>0).map(i=>`<tr><td>${esc(i.name)} ${kg(+i.qty)}</td><td style="text-align:right">${inr(i.amount)}</td></tr>`).join('')}${+o.delivery_fee?`<tr><td>Delivery</td><td style="text-align:right">${inr(o.delivery_fee)}</td></tr>`:''}<tr><td style="border-top:1px solid #000"><b>Total</b></td><td style="border-top:1px solid #000;text-align:right"><b>${inr(o.total)}</b></td></tr></table><p>Paid via ${o.payment_method==='cod'?'cash on delivery':'UPI'}${o.payment_reference?'<br>UPI ref (UTR): '+esc(o.payment_reference):''}</p><p style="color:#666;font-size:12px">${esc(o.store||'')}</p><script>setTimeout(function(){print()},300)<\/script>`);w.document.close()}
+  w.document.write(`<title>Receipt ${esc(o.order_no)}</title><body style="font-family:system-ui;max-width:420px;margin:20px auto;padding:0 12px"><h2>${esc(S.pay.merchant_name||SHOP.name||'Koodai')}</h2>${window.KDP?KDP.billHead(SHOP):''}<p>Receipt for order <b>${esc(o.order_no)}</b><br>${fmt(o.paid_at||o.placed_at)}</p><table style="width:100%;border-collapse:collapse">${o.items.filter(i=>+i.qty>0).map(i=>`<tr><td>${esc(i.name)} ${kg(+i.qty)}</td><td style="text-align:right">${inr(i.amount)}</td></tr>`).join('')}${+o.delivery_fee?`<tr><td>Delivery</td><td style="text-align:right">${inr(o.delivery_fee)}</td></tr>`:''}<tr><td style="border-top:1px solid #000"><b>Total</b></td><td style="border-top:1px solid #000;text-align:right"><b>${inr(o.total)}</b></td></tr></table><p>Paid via ${o.payment_method==='cod'?'cash on delivery':'UPI'}${o.payment_reference?'<br>UPI ref (UTR): '+esc(o.payment_reference):''}</p><p style="color:#666;font-size:12px">${esc(o.store||'')}</p><script>setTimeout(function(){print()},300)<\/script>`);w.document.close()}
 
 function payScreen(){
   const o=S.order,st=o.payment_status,open=payOpen(o),rep=reported(o),mob=UPI.isMobile(),qrMode=!mob||S.pm==='qr',
@@ -517,7 +540,7 @@ function orders(){return `<div class="page"><div class="ph"><button onclick="go(
 function draw(){
   const a=$('app'),keep=document.activeElement&&document.activeElement.id==='q';
   if(S.err&&S.view==='shop'&&!S.prods.length){a.innerHTML='<div class="page"><div class="card err">'+esc(S.err)+'</div></div>';return}
-  a.innerHTML=(S.view==='cart'?cart():S.view==='checkout'?checkout():S.view==='pay'?payScreen():S.view==='done'?done():S.view==='orders'?orders():S.view==='locate'?locate():S.view==='nodeliver'?nodeliver():shop())+(S.toast?'<div class="toast">'+esc(S.toast)+'</div>':'');
+  a.innerHTML=(S.view==='cart'?cart():S.view==='checkout'?checkout():S.view==='pay'?payScreen():S.view==='done'?done():S.view==='orders'?orders():S.view==='locate'?locate():S.view==='nodeliver'?nodeliver():S.view==='policy'?policy():shop())+(S.toast?'<div class="toast">'+esc(S.toast)+'</div>':'');
   if(S.view==='pay'&&S.order&&payOpen(S.order)&&!S.begun[S.order.order_no]&&!S.busy)beginPay(false);
   if(S.view==='pay'&&S.order&&upiOk()&&payOpen(S.order)&&S.order.payment_status!=='expired'){const q=$('qr');if(q&&!q.dataset.d){q.dataset.d=1;UPI.qr(q,cfg())}}
   if(keep){const q=$('q');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}}

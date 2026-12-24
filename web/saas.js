@@ -122,7 +122,7 @@ function saasShopCard() {
       <a class='btn' target='_blank' href='https://wa.me/?text=${encodeURIComponent('Order fresh from ' + s.name + ' online: ' + link)}'>Share on WhatsApp</a></div>`
     : `<p style='margin-top:10px;background:#fff4dc;color:#8a5a00;padding:9px 12px;border-radius:9px'>${['online', 'full', 'enterprise'].includes(s.plan) ? 'Your online store is off because your plan is not active.' : 'Online store and group orders are not in your plan.'} Contact Koodai to ${['online', 'full', 'enterprise'].includes(s.plan) ? 'renew' : 'upgrade'}.</p>`}
     <p class='mu' style='margin-top:10px'>Plan: <b>${esc(plan)}</b> · ${esc(s.status)}${s.status === 'trial' ? ' until ' + new Date(s.trial_ends_at).toLocaleDateString('en-IN') : s.paid_until ? ' · paid until ' + new Date(s.paid_until).toLocaleDateString('en-IN') : ''}. Customers pay straight to your own UPI ID (set it in Online payment below).</p>
-    <div class='row' style='gap:8px;margin-top:4px'><button class='btn p' onclick='koodaiPlan()'>📋 My Koodai plan</button><button class='btn' onclick='koodaiPay()'>💳 Pay / Renew</button></div>
+    <div class='row' style='gap:8px;margin-top:4px'><button class='btn p' onclick='koodaiPlan()'>📋 My Koodai plan</button><button class='btn' onclick='koodaiPay()'>💳 Pay / Renew</button><button class='btn' onclick="go('Policies')">📄 Business details & policies</button></div>
   </div>`;
 }
 
@@ -363,4 +363,69 @@ async function koodaiPlan() {
     <h3 style='margin:18px 0 8px'>All plans</h3>
     <div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px'>${['billing', 'online', 'full', 'enterprise'].map(card).join('')}</div>
     <p class='mu' style='font-size:12.5px;margin-top:12px'>${yOff ? 'Pay yearly and save ' + yOff + '%.' : ''} ${I.status === 'trial' ? 'During the free trial you can use up to ' + ((L.trial || {}).branches || 5) + ' branches and ' + ((L.trial || {}).staff || 20) + ' staff logins.' : ''}</p>`);
+}
+
+/* ===== Business details & policies (More → Admin) ===== */
+let PI = null, PIK = '';   // draft of K.shop.info, and which policy is open for editing
+function piSet(el) { PI[el.dataset.k] = el.value; if (el.dataset.live) piPrev(); }
+function piShop() { return Object.assign({}, K.shop, { info: PI }); }
+function piLink(k) { const site = (window.FB && FB.site) || ''; return site + 'store.html?s=' + encodeURIComponent(K.shop.slug) + '&policy=' + k; }
+function piPrev() { const b = document.getElementById('pi-prev'); if (b && PIK) b.innerHTML = KDP.html(PI['p_' + PIK] || KDP.template(PIK, piShop())); }
+function piOpen(k) { PIK = PIK === k ? '' : k; render(); if (PIK) setTimeout(() => { const c = document.getElementById('pi-' + k); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); }
+function piOwn(k) { PI['p_' + k] = KDP.template(k, piShop()); render(); }
+function piReset(k) { if (!confirm('Go back to the Koodai template for this policy? Your own text will be removed when you save.')) return; delete PI['p_' + k]; render(); }
+function policyView() {
+  if (!K.shop) return `<div class='card'>Loading your shop…</div>`;
+  if (K.role !== 'admin') return `<div class='card'>Only the shop admin can change business details.</div>`;
+  if (!PI) PI = Object.assign({}, K.shop.info || {});
+  const inp = (k, label, ph, extra) => `<label style='display:block;margin-top:10px'><span style='display:block;font-weight:600;font-size:14px;margin-bottom:4px'>${label}</span><input data-k='${k}' value='${q2(PI[k] == null ? '' : PI[k])}' placeholder='${q2(ph || '')}' onchange='piSet(this)' style='width:100%' ${extra || ''}></label>`;
+  const sel = (k, label, opts, def) => `<label style='display:block;margin-top:10px'><span style='display:block;font-weight:600;font-size:14px;margin-bottom:4px'>${label}</span><select data-k='${k}' onchange='piSet(this)' style='width:100%'>${opts.map(o => `<option value='${o[0]}' ${String(PI[k] == null ? def : PI[k]) === String(o[0]) ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`;
+  const miss = KDP.missing(piShop());
+  const online = typeof saasOnline === 'function' && saasOnline();
+  return `<div class='card'><h3>Business details & policies</h3>
+    <p class='mu'>Customers see these on your online store (footer and policy pages), and your GSTIN and FSSAI number print on bills. Indian e-commerce rules ask online sellers to show their legal name, address, customer care and a grievance officer.</p>
+    ${miss.length ? `<div style='background:#fff4dc;color:#8a5a00;padding:10px 12px;border-radius:10px;margin-top:8px'><b>Still to fill:</b> ${miss.map(esc).join(', ')}</div>` : `<div style='background:#e7f5ec;color:#0a5f28;padding:10px 12px;border-radius:10px;margin-top:8px'><b>✓ All important details are filled.</b></div>`}
+  </div>
+  <div class='card' style='margin-top:12px'><h3>1. Business details</h3>
+    ${inp('legal_name', 'Legal business name', 'As on your GST / FSSAI / bank, e.g. Sri Murugan Traders')}
+    <label style='display:block;margin-top:10px'><span style='display:block;font-weight:600;font-size:14px;margin-bottom:4px'>Full address</span><textarea data-k='address' rows='3' maxlength='600' placeholder='Door no, street, area, city, pincode' onchange='piSet(this)' style='width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid #ccd'>${esc(PI.address || '')}</textarea></label>
+    <div class='row' style='gap:10px'><div style='flex:1;min-width:180px'>${inp('phone2', 'Customer care phone', K.shop.phone || '10-digit mobile', "inputmode='tel'")}</div><div style='flex:1;min-width:180px'>${inp('email', 'Customer care email', 'shop@gmail.com', "type='email'")}</div></div>
+    <div class='row' style='gap:10px'><div style='flex:1;min-width:180px'>${inp('fssai', 'FSSAI licence / registration no.', '14 digits', "inputmode='numeric' maxlength='17'")}</div><div style='flex:1;min-width:180px'>${inp('gstin', 'GSTIN (only if you have one)', '33ABCDE1234F1Z5', "maxlength='15' style='width:100%;text-transform:uppercase'")}</div></div>
+    <p class='mu' style='font-size:13px;margin-top:8px'>Fruit and vegetable shops need FSSAI registration. You can apply at foscos.fssai.gov.in.</p>
+  </div>
+  <div class='card' style='margin-top:12px'><h3>2. Grievance officer</h3>
+    <p class='mu'>The person customers can complain to. Usually the owner. They must reply to a complaint within 48 hours.</p>
+    <div class='row' style='gap:10px'><div style='flex:1;min-width:180px'>${inp('go_name', 'Name', 'e.g. R. Arjun')}</div><div style='flex:1;min-width:180px'>${inp('go_desig', 'Designation', 'e.g. Owner')}</div></div>
+    <div class='row' style='gap:10px'><div style='flex:1;min-width:180px'>${inp('go_phone', 'Phone', '10-digit mobile', "inputmode='tel'")}</div><div style='flex:1;min-width:180px'>${inp('go_email', 'Email', 'name@gmail.com', "type='email'")}</div></div>
+  </div>
+  <div class='card' style='margin-top:12px'><h3>3. Your rules</h3>
+    <p class='mu'>These fill in the policy templates for you.</p>
+    ${sel('refund_days', 'Customers can report a problem within', [[0, 'The same day'], [1, '24 hours'], [2, '2 days'], [3, '3 days'], [7, '7 days']], 1)}
+    ${sel('refund_how', 'For a bad or missing item, the customer gets', Object.keys(KDP.REFUND_HOW).map(k => [k, KDP.REFUND_HOW[k][0].toUpperCase() + KDP.REFUND_HOW[k].slice(1)]), 'choice')}
+    ${sel('cancel_rule', 'Cancelling an order', [['before_packed', 'Free until the store starts packing'], ['before_confirm', 'Free until the store confirms it'], ['call', 'Customer must call the store']], 'before_packed')}
+    ${inp('delivery_area', 'Where you deliver', 'e.g. within 5 km of our Poonamallee and Ambattur branches')}
+    ${inp('delivery_time', 'Delivery time', 'e.g. 45 to 60 minutes, between 7 am and 9 pm')}
+  </div>
+  <div class='card' style='margin-top:12px'><h3>4. Policies</h3>
+    <p class='mu'>Ready-made from your details above. Open one to read it, or write your own. Ask a lawyer or CA to check them if you are unsure.</p>
+    ${KDP.DOCS.map(d => { const k = d[0], own = !!PI['p_' + k], open = PIK === k; return `<div id='pi-${k}' style='border:1px solid #dde3df;border-radius:12px;margin-top:10px;overflow:hidden'>
+      <button onclick="piOpen('${k}')" style='display:flex;width:100%;align-items:center;gap:10px;padding:12px 14px;background:none;border:0;font:inherit;text-align:left;cursor:pointer'><b style='flex:1'>${esc(d[1])}</b><span class='mu' style='font-size:13px'>${own ? 'Your own text' : 'Template'}</span><span>${open ? '▴' : '▾'}</span></button>
+      ${open ? `<div style='padding:0 14px 14px'>
+        ${own ? `<textarea data-k='p_${k}' data-live='1' rows='12' maxlength='12000' oninput='piSet(this)' style='width:100%;font:inherit;font-size:14px;padding:10px;border-radius:10px;border:1px solid #ccd'>${esc(PI['p_' + k])}</textarea><p class='mu' style='font-size:12.5px'>Leave a blank line between paragraphs. Start a line with "- " for a bullet point.</p>` : ''}
+        <div id='pi-prev' style='background:#f7faf8;border-radius:10px;padding:4px 14px;font-size:14px;line-height:1.55;max-height:360px;overflow:auto'>${KDP.html(KDP.text(k, piShop()))}</div>
+        <div class='row' style='gap:8px;margin-top:10px'>${own ? `<button class='btn' onclick="piReset('${k}')">Use template</button>` : `<button class='btn' onclick="piOwn('${k}')">✏️ Write my own</button>`}
+        ${online ? `<button class='btn' onclick='navigator.clipboard&&navigator.clipboard.writeText(${JSON.stringify(piLink(k))});toast("Link copied")'>Copy page link</button>` : ''}</div></div>` : ''}</div>`; }).join('')}
+  </div>
+  <div style='height:70px'></div>
+  <div style='position:sticky;bottom:76px;display:flex;gap:8px;justify-content:flex-end'><button class='btn' onclick='PI=null;PIK="";go("More")'>Cancel</button><button class='btn p' id='pisave' onclick='piSave()'>Save details & policies</button></div>`;
+}
+async function piSave() {
+  const b = document.getElementById('pisave'); if (b) { b.disabled = true; b.textContent = 'Saving…'; }
+  document.querySelectorAll('[data-k]').forEach(el => { if (PI && el.dataset.k) PI[el.dataset.k] = el.value; });
+  try {
+    const body = Object.assign({}, PI); delete body.updated_at;
+    await api('rpc/set_shop_info', { method: 'POST', body: JSON.stringify({ p_info: body }) });
+    await saasShop(); PI = Object.assign({}, K.shop.info || {}); toast('Saved. Your store shows the new details now.');
+  } catch (e) { toast(e.message); }
+  render();
 }
