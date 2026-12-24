@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B7A34">
-<title>Koodai – Owner dashboard</title>
+<title>Koodai SaaS · Super Admin Panel</title>
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <style>
 :root{--g:#0B7A34;--g2:#0A5F28;--gl:#E7F5EC;--acc:#F5B700;--bg:#f3f6f3;--card:#fff;--tx:#1b261e;--mu:#66726a;--bd:#e2e8e3;--rd:#d33a2c;--rdl:#fdecea;--am:#b26a00;--aml:#fff3dc;--bl:#1d63c9;--bll:#e7f0fd;--gy:#6b7280;--gyl:#eef0f2;--sh:0 1px 2px rgba(16,40,20,.06),0 4px 14px rgba(16,40,20,.06)}
@@ -147,6 +147,71 @@ header .t img{width:30px;height:30px;border-radius:8px;box-shadow:0 0 0 2px rgba
 .chart .c.now i{background:var(--acc)}
 .chart .c small{font-size:10.5px;color:var(--mu);font-weight:700}.chart .c em{font-style:normal;font-size:10px;color:var(--mu);white-space:nowrap}
 .seg2{display:inline-flex;background:var(--gyl);border-radius:10px;padding:3px;gap:3px}.seg2 button{border:0;background:none;border-radius:8px;padding:5px 10px;font-weight:700;font-size:12.5px;color:var(--mu)}.seg2 button.on{background:#fff;color:var(--g2);box-shadow:var(--sh)}
+/* ===== v5: bold theme, dark mode, search ===== */
+:root{--sb:#062F17;--acc:#F5B700;--acc2:#FFF4CC}
+body{font-family:"Inter","Segoe UI",Roboto,system-ui,-apple-system,sans-serif;letter-spacing:-.005em}
+header{background:linear-gradient(100deg,#062F17,#0B7A34);padding:10px 18px;min-height:60px}
+header .t{gap:10px}.tt{display:flex;flex-direction:column;line-height:1.05}.tt b{font-size:18px;font-weight:900;letter-spacing:-.02em}.tt small{font-size:11.5px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.08em}
+.ib{background:rgba(255,255,255,.12);border-radius:12px;padding:8px}.ib:hover{background:rgba(255,255,255,.22)}
+.srch{gap:8px;padding:8px 12px;color:rgba(255,255,255,.85)}.srch span{font-weight:600;font-size:13.5px}.srch kbd{font:inherit;font-size:11px;background:rgba(255,255,255,.15);border-radius:6px;padding:1px 6px}
+@media(max-width:700px){.srch span,.srch kbd{display:none}.tt small{font-size:10px}.tt b{font-size:16px}}
+.main>*{animation:fu .28s ease both}.main>*:nth-child(2){animation-delay:.03s}.main>*:nth-child(3){animation-delay:.06s}.main>*:nth-child(4){animation-delay:.09s}
+@keyframes fu{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.main>*{animation:none}}
+.ph h2{font-size:26px;font-weight:900;letter-spacing:-.02em}
+.sec-t{font-size:16px;font-weight:900;letter-spacing:-.01em}
+.hero{display:flex;align-items:flex-end;gap:12px;background:radial-gradient(600px 220px at 90% -40%,rgba(245,183,0,.45),transparent 60%),linear-gradient(120deg,#062F17,#0B7A34 70%,#1E9A48);color:#fff;border-radius:22px;padding:20px 22px;margin-bottom:14px;box-shadow:0 12px 30px rgba(6,47,23,.25)}
+.hero .hz{flex:1;min-width:0}.hero h2{margin:2px 0 4px;font-size:30px;font-weight:900;letter-spacing:-.03em}.hd{font-size:13px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}.hs{font-size:14px;opacity:.9}
+.live{font-size:12.5px;font-weight:700;background:rgba(255,255,255,.14);border-radius:20px;padding:5px 11px;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.live i{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.7);animation:pl 1.8s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+@media(max-width:600px){.hero{flex-direction:column;align-items:flex-start}.hero h2{font-size:25px}}
+.kpi{border-radius:18px;padding:16px;position:relative;overflow:hidden;border:1px solid var(--bd)}
+.kpi b{font-size:30px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.kpi small{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;padding-right:40px}
+.ki{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--gl);color:var(--g)}
+.kpi.money{background:linear-gradient(135deg,#0B7A34,#14a046);box-shadow:0 10px 24px rgba(11,122,52,.3)}.kpi.money .ki{background:rgba(255,255,255,.18);color:#fff}
+.kpi.m2{border-left:5px solid var(--acc)}.kpi.m2 .ki{background:var(--acc2);color:#8a5a00}
+.kpi.k3 .ki{background:var(--aml);color:var(--am)}.kpi.k4 .ki{background:var(--bll);color:var(--bl)}
+.card{border-radius:18px}
+.btn{border-radius:12px;font-weight:700}.btn.p{box-shadow:0 6px 16px rgba(11,122,52,.25)}
+.nd{border-radius:14px;font-weight:700;padding:13px 14px}
+.chip.on{box-shadow:0 6px 14px rgba(11,122,52,.25)}
+@media(min-width:900px){
+ .shell{grid-template-columns:236px 1fr}
+ .tabs{background:var(--sb);top:60px;height:calc(100vh - 60px);padding:18px 12px;gap:6px}
+ .tabs button{color:rgba(255,255,255,.72);border-radius:12px;font-size:15px;font-weight:700}
+ .tabs button:hover{background:rgba(255,255,255,.07);color:#fff}
+ .tabs button.on{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 4px 0 0 var(--acc)}
+ .tabs button.on .ic{color:var(--acc)}
+}
+@media(max-width:899px){.tabs{border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(6,47,23,.12)}.tabs button.on{background:var(--g);color:#fff}.tabs button.on .ic{color:#fff}}
+.login{background:radial-gradient(900px 420px at 50% -10%,rgba(11,122,52,.35),transparent 60%),radial-gradient(500px 300px at 100% 100%,rgba(245,183,0,.18),transparent 60%),var(--bg)}
+.login .logo{width:72px;height:72px;border-radius:20px;box-shadow:0 12px 28px rgba(11,122,52,.35)}
+.brand h1{font-size:30px;font-weight:900;letter-spacing:-.03em;margin:14px 0 0}.brand .sub{font-size:13px;font-weight:800;color:var(--g);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.srch-ov{align-items:flex-start;padding-top:10vh}
+.spal{background:var(--card);width:min(620px,94vw);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden;animation:up .18s ease-out}
+.sbox{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--bd);color:var(--mu)}
+.sbox input{border:0;box-shadow:none!important;padding:8px 0;font-size:17px;background:transparent}.sbox kbd{font:inherit;font-size:11px;border:1px solid var(--bd);border-radius:6px;padding:1px 6px}
+#sres{max-height:60vh;overflow:auto;padding:6px}
+.sr{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:10px 12px;border-radius:12px;color:var(--tx)}
+.sr.on,.sr:hover{background:var(--gl)}.si{width:34px;height:34px;border-radius:10px;background:var(--gyl);display:grid;place-items:center;color:var(--g);flex:none}
+.st{flex:1;min-width:0;display:flex;flex-direction:column}.st b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st small{color:var(--mu);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--mu)}
+#ptr{position:fixed;left:50%;top:0;z-index:60;width:38px;height:38px;border-radius:50%;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0;transform:translate(-50%,-50px);transition:opacity .15s;pointer-events:none;display:grid;place-items:center}
+#ptr::after{content:"";width:16px;height:16px;border:2.5px solid var(--gl);border-top-color:var(--g);border-radius:50%}
+#ptr.go{opacity:1!important;transform:translate(-50%,30px)!important}#ptr.go::after{animation:sp .7s linear infinite}
+[data-theme=dark]{--bg:#08110C;--card:#101C15;--tx:#E6F1E9;--mu:#93A99B;--bd:#1F3127;--gl:#12301F;--gyl:#18261E;--aml:#33270A;--rdl:#3A1512;--bll:#11243D;--acc2:#3A2E06;--sh:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.35);color-scheme:dark}
+[data-theme=dark] .btn,[data-theme=dark] input,[data-theme=dark] select,[data-theme=dark] .tile,[data-theme=dark] .kpi:not(.money),[data-theme=dark] .row-l,[data-theme=dark] .chip:not(.on),[data-theme=dark] .nd,[data-theme=dark] .nd.am,[data-theme=dark] .nd.rd,[data-theme=dark] .nd.gy,[data-theme=dark] .sheet,[data-theme=dark] .opt:not(.on),[data-theme=dark] .seg2 button.on,[data-theme=dark] .sbar{background:var(--card);color:var(--tx);border-color:var(--bd)}
+[data-theme=dark] .btn.p{background:var(--g);color:#fff}
+[data-theme=dark] .tabs{background:var(--card);border-color:var(--bd)}
+@media(min-width:900px){[data-theme=dark] .tabs{background:#04200F}}
+[data-theme=dark] .t-active,[data-theme=dark] .d-ok{color:#7be29a}[data-theme=dark] .plan{color:#8bb8ff}
+[data-theme=dark] .bd{border-color:var(--card)}
+[data-theme=dark] .due.d-gy,[data-theme=dark] .t-paused{color:#c3cdc6}
+[data-theme=dark] pre{background:#0B1510!important}
+[data-theme=dark] .kpi.m2 b{color:#4ade80}
+
 </style>
 </head>
 <body>
@@ -158,6 +223,7 @@ header .t img{width:30px;height:30px;border-radius:8px;box-shadow:0 0 0 2px rgba
 <script>
 const $=id=>document.getElementById(id);
 const IC={"home": "<path d=\"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z\"/>", "store": "<path d=\"M4 9h16l-1.5-5h-13z\"/><path d=\"M5 9v11h14V9\"/><path d=\"M10 20v-5h4v5\"/>", "wallet": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"14\" rx=\"2.5\"/><path d=\"M3 10h18\"/><circle cx=\"16.5\" cy=\"15\" r=\"1.3\"/>", "alert": "<path d=\"M12 3.5 2.5 20h19z\"/><path d=\"M12 10v4.5\"/><path d=\"M12 17.3h.01\"/>", "settings": "<path d=\"M4 7h9\"/><path d=\"M17 7h3\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><path d=\"M4 17h3\"/><path d=\"M11 17h9\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/>", "refresh": "<path d=\"M20 12a8 8 0 1 1-2.4-5.7\"/><path d=\"M20 4v5h-5\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>", "chat": "<path d=\"M21 11.5a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.6-5A8.5 8.5 0 1 1 21 11.5z\"/>", "phone": "<path d=\"M5 3.5h3.5l2 5-2.5 1.6a11.5 11.5 0 0 0 5.4 5.4l1.6-2.5 5 2V19a2 2 0 0 1-2 2A17 17 0 0 1 3 5.5a2 2 0 0 1 2-2z\"/>", "cart": "<circle cx=\"9\" cy=\"20\" r=\"1.4\"/><circle cx=\"18\" cy=\"20\" r=\"1.4\"/><path d=\"M2.5 3.5h2.5l2.4 12h11.4l2.2-8.5H6.2\"/>", "edit": "<path d=\"M4 20h4L19.5 8.5l-4-4L4 16z\"/><path d=\"M13.5 6.5l4 4\"/>", "bell": "<path d=\"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.8H4.2z\"/><path d=\"M10 21h4\"/>", "download": "<path d=\"M12 3.5v12\"/><path d=\"M7 11l5 5 5-5\"/><path d=\"M4.5 20.5h15\"/>", "chart": "<path d=\"M3 21h18\"/><path d=\"M6 21v-7\"/><path d=\"M11 21V8\"/><path d=\"M16 21v-10\"/><path d=\"M21 21V4\"/>", "check": "<path d=\"M4.5 12.5l5 5 10-11\"/>"};
+Object.assign(IC,{"search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20.5 20.5 16 16\"/>", "moon": "<path d=\"M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>"});
 const I=(n,sz)=>`<svg class="i" viewBox="0 0 24 24" width="${sz||20}" height="${sz||20}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
 
 const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -191,9 +257,9 @@ const nice=m=>/invalid login|invalid_grant|credentials/i.test(m)?'Wrong email or
 /* ---------- Login ---------- */
 function loginView(){
   $('top').innerHTML='';$('sheet').innerHTML='';
-  $('app').innerHTML=`<div class="login"><div class="brand"><div class="logo">🧺</div><h1>Koodai Owner</h1><div class="mu">Manage every shop on Koodai in one place</div></div>
+  $('app').innerHTML=`<div class="login"><div class="brand"><img class="logo" src="icons/icon.svg" alt=""><h1>Koodai SaaS</h1><div class="sub">Super Admin Panel</div><div class="mu">Manage every shop on Koodai in one place</div></div>
   <form class="card" onsubmit="login(event)" novalidate>
-    <h3 style="margin:0 0 4px">Welcome back</h3><div class="mu" style="font-size:14px">Log in with your owner email.</div>
+    <h3 style="margin:0 0 4px">Welcome back</h3><div class="mu" style="font-size:14px">Log in with your super admin email.</div>
     <label class="lbl" for="em">Email</label><input id="em" type="email" autocomplete="username" placeholder="you@example.com" value="${esc(A.email||'')}">
     <label class="lbl" for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="Your password">
     <div style="text-align:right;margin-top:8px"><a href="#" style="font-weight:600;font-size:14px" onclick="forgotPw('em');return false">Forgot password?</a></div>
@@ -327,7 +393,7 @@ function askAlerts(){if(!canNotify())return toast('This browser cannot show aler
 function alertNew(){
   if(!PR)return;
   const top=PR.reduce((m,g)=>Math.max(m,+g.last_id||0),0),seen=+(localStorage.getItem('koodai_seen_problem')||0);
-  document.title=(PR.length?'('+PR.length+') ':'')+'Koodai – Owner dashboard';
+  document.title=(PR.length?'('+PR.length+') ':'')+'Koodai SaaS · Super Admin';
   if(top>seen){
     const fresh=PR.filter(g=>+g.last_id>seen);
     if(seen&&fresh.length&&canNotify()&&Notification.permission==='granted'){
@@ -399,9 +465,38 @@ function limitsSheet(){
   draw(l.plan||'custom',l.db_mb,l.storage_mb);
 }
 
+/* ---------- v5: theme, search, live refresh, pull to refresh, shortcuts ---------- */
+function liveTxt(){if(!loadedAt)return '<i></i>Live';const m=Math.floor((Date.now()-loadedAt)/60000);return '<i></i>Live · updated '+(m<1?'just now':m+' min ago')}
+setInterval(()=>{const l=$('live');if(l)l.innerHTML=liveTxt()},30000);
+setInterval(()=>{if(A.tok&&document.visibilityState==='visible'&&!$('sheet').innerHTML&&!$('srchw')&&!(document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)))load()},120000);
+function countUp(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;document.querySelectorAll('[data-n]').forEach(el=>{const to=+el.dataset.n,money=el.dataset.r;if(!to)return;const t0=performance.now(),d=600;const f=t=>{const k=Math.min(1,(t-t0)/d),v=Math.round(to*(1-Math.pow(1-k,3)));el.textContent=money?rs(v):v;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+function toggleTheme(){const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('koodai_theme',n)}catch(e){}document.querySelector('meta[name=theme-color]').content=n==='dark'?'#062F17':'#0B7A34';bar()}
+(function(){let t='light';try{t=localStorage.getItem('koodai_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}document.documentElement.dataset.theme=t})();
+let SI=0;
+function openSearch(){if(!A.tok)return;$('srchw')&&$('srchw').remove();const w=document.createElement('div');w.id='srchw';w.className='ov srch-ov';w.onclick=e=>{if(e.target===w)w.remove()};
+  w.innerHTML=`<div class="spal" role="dialog" aria-label="Search"><div class="sbox">${I('search',20)}<input id="srch" placeholder="Search shops, phone, email, UTR, problems…" autocomplete="off"><kbd>Esc</kbd></div><div id="sres"></div></div>`;
+  document.body.appendChild(w);const i=$('srch');i.oninput=()=>{SI=0;sres()};i.onkeydown=e=>{const it=document.querySelectorAll('#sres .sr');if(e.key==='ArrowDown'){SI=Math.min(it.length-1,SI+1);sres(true);e.preventDefault()}else if(e.key==='ArrowUp'){SI=Math.max(0,SI-1);sres(true);e.preventDefault()}else if(e.key==='Enter'&&it[SI]){it[SI].click()}else if(e.key==='Escape')w.remove()};i.focus();sres()}
+function sres(keep){const q=($('srch').value||'').trim().toLowerCase(),out=[];
+  const has=t=>String(t||'').toLowerCase().includes(q);
+  if(!q){out.push(['Go to',I('home',18),'Home','','home'],['Go to',I('store',18),'Shops','','shops'],['Go to',I('wallet',18),'Payments','','pays'],['Go to',I('alert',18),'Problems','','problems'],['Go to',I('settings',18),'Settings','','settings'])}
+  else{shops.filter(x=>has(x.name)||has(x.slug)||has(x.phone)||has(x.owner_email)).slice(0,8).forEach(x=>out.push(['Shop',I('store',18),x.name,(PLANS[x.plan]||[x.plan])[0]+' · '+(STAT[x.status]||x.status)+(x.phone?' · '+x.phone:''),'shop/'+x.id]));
+    (SP||[]).filter(p=>has(p.utr)||has(p.shop)).slice(0,5).forEach(p=>out.push(['Payment',I('wallet',18),p.shop+' · '+rs(p.amount),'UTR '+p.utr+' · '+p.status,'pays']));
+    (PR||[]).filter(g=>has(g.message)||has(g.shop)).slice(0,4).forEach(g=>out.push(['Problem',I('alert',18),g.shop||'Unknown shop',g.message,'problems']));
+    [['home','Home'],['shops','Shops'],['pays','Payments'],['problems','Problems'],['settings','Settings']].filter(t=>has(t[1])).forEach(t=>out.push(['Go to',I('home',18),t[1],'',t[0]]))}
+  $('sres').innerHTML=out.length?out.map((o,i)=>`<button class="sr ${i===SI?'on':''}" onclick="$('srchw').remove();${o[4].startsWith('shop/')?`go('shop','${esc(o[4].slice(5))}')`:`go('${o[4]}')`}"><span class="si">${o[1]}</span><span class="st"><b>${esc(o[2])}</b>${o[3]?`<small>${esc(o[3])}</small>`:''}</span><em>${o[0]}</em></button>`).join(''):`<div class="mu" style="padding:18px;text-align:center">Nothing found for “${esc(q)}”</div>`;
+  const on=document.querySelector('#sres .sr.on');if(keep&&on)on.scrollIntoView({block:'nearest'})}
+document.addEventListener('keydown',e=>{if(!A.tok)return;const typing=document.activeElement&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch();return}
+  if(typing||$('sheet').innerHTML||$('srchw'))return;
+  if(e.key==='/'){e.preventDefault();openSearch()}else if(e.key==='r'||e.key==='R')load();else if(/^[1-5]$/.test(e.key))go(['home','shops','pays','problems','settings'][+e.key-1])});
+(function(){let y0=null,pd=0;const ind=document.createElement('div');ind.id='ptr';document.body.appendChild(ind);
+  addEventListener('touchstart',e=>{y0=(scrollY<=0&&A.tok&&!$('sheet').innerHTML)?e.touches[0].clientY:null},{passive:true});
+  addEventListener('touchmove',e=>{if(y0==null)return;pd=Math.max(0,e.touches[0].clientY-y0);ind.style.transform=`translate(-50%,${Math.min(80,pd)-50}px) rotate(${pd*3}deg)`;ind.style.opacity=Math.min(1,pd/70)},{passive:true});
+  addEventListener('touchend',()=>{if(y0!=null&&pd>70){ind.classList.add('go');load().finally(()=>ind.classList.remove('go'))}y0=null;pd=0;ind.style.transform='';ind.style.opacity=0})})();
+
 /* ---------- Dashboard ---------- */
 function bar(){
-  $('top').innerHTML=`<header><div class="t"><img src="icons/icon.svg" alt="">Koodai Owner</div><button class="ib" id="rb" onclick="load()" title="Refresh" aria-label="Refresh">${I('refresh',20)}</button><button class="ib" onclick="go('settings')" aria-label="Account and settings" title="${esc(A.email||'')}">${I('user',20)}</button></header>`;
+  $('top').innerHTML=`<header><div class="t"><img src="icons/icon.svg" alt=""><span class="tt"><b>Koodai SaaS</b><small>Super Admin Panel</small></span></div><button class="ib srch" onclick="openSearch()" title="Search (Ctrl+K)" aria-label="Search">${I('search',19)}<span>Search…</span><kbd>Ctrl K</kbd></button><button class="ib" onclick="toggleTheme()" title="Dark / light" aria-label="Switch dark or light mode">${I(document.documentElement.dataset.theme==='dark'?'sun':'moon',19)}</button><button class="ib" id="rb" onclick="load()" title="Refresh (R)" aria-label="Refresh">${I('refresh',20)}</button><button class="ib" onclick="go('settings')" aria-label="Account and settings" title="${esc(A.email||'')}">${I('user',20)}</button></header>`;
 }
 function readHash(){const h=(location.hash||'').slice(1);if(h.startsWith('shop/')){TAB='shop';SID=decodeURIComponent(h.slice(5))}else{TAB=['home','shops','pays','problems','settings'].includes(h)?h:'home';SID=null}}
 function go(t,id){const h=t==='shop'?'shop/'+encodeURIComponent(id):t;if(location.hash.slice(1)===h){readHash();view()}else location.hash=h;window.scrollTo({top:0})}
@@ -413,7 +508,7 @@ function counts(){
 function navHtml(){const c=counts(),cur=TAB==='shop'?'shops':TAB;
   return [['home','home','Home'],['shops','store','Shops'],['pays','wallet','Payments'],['problems','alert','Problems'],['settings','settings','Settings']].map(t=>
     `<button class="${cur===t[0]?'on':''}" onclick="go('${t[0]}')" aria-label="${t[2]}${c[t[0]]?' ('+c[t[0]]+')':''}"><span class="ic">${I(t[1],22)}</span>${t[2]}${c[t[0]]?`<span class="bd">${c[t[0]]}</span>`:''}</button>`).join('')}
-function refreshNav(){const n=$('tabs');if(n)n.innerHTML=navHtml();const c=counts();document.title=((c.pays+c.problems)?'('+(c.pays+c.problems)+') ':'')+'Koodai – Owner dashboard'}
+function refreshNav(){const n=$('tabs');if(n)n.innerHTML=navHtml();const c=counts();document.title=((c.pays+c.problems)?'('+(c.pays+c.problems)+') ':'')+'Koodai SaaS · Super Admin'}
 function hello(){const h=new Date().getHours();return h<12?'Good morning':h<17?'Good afternoon':'Good evening'}
 function needList(){
   const cnt=k=>shops.filter(FILTERS[k][1]).length,need=[];
@@ -438,8 +533,8 @@ function view(){
   else if(TAB==='pays')body=`<div class="ph"><h2>${I('wallet',24)}Payments</h2><button class="btn sm" onclick="exportPays()">${I('download',16)} Excel</button></div><div id="pays">${paysCard()}</div>`;
   else if(TAB==='problems')body=`<div class="ph"><h2>${I('alert',24)}Problems</h2></div><div id="problems">${problemsCard()}</div>`;
   else body=settingsView();
-  $('app').innerHTML=`<div class="shell"><nav class="tabs" id="tabs" aria-label="Sections">${navHtml()}</nav><main class="main">${body}</main></div>`;
-  refreshNav();
+  $('app').innerHTML=`<div class="shell"><nav class="tabs" id="tabs" aria-label="Sections">${navHtml()}</nav><main class="main" id="main">${body}</main></div>`;
+  refreshNav();countUp();
 }
 function chartCard(){
   if(!MON||!MON.length)return '';
@@ -475,12 +570,12 @@ function homeView(){
   const pend=SP?SP.filter(p=>p.status==='pending'):[];
   const tb=shops.reduce((t,s)=>t+(+s.bills_7d||0),0),to=shops.reduce((t,s)=>t+(+s.orders_7d||0),0);
   const u=usage(),recent=shops.slice().sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,4);
-  return `<div class="hello"><h2>${hello()} 👋</h2><div class="mu">${shops.length} shop${shops.length==1?'':'s'} · ${tb} bills and ${to} online orders in the last 7 days${loadedAt?' · updated '+loadedAt.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):''}</div></div>
+  return `<div class="hero"><div class="hz"><div class="hd">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</div><h2>${hello()} 👋</h2><div class="hs">${shops.length} shop${shops.length==1?'':'s'} on Koodai · ${tb} bills and ${to} online orders in the last 7 days</div></div><div class="live" id="live">${liveTxt()}</div></div>
   <div class="kpis">
-    <button class="kpi money" onclick="filt='active';go('shops')"><small>Expected monthly income</small><b>${rs(mrr())}</b><span>${cnt('active')} paying shop${cnt('active')==1?'':'s'}</span></button>
-    <button class="kpi m2" onclick="go('pays')"><small>Received · last 30 days</small><b>${rs(in30)}</b><span>${pend.length?pend.length+' waiting to verify':'nothing waiting'}</span></button>
-    <button class="kpi" onclick="filt='trial';go('shops')"><small>On free trial</small><b>${cnt('trial')}</b><span>${cnt('soon')} ending in 5 days</span></button>
-    <button class="kpi" onclick="filt='all';go('shops')"><small>All shops</small><b>${shops.length}</b><span>${cnt('off')} paused or cancelled</span></button>
+    <button class="kpi money" onclick="filt='active';go('shops')"><span class="ki">${I('wallet',20)}</span><small>Expected monthly income</small><b data-n="${mrr()}" data-r="1">${rs(mrr())}</b><span>${cnt('active')} paying shop${cnt('active')==1?'':'s'}</span></button>
+    <button class="kpi m2" onclick="go('pays')"><span class="ki">${I('check',20)}</span><small>Received · last 30 days</small><b data-n="${in30}" data-r="1">${rs(in30)}</b><span>${pend.length?pend.length+' waiting to verify':'nothing waiting'}</span></button>
+    <button class="kpi k3" onclick="filt='trial';go('shops')"><span class="ki">${I('clock',20)}</span><small>On free trial</small><b data-n="${cnt('trial')}">${cnt('trial')}</b><span>${cnt('soon')} ending in 5 days</span></button>
+    <button class="kpi k4" onclick="filt='all';go('shops')"><span class="ki">${I('store',20)}</span><small>All shops</small><b data-n="${shops.length}">${shops.length}</b><span>${cnt('off')} paused or cancelled</span></button>
   </div>
   ${chartCard()}
   <div class="sec-t">Needs your attention</div>
